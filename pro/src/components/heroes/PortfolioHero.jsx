@@ -6,10 +6,10 @@ import SafeLink from "@/components/common/SafeLink";
 import { projects } from "@/data/projects";
 
 const WORK = [
-  ["Real Estate Platform", "Web", "#ec4899"], ["Meet's Fashion", "Web", "#f472b6"],
-  ["Planty", "Web", "#34d399"], ["Search Optimate", "Web", "#22d3ee"],
-  ["Make My Travel", "Web", "#38bdf8"], ["The Trailer Flix", "Web", "#ef4444"],
-  ["Employee UMS", "Enterprise", "#8b5cf6"], ["Employee PRO", "Mobile", "#6366f1"],
+  ["DS Visualizer", "Web", "#ec4899"], ["Bio-Folio", "Web", "#f472b6"],
+  ["Employee PRO", "Mobile", "#34d399"], ["DocGrabber", "Enterprise", "#22d3ee"],
+  ["GST Ledger Pro", "Enterprise", "#38bdf8"], ["PaperParty", "Web", "#ef4444"],
+  ["Locus", "Mobile", "#8b5cf6"], ["Click Calc", "Web", "#6366f1"],
 ];
 const ROWS = [WORK, [...WORK].reverse()];
 
@@ -61,7 +61,7 @@ export default function PortfolioHero({ onExplore = () => {} }) {
       <div className="pf-meta">
         <b className="pf-big"><Counter to={projects.length} /></b>
         <span>Certified Deployed Solutions</span>
-        <em>Web Apps · Mobile (Flutter) · .NET Enterprise</em>
+        <em>Web Platforms · Flutter Mobile · Go, Python & .NET Enterprise</em>
       </div>
       <div className="pf-rows" aria-hidden="true">
         {ROWS.map((r, ri) => (

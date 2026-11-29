@@ -8,7 +8,7 @@ const WORDS = ["Web Development", "Mobile Solutions", "Enterprise Software", "Cl
 const TABS = ["Architecture", "Telemetry", "Build Stream", "Team Roster"];
 const BUILD = [
   "$ vite build",
-  "✓ modules transformed",
+  "✓ 25 production case studies indexed",
   "dist/assets/index.css   gzip ✓",
   "dist/assets/index.js    gzip ✓",
   "✓ GSAP physics engine initialized",
@@ -30,7 +30,7 @@ export default function HomeHero({ onNavigate = () => {} }) {
           <span className="text-gradient"><Typewriter words={WORDS} /></span>
         </>
       }
-      sub="Welcome to Developer's Paradise — a team of tech enthusiasts delivering cutting-edge software solutions to redefine digital experiences."
+      sub="A seven-engineer collective crafting production web platforms, cross-platform Flutter apps, and enterprise systems across React, Go, Python, and .NET."
       actions={
         <>
           <button type="button" className="hero-btn primary" onClick={() => onNavigate("/contact")}>Start Your Project</button>
@@ -177,7 +177,7 @@ export default function HomeHero({ onNavigate = () => {} }) {
                   <span>Reliability</span>
                 </div>
                 <div className="stat">
-                  <b><Counter to={12} suffix="+" delay={introDone ? 0.24 : 1.5} duration={introDone ? 1.2 : 1.6} /></b>
+                  <b><Counter to={18} suffix="+" delay={introDone ? 0.24 : 1.5} duration={introDone ? 1.2 : 1.6} /></b>
                   <span>Tech Stacks</span>
                 </div>
                 <div className="stat">

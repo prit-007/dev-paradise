@@ -224,6 +224,6 @@ export const TEAM = [
 ];
 
 export const TECH_MARQUEE = [
-  "React", "Angular", "Flutter", ".NET Core", "Node.js", "Express", "MongoDB", "SQL",
-  "Firebase", "AWS", "Azure", "Google Cloud", "TypeScript", "Tailwind", "GSAP",
+  "React 19", "Next.js", "Angular 19", "Flutter", "Go (Fiber)", "FastAPI", ".NET 8", "Node.js",
+  "PostgreSQL", "MongoDB", "Supabase", "Socket.IO", "TypeScript", "Tailwind", "GSAP", "Rust",
 ];

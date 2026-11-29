@@ -88,8 +88,9 @@ const About = () => {
               </h2>
             </div>
             <p className="font-sans text-base sm:text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
-              We are a dynamic group of skilled engineers studying at Darshan University, Rajkot, Gujarat, India.
-              Our passion for technology and innovation drives us to create exceptional software solutions that make a difference.
+              We are a 7-engineer collective from Darshan University, Rajkot, Gujarat, India, with 25+ shipped systems
+              spanning React &amp; Next.js web platforms, Flutter cross-platform mobile apps, Go &amp; FastAPI microservices,
+              .NET 8 enterprise backends, real-time Socket.IO collaboration, and government/GST automation suites.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-pink-200/60 dark:border-slate-800">
               <div className="flex items-center gap-3">

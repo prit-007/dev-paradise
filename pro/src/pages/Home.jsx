@@ -59,11 +59,11 @@ const services = [
   },
   {
     icon: <ServerIcon className="h-6 w-6 text-purple-600" />,
-    title: "Backend Development",
+    title: "Backend & API Engineering",
     description:
-      "Secure and scalable server-side solutions crafted with Node.js and Express.js. We build robust backends tailored to your business needs.",
+      "High-throughput, secure server-side APIs engineered with Node.js, Go (Fiber), and Python FastAPI backed by PostgreSQL, MongoDB, and Redis.",
     portfolio: "/portfolio?category=Web",
-    tag: "Node & Express",
+    tag: "Node · Go · FastAPI",
     color: "from-purple-500/10 to-indigo-500/10",
     border: "hover:border-purple-500"
   },
@@ -71,9 +71,9 @@ const services = [
     icon: <Globe2 className="h-6 w-6 text-indigo-600" />,
     title: "Enterprise Web Solutions",
     description:
-      "Custom .NET framework applications designed to handle complex business operations. We focus on reliability, scalability, and integration.",
+      "Custom .NET 8 and Supabase PostgreSQL systems built for multi-tenant ERP, GST double-entry accounting, and government bid automation.",
     portfolio: "/portfolio?category=Enterprise",
-    tag: ".NET Core & SQL",
+    tag: ".NET 8 · PostgreSQL",
     color: "from-indigo-500/10 to-blue-500/10",
     border: "hover:border-indigo-500"
   },
