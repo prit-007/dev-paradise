@@ -5,6 +5,7 @@ import { LayoutGrid, List, ArrowRight } from 'lucide-react';
 import { gsap, useGSAP, Flip } from '@/lib/gsap';
 import { projects } from '@/data/projects';
 import NoResults from '@/components/NoResults';
+import SearchBar from '@/components/SearchBar';
 import SEO, { useSafeSearchParams } from '@/components/SEO';
 import PortfolioHero from '@/components/heroes/PortfolioHero';
 
@@ -102,7 +103,7 @@ const Portfolio = () => {
     <div ref={containerRef} className="flex flex-col w-full min-h-screen bg-[#FDF2F8] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
       <SEO
         title="Our Work & Production Solutions"
-        description="Explore 8 production-grade web applications, Flutter mobile apps, and enterprise systems engineered by Developer's Paradise."
+        description={`Explore ${projects.length} production-grade web applications, Flutter mobile apps, and enterprise systems engineered by Developer's Paradise.`}
       />
 
       <PortfolioHero onExplore={() => {
@@ -111,59 +112,96 @@ const Portfolio = () => {
       }} />
 
       <div id="portfolio-controls" className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        {/* Category & View Controls */}
-        <div className="pt-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => handleCategoryChange(cat)}
-                className={`px-4 py-2 rounded-xl text-sm font-heading font-semibold transition-all duration-200 cursor-pointer ${
-                  activeCategory === cat
-                    ? 'bg-[#0891B2] text-white shadow-xs'
-                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-pink-50 dark:hover:bg-slate-700 border border-pink-200/80 dark:border-slate-700'
-                }`}
-                aria-pressed={activeCategory === cat}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+        {/* Category, Search & View Controls */}
+        <div className="pt-2 mb-8 space-y-4">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {categories.map((cat) => {
+                const count =
+                  cat === 'All'
+                    ? projects.length
+                    : projects.filter((p) => p.category === cat).length;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => handleCategoryChange(cat)}
+                    className={`px-4 py-2 rounded-xl text-sm font-heading font-semibold transition-all duration-200 cursor-pointer inline-flex items-center gap-2 ${
+                      activeCategory === cat
+                        ? 'bg-[#0891B2] text-white shadow-xs'
+                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-pink-50 dark:hover:bg-slate-700 border border-pink-200/80 dark:border-slate-700'
+                    }`}
+                    aria-pressed={activeCategory === cat}
+                  >
+                    <span>{cat}</span>
+                    <span
+                      className={`text-[11px] font-mono px-1.5 py-0.5 rounded-md ${
+                        activeCategory === cat
+                          ? 'bg-white/20 text-white'
+                          : 'bg-pink-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-pink-50/70 dark:bg-slate-800/70 border border-pink-200/80 dark:border-slate-700 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleViewModeChange('grid')}
-                className={`p-2 rounded-lg transition-colors cursor-pointer ${
-                  viewMode === 'grid'
-                    ? 'bg-white dark:bg-slate-900 text-[#831843] dark:text-pink-300 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                aria-label="Grid view"
-                title="Grid view"
-              >
-                <LayoutGrid className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleViewModeChange('list')}
-                className={`p-2 rounded-lg transition-colors cursor-pointer ${
-                  viewMode === 'list'
-                    ? 'bg-white dark:bg-slate-900 text-[#831843] dark:text-pink-300 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                aria-label="List view"
-                title="List view"
-              >
-                <List className="w-4 h-4" />
-              </button>
+            <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+              <SearchBar
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Search React, Flutter, .NET, or title..."
+                className="flex-1 lg:w-72"
+              />
+              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-pink-50/70 dark:bg-slate-800/70 border border-pink-200/80 dark:border-slate-700 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleViewModeChange('grid')}
+                  className={`p-2 rounded-lg transition-colors cursor-pointer ${
+                    viewMode === 'grid'
+                      ? 'bg-white dark:bg-slate-900 text-[#831843] dark:text-pink-300 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                  aria-label="Grid view"
+                  title="Grid view"
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleViewModeChange('list')}
+                  className={`p-2 rounded-lg transition-colors cursor-pointer ${
+                    viewMode === 'list'
+                      ? 'bg-white dark:bg-slate-900 text-[#831843] dark:text-pink-300 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                  aria-label="List view"
+                  title="List view"
+                >
+                  <List className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-      {/* Empty State when no results match */}
+          <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+            <span>
+              Showing <strong className="text-slate-800 dark:text-slate-200">{filteredItems.length}</strong> of{' '}
+              {projects.length} production systems
+            </span>
+            {(activeCategory !== 'All' || searchQuery.trim()) && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="text-[#EC4899] hover:underline cursor-pointer"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+        </div>
 
         {/* Empty State when no results match */}
         {filteredItems.length === 0 ? (

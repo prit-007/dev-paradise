@@ -1,17 +1,26 @@
 // components/layout/Navbar.jsx
 import { useState, useRef, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { Link, useLocation } from 'react-router-dom';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, Search, ArrowUpRight } from 'lucide-react';
 import { gsap, useGSAP, getEase } from '@/lib/gsap';
 import { useTheme } from '@/context/ThemeContext';
 
-const Navbar = () => {
+const Navbar = ({ onOpenSearch }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isMenuMounted, setIsMenuMounted] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { theme, resolvedTheme, toggleTheme } = useTheme();
   const location = useLocation();
   const navRef = useRef(null);
   const mobileMenuRef = useRef(null);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const navLinks = [
     { name: 'Home', path: '/' },
@@ -120,7 +129,12 @@ const Navbar = () => {
   }, [location.pathname, isOpen]);
 
   return (
-    <header ref={navRef} className="fixed w-full top-0 z-50 apple-glass border-b border-pink-200/60 dark:border-slate-800 shadow-xs transition-colors duration-300">
+    <header
+      ref={navRef}
+      className={`fixed w-full top-0 z-50 apple-glass border-b border-pink-200/60 dark:border-slate-800 transition-all duration-300 ${
+        isScrolled ? 'shadow-md' : 'shadow-xs'
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="nav-content flex justify-between items-center h-16">
           {/* Brand Logo */}
@@ -133,7 +147,7 @@ const Navbar = () => {
                 <span className="font-heading font-black text-white text-sm">DP</span>
               </div>
               <div className="flex items-center">
-                <span className="font-heading font-bold text-xl tracking-tight text-slate-900 dark:text-white group-hover:text-[#EC4899] transition-colors">
+                <span className="font-heading font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white group-hover:text-[#EC4899] transition-colors">
                   Developer&apos;s Paradise
                 </span>
                 <span className="inline-block w-2 h-2 ml-1.5 rounded-full bg-[#EC4899] animate-pulse" aria-hidden="true" />
@@ -142,15 +156,15 @@ const Navbar = () => {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-2">
-            <nav className="flex items-center space-x-1" aria-label="Main Navigation">
-              {navLinks.map((link) => {
+          <div className="hidden lg:flex items-center gap-2">
+            <nav className="flex items-center space-x-0.5" aria-label="Main Navigation">
+              {navLinks.filter((l) => l.path !== '/contact').map((link) => {
                 const active = isActive(link.path);
                 return (
                   <Link
                     key={link.name}
                     to={link.path}
-                    className={`relative px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-300 cursor-pointer ${
+                    className={`relative px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-300 cursor-pointer ${
                       active
                         ? 'text-[#831843] dark:text-pink-300 font-semibold bg-pink-100/80 dark:bg-pink-950/70 shadow-2xs'
                         : 'text-slate-600 dark:text-slate-300 hover:text-[#EC4899] dark:hover:text-pink-400 hover:bg-pink-50/70 dark:hover:bg-slate-800/60'
@@ -166,6 +180,22 @@ const Navbar = () => {
               })}
             </nav>
 
+            <div className="h-5 w-px bg-pink-200/70 dark:bg-slate-700 mx-1" aria-hidden="true" />
+
+            {/* Quick Command Search Button */}
+            {onOpenSearch && (
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                aria-label="Open quick search (Ctrl+K)"
+                title="Quick Search (⌘K / Ctrl+K)"
+                className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/70 border border-pink-200/70 dark:border-slate-700 hover:border-[#EC4899] hover:text-[#EC4899] dark:hover:text-pink-400 transition-all cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <kbd className="font-mono text-[10px] text-slate-400 dark:text-slate-500">⌘K</kbd>
+              </button>
+            )}
+
             {/* Dark Mode Toggle Button */}
             <button
               type="button"
@@ -180,10 +210,30 @@ const Navbar = () => {
                 <Moon className="w-4 h-4 text-slate-700" />
               )}
             </button>
+
+            {/* Primary CTA */}
+            <Link
+              to="/contact"
+              className="ml-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#EC4899] to-[#0891B2] text-white font-heading font-semibold text-xs tracking-wide shadow-sm hover:shadow-[0_6px_20px_-4px_rgba(236,72,153,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <span>Start Project</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
           {/* Mobile Right Controls */}
-          <div className="md:hidden flex items-center gap-2">
+          <div className="lg:hidden flex items-center gap-1.5">
+            {onOpenSearch && (
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-pink-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                aria-label="Open quick search"
+              >
+                <Search className="w-5 h-5" />
+              </button>
+            )}
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -224,7 +274,7 @@ const Navbar = () => {
       {isMenuMounted && (
         <div
           ref={mobileMenuRef}
-          className="md:hidden border-t border-pink-100/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl px-4 pt-3 pb-5 shadow-xl"
+          className="lg:hidden border-t border-pink-100/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl px-4 pt-3 pb-5 shadow-xl"
           id="mobile-menu"
         >
           <nav className="space-y-1.5" aria-label="Mobile Navigation">
@@ -243,11 +293,25 @@ const Navbar = () => {
                 {link.name}
               </Link>
             ))}
+            <div className="pt-2">
+              <Link
+                to="/contact"
+                onClick={closeMobileMenu}
+                className="mobile-nav-item w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#0891B2] text-white font-heading font-semibold text-sm shadow-sm"
+              >
+                <span>Start Your Project</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
           </nav>
         </div>
       )}
     </header>
   );
+};
+
+Navbar.propTypes = {
+  onOpenSearch: PropTypes.func,
 };
 
 export default Navbar;
