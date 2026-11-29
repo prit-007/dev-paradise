@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 import HeroShell from "./HeroShell";
 import { Split, Counter } from "./heroKit";
 import SafeLink from "@/components/common/SafeLink";
+import { projects } from "@/data/projects";
 
 const REAL_TESTIMONIALS = [
   {
@@ -23,7 +24,7 @@ const REAL_TESTIMONIALS = [
     quote: "Professional, deadline-driven, and technically excellent. The .NET solution they delivered is rock solid."
   },
 ];
-const STATS = [[8, "Production Deployments"], [100, "Client Satisfaction %"], [7, "Core Architects"], [12, "Tech Stacks"]];
+const STATS = [[projects.length, "Production Deployments"], [100, "Client Satisfaction %"], [7, "Core Architects"], [18, "Tech Stacks"]];
 
 export default function TestimonialsHero({ items = REAL_TESTIMONIALS }) {
   return (
@@ -38,8 +39,9 @@ export default function TestimonialsHero({ items = REAL_TESTIMONIALS }) {
         </>
       }
       build={({ root, q, intro, scrub, desktop, gsap }) => {
-        intro.from(q(".q-card"), { y: 160, autoAlpha: 0, scale: 0.85, duration: 1.7, stagger: 0.16 }, 1.0);
-        intro.from(q(".star"), { scale: 0, rotate: -120, duration: 0.7, stagger: 0.05, ease: "back.out(3)" }, 1.8);
+        intro.from(q(".q-card"), { y: 56, autoAlpha: 0, scale: 0.92, duration: 1.1, stagger: 0.12, ease: "power3.out" }, 0.95);
+        intro.from(q(".star"), { scale: 0, rotate: -90, duration: 0.55, stagger: 0.04, ease: "back.out(2.4)" }, 1.35);
+        intro.from(q(".q-stats > div"), { y: 20, autoAlpha: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" }, 1.25);
         // layered depth: pointer + scroll parallax
         const cards = q(".q-card");
         const movers = cards.map((c, i) => ({
@@ -83,7 +85,12 @@ export default function TestimonialsHero({ items = REAL_TESTIMONIALS }) {
         ))}
       </div>
       <div className="q-stats hero-glass">
-        {STATS.map(([n, l]) => (<div key={l}><b><Counter to={n} suffix={l.includes("%") ? "%" : "+"} /></b><span>{l}</span></div>))}
+        {STATS.map(([n, l], idx) => (
+          <div key={l}>
+            <b><Counter to={n} suffix={l.includes("%") ? "%" : "+"} delay={1.3 + idx * 0.08} duration={1.5} /></b>
+            <span>{l}</span>
+          </div>
+        ))}
       </div>
     </HeroShell>
   );

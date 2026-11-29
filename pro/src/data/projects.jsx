@@ -880,6 +880,16 @@ export const projects = [
       { label: 'Automated Tests', value: '928' },
       { label: 'Lint Warnings', value: '0' },
     ],
+    features: [
+      '24 interactive data structure & algorithm routes',
+      'Deterministic 4-option Prediction Mode',
+      'Web Worker Complexity Lab with SVG plots',
+      'Time-Travel execution history with fork & diff',
+      '12-node Concept Curriculum DAG & XP mastery',
+      '928 automated Vitest & fast-check tests',
+    ],
+    caseStudyContent:
+      'DS Visualizer turns abstract computer science algorithms into tactile, frame-accurate visual stories. Learners step forward and backward through 24 structures—from AVL and B-Trees to Dijkstra, KMP, and Dynamic Programming—while testing their intuition in Prediction Mode and benchmarking real input curves in a Web Worker Complexity Lab.',
   },
   {
     id: 20,
@@ -915,6 +925,16 @@ export const projects = [
       { label: 'Family Galaxy Depth', value: '4 Levels' },
       { label: 'Languages', value: 'EN + GU' },
     ],
+    features: [
+      '9-chapter editorial Vivah Katha scrollytelling',
+      '4-level interactive d3-hierarchy Family Galaxy',
+      'Instant English ↔ Gujarati bilingual toggle',
+      'A4 print-ready parchment biodata layout',
+      'Signed Cloudinary uploads with progress bars',
+      'vCard (.vcf), QR share & Telegram interest dispatch',
+    ],
+    caseStudyContent:
+      'Bio-Folio reimagines the traditional marriage biodata as a private, nine-chapter editorial web experience. Built with Next.js 16, GSAP SplitText, and Lenis, it blends an interactive starfield Family Galaxy with bilingual English/Gujarati support, A4 print fidelity, and private Redis-backed administration.',
   },
   {
     id: 21,
@@ -950,6 +970,15 @@ export const projects = [
       { label: 'Sync Transport', value: 'Socket.IO 4' },
       { label: 'CI Pipelines', value: 'API + UI' },
     ],
+    features: [
+      '4 real-time games: Bingo, Tic-Tac-Toe, Ultimate TTT, Dots & Boxes',
+      'Extensible server BaseManager with room isolation',
+      'Live cursor/turn state & typing indicators',
+      'Automated room cleanup & health metrics endpoints',
+      'Mocha/Chai socket tests + Vitest frontend suite',
+    ],
+    caseStudyContent:
+      'PaperParty brings classic pen-and-paper multiplayer games to the browser with sub-50ms Socket.IO synchronization. A modular Express + BaseManager backend enforces strict turn rules and room lifecycle cleanup, paired with a responsive React 18 + Tailwind v4 frontend.',
   },
   {
     id: 22,
@@ -985,6 +1014,15 @@ export const projects = [
       { label: 'Categories', value: '6' },
       { label: 'Export Format', value: 'CSV' },
     ],
+    features: [
+      '30+ real-time calculators across 6 specialized categories',
+      'Step-by-step mathematical & financial derivations',
+      'EMI, SIP, GST, Matrix, and Trigonometry engines',
+      'Interactive Chart.js visualizations & CSV export',
+      'Fuse.js fuzzy command search across all tools',
+    ],
+    caseStudyContent:
+      'Click Calc consolidates over 30 precision calculators—spanning prime factorization, matrix algebra, EMI/SIP/GST finance, trigonometry, geometry, and BMI/health—into a fast Angular 19 Material workspace with live Chart.js plots and downloadable CSV breakdowns.',
   },
   {
     id: 23,
@@ -1020,6 +1058,15 @@ export const projects = [
       { label: 'Rule Accuracy', value: '100%' },
       { label: 'Integrated Tools', value: '4' },
     ],
+    features: [
+      'PyMuPDF bid PDF parser (~0.04s per document)',
+      'Rule-based EMD & facility eligibility filtering (100% test accuracy)',
+      'GEM Bid Highlighter Chrome Extension v2.0 with pagination detection',
+      'DDPDOO vendor registration Word document generator',
+      'Next.js + Python bid triage dashboard',
+    ],
+    caseStudyContent:
+      'DocGrabber eliminates hours of manual tender review for procurement teams. It combines a high-speed Python + PyMuPDF bid filter, an automated DDPDOO vendor dossier exporter, and a live Chrome Extension that color-codes eligible vs. disqualified bids directly inside gem.gov.in.',
   },
   {
     id: 24,
@@ -1055,6 +1102,15 @@ export const projects = [
       { label: 'Languages', value: 'EN / GU / HI' },
       { label: 'Accounting', value: 'Double-Entry' },
     ],
+    features: [
+      'Full CGST, SGST & IGST invoice & vendor bill engine',
+      '18+ table PostgreSQL schema with double-entry journal triggers',
+      'Automated GSTR-1, GSTR-2 & Trial Balance reporting',
+      'Multi-language invoices (English, Gujarati, Hindi)',
+      'Row-Level Security (RLS) multi-company isolation',
+    ],
+    caseStudyContent:
+      'GST Ledger Pro brings Miracle-grade Indian accounting to the modern web. Built on FastAPI and a hardened Supabase PostgreSQL schema with automated double-entry journal triggers, it enforces strict ledger integrity across multi-company tenants while generating multilingual GST invoices and tax summaries.',
   },
   {
     id: 25,
@@ -1090,6 +1146,15 @@ export const projects = [
       { label: 'Notation Modes', value: 'Western + GU' },
       { label: 'Holes Mapped', value: '6-Hole Bansuri' },
     ],
+    features: [
+      'Real-time pitch transposition across flute root scales',
+      'Dual Western & Gujarati sargam notation ("Rajvi Special" mode)',
+      'Interactive 6-hole bansuri SVG fingering visualizer',
+      'Support for 4 octave registers (lowest, middle, high, top)',
+      'Lightweight 5-page mobile-ready practice interface',
+    ],
+    caseStudyContent:
+      'Swar Parivriti bridges classical Indian bansuri instruction with interactive web visualization. Musicians can paste compositions in either Western or Gujarati notation, transpose them instantaneously to match any flute scale, and inspect exact half-hole fingerings across four octave registers.',
   },
 ];
 

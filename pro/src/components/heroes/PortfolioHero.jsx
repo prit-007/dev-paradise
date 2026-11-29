@@ -26,7 +26,22 @@ export default function PortfolioHero({ onExplore = () => {} }) {
         </>
       }
       stageClassName="pf-stage"
-      build={({ root, q, gsap }) => {
+      build={({ root, q, intro, gsap }) => {
+        if (intro) {
+          intro.fromTo(
+            q(".pf-meta > *"),
+            { y: 20, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08, ease: "power3.out" },
+            0.95
+          );
+          intro.fromTo(
+            q(".pf-row"),
+            { y: 28, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.85, stagger: 0.14, ease: "power3.out" },
+            1.1
+          );
+        }
+
         // infinite rows whose speed + skew react to scroll velocity
         const rows = q(".pf-row");
         const tweens = rows.map((row, i) =>
@@ -59,7 +74,7 @@ export default function PortfolioHero({ onExplore = () => {} }) {
       }}
     >
       <div className="pf-meta">
-        <b className="pf-big"><Counter to={projects.length} /></b>
+        <b className="pf-big"><Counter to={projects.length} delay={1.05} duration={1.4} /></b>
         <span>Certified Deployed Solutions</span>
         <em>Web Platforms · Flutter Mobile · Go, Python & .NET Enterprise</em>
       </div>

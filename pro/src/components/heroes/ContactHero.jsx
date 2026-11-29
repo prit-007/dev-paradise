@@ -41,7 +41,8 @@ export default function ContactHero() {
       bgExtra={<div className="radar"><i /><i /><i /></div>}
       build={({ q, intro, gsap }) => {
         const radarTw = gsap.fromTo(q(".radar i"), { scale: 0.2, autoAlpha: 0.5 }, { scale: 1.5, autoAlpha: 0, duration: 4.5, repeat: -1, stagger: 1.5, ease: "power1.out" });
-        intro.from(q(".c-card"), { y: 70, autoAlpha: 0, rotateX: -25, transformPerspective: 900, duration: 1.4, stagger: 0.14, ease: "power3.out" }, 1.2);
+        intro.fromTo(q(".c-clock"), { y: -12, autoAlpha: 0, scale: 0.95 }, { y: 0, autoAlpha: 1, scale: 1, duration: 0.7, ease: "back.out(1.6)" }, 1.0);
+        intro.from(q(".c-card"), { y: 44, autoAlpha: 0, rotateX: -18, transformPerspective: 900, duration: 1.0, stagger: 0.1, ease: "power3.out", clearProps: "transform" }, 1.15);
         return () => radarTw.kill();
       }}
     >

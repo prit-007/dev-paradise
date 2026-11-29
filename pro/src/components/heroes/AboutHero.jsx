@@ -43,10 +43,11 @@ export default function AboutHero() {
           root.addEventListener("pointerleave", leave, { passive: true });
         }
 
-        intro.fromTo(q(".bp-line"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.2, stagger: 0.18, ease: "power2.inOut" }, 1.2);
-        intro.from(q(".bp-node"), { scale: 0, duration: 1, stagger: 0.25, ease: "back.out(3)" }, 1.8);
-        intro.from(q(".bp-text"), { autoAlpha: 0, y: 10, duration: 0.9, stagger: 0.2 }, 2.1);
-        intro.from(q(".bp-stat"), { autoAlpha: 0, y: 40, duration: 1, stagger: 0.12 }, 1.9);
+        intro.from(q(".bp-head > *"), { autoAlpha: 0, y: -10, duration: 0.6, stagger: 0.08, ease: "power3.out" }, 1.0);
+        intro.fromTo(q(".bp-line"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.0, stagger: 0.16, ease: "power2.inOut" }, 1.15);
+        intro.from(q(".bp-node"), { scale: 0, duration: 0.9, stagger: 0.22, ease: "back.out(3)" }, 1.65);
+        intro.from(q(".bp-text"), { autoAlpha: 0, y: 10, duration: 0.8, stagger: 0.18 }, 1.9);
+        intro.from(q(".bp-stat"), { autoAlpha: 0, y: 28, duration: 0.9, stagger: 0.1, ease: "power3.out" }, 1.75);
         scrub.to(q(".bp-stat"), { yPercent: (i) => -14 * (i + 1), duration: 1 }, 0);
         scrub.to(q(".bp-svg"), { scale: 1.08, duration: 1 }, 0);
 

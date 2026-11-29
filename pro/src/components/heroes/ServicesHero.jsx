@@ -43,8 +43,8 @@ export default function ServicesHero() {
       marquee={TECH_MARQUEE}
       build={({ q, intro, scrub, desktop }) => {
         intro.fromTo(q(".pillar"),
-          { y: 140, rotateX: -35, transformPerspective: 1000, autoAlpha: 0 },
-          { y: 0, rotateX: 0, autoAlpha: 1, duration: 1.5, stagger: 0.1, ease: "power4.out" }, 1.0);
+          { y: 56, rotateX: -20, transformPerspective: 1000, autoAlpha: 0 },
+          { y: 0, rotateX: 0, autoAlpha: 1, duration: 1.1, stagger: 0.09, ease: "power3.out", clearProps: "transform" }, 0.95);
         scrub.to(q(".pillar"), {
           yPercent: (i) => (desktop ? (i % 2 ? -16 : 16) : -6),
           rotate: (i) => (desktop ? (i - 1.5) * 2.5 : 0),

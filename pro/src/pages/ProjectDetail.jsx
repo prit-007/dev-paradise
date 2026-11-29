@@ -1,5 +1,5 @@
 // pages/ProjectDetail.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -21,6 +21,10 @@ const ProjectDetail = () => {
   const project = getProjectById(id);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const scope = useShowcase([id]);
+
+  useEffect(() => {
+    setActiveImageIdx(0);
+  }, [id]);
 
   const relatedProjects = project ? getRelatedProjects(project.id, project.category, 3) : [];
 
@@ -93,7 +97,7 @@ const ProjectDetail = () => {
         info={[
           ['Client', project.client],
           ['Year', project.year ?? project.date?.slice?.(0, 4)],
-          ['Timeline', project.timeline],
+          ['Timeline', project.timeline ?? project.duration],
           ['Engineering Team', project.teamSize ?? project.team],
         ]}
         onBack={() => navigate('/portfolio')}
@@ -143,20 +147,24 @@ const ProjectDetail = () => {
                 Architecture Blueprint
               </h2>
               <p className="font-sans text-base text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
-                {project.caseStudyContent}
+                {project.caseStudyContent || project.description}
               </p>
 
-              <h3 className="font-heading font-bold text-lg text-slate-900 dark:text-white mb-3">
-                Key Features Delivered
-              </h3>
-              <ul data-stagger className="space-y-2.5">
-                {project.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-[#0891B2] shrink-0 mt-0.5" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
+              {Array.isArray(project.features) && project.features.length > 0 && (
+                <>
+                  <h3 className="font-heading font-bold text-lg text-slate-900 dark:text-white mb-3">
+                    Key Features Delivered
+                  </h3>
+                  <ul data-stagger className="space-y-2.5">
+                    {project.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+                        <CheckCircle2 className="w-4 h-4 text-[#0891B2] shrink-0 mt-0.5" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </div>
 
             {/* Challenges & Solutions */}

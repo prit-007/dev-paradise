@@ -14,6 +14,15 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-gsap': ['gsap', '@gsap/react'],
+          'vendor-icons': ['lucide-react', 'react-icons'],
+        },
+      },
+    },
   },
   server: {
     port: 3000,
