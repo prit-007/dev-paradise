@@ -3,6 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import HeroShell from "./HeroShell";
 import { Split, Counter } from "./heroKit";
 import SafeLink from "@/components/common/SafeLink";
+import { projects } from "@/data/projects";
 
 const WORK = [
   ["Real Estate Platform", "Web", "#ec4899"], ["Meet's Fashion", "Web", "#f472b6"],
@@ -58,7 +59,7 @@ export default function PortfolioHero({ onExplore = () => {} }) {
       }}
     >
       <div className="pf-meta">
-        <b className="pf-big"><Counter to={8} /></b>
+        <b className="pf-big"><Counter to={projects.length} /></b>
         <span>Certified Deployed Solutions</span>
         <em>Web Apps · Mobile (Flutter) · .NET Enterprise</em>
       </div>
