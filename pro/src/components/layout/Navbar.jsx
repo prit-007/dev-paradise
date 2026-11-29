@@ -178,13 +178,13 @@ const Navbar = ({ onOpenSearch }) => {
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-2">
             <nav className="flex items-center space-x-0.5" aria-label="Main Navigation">
-              {navLinks.filter((l) => l.path !== '/contact').map((link) => {
+              {navLinks.map((link) => {
                 const active = isActive(link.path);
                 return (
                   <Link
                     key={link.name}
                     to={link.path}
-                    className={`relative px-3 py-1.5 rounded-full text-sm font-medium transition-[color,background-color,transform] duration-200 cursor-pointer ${
+                    className={`relative px-2.5 xl:px-3 py-1.5 rounded-full text-sm font-medium transition-[color,background-color,transform] duration-200 cursor-pointer whitespace-nowrap ${
                       active
                         ? 'text-[#831843] dark:text-pink-300 font-semibold bg-pink-100/80 dark:bg-pink-950/70 shadow-2xs'
                         : 'text-slate-600 dark:text-slate-300 hover:text-[#EC4899] dark:hover:text-pink-400 hover:bg-pink-50/70 dark:hover:bg-slate-800/60'

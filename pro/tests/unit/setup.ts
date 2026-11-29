@@ -25,18 +25,21 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
-// Mock requestAnimationFrame for jsdom
+// Mock requestAnimationFrame and scrollTo for jsdom
 global.requestAnimationFrame = (cb) => setTimeout(cb, 16);
 global.cancelAnimationFrame = (id) => clearTimeout(id);
+window.scrollTo = vi.fn();
 
 // Mock GSAP to prevent animation issues in test environment
 const mockGsap = {
   from: vi.fn(),
   to: vi.fn(),
   fromTo: vi.fn(),
+  set: vi.fn(),
   killTweensOf: vi.fn(),
   registerPlugin: vi.fn(),
   defaults: vi.fn(),
+  matchMedia: vi.fn(() => ({ add: vi.fn(), revert: vi.fn() })),
   utils: {
     toArray: vi.fn((selector) => Array.from(document.querySelectorAll(selector))),
   },
@@ -60,8 +63,8 @@ vi.mock('@/lib/gsap', () => ({
   gsap: mockGsap,
   useGSAP: mockUseGSAP,
   getEase: mockGetEase,
-  ScrollTrigger: {},
-  Flip: { getState: vi.fn(() => ({})) },
+  ScrollTrigger: { batch: vi.fn(), refresh: vi.fn(), create: vi.fn(() => ({ kill: vi.fn() })) },
+  Flip: { getState: vi.fn(() => ({})), from: vi.fn() },
   ScrollToPlugin: {},
   TextPlugin: {},
 }));

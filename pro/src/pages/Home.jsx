@@ -60,7 +60,7 @@ const services = [
   },
   {
     icon: <ServerIcon className="h-6 w-6 text-purple-600" />,
-    title: "Backend & API Engineering",
+    title: "Backend Development",
     description:
       "High-throughput, secure server-side APIs engineered with Node.js, Go (Fiber), and Python FastAPI backed by PostgreSQL, MongoDB, and Redis.",
     portfolio: "/portfolio?category=Web",

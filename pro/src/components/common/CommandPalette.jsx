@@ -17,6 +17,14 @@ import { projects } from '@/data/projects';
 import { teamMembers } from '@/data/teamMembers';
 import { useTheme } from '@/context/ThemeContext';
 
+const useSafeNavigate = () => {
+  try {
+    return useNavigate();
+  } catch {
+    return () => {};
+  }
+};
+
 const PAGES = [
   { id: 'page-home', title: 'Home', subtitle: 'Studio overview & interactive console', path: '/', group: 'Pages' },
   { id: 'page-about', title: 'About Us', subtitle: 'Studio blueprint, heritage & engineering principles', path: '/about', group: 'Pages' },
@@ -32,7 +40,7 @@ const CommandPalette = ({ isOpen, onClose }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
   const listRef = useRef(null);
-  const navigate = useNavigate();
+  const navigate = useSafeNavigate();
   const { resolvedTheme, toggleTheme } = useTheme();
 
   // Focus input and reset query when opened
