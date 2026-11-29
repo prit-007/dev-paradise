@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useHero, Marquee } from "./heroKit";
+import ParticleField from "./ParticleField";
 import PropTypes from 'prop-types';
 import "./hero.css";
 
@@ -127,7 +128,7 @@ export default function HeroShell({
       <div className="hero-progress" aria-hidden="true" />
       <div className="hero-bg" aria-hidden="true">
         <span className="hero-blob b1" /><span className="hero-blob b2" /><span className="hero-blob b3" />
-        <div className="hero-grid" /><div className="hero-spot" /><div className="hero-grain" />
+        <div className="hero-grid" /><ParticleField /><div className="hero-spot" /><div className="hero-grain" />
         {bgExtra}
       </div>
       <div className="hero-inner">

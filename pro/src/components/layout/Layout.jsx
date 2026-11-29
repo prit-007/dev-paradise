@@ -1,14 +1,18 @@
 // components/layout/Layout.jsx
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import CommandPalette from '@/components/common/CommandPalette';
 import BackToTop from '@/components/common/BackToTop';
+import { useReducedMotion } from '@/lib/useReducedMotion';
+import { MOTION } from '@/lib/motion';
 
 const Layout = () => {
   const { pathname } = useLocation();
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   // Scroll to top on navigation change
   useEffect(() => {
@@ -46,7 +50,20 @@ const Layout = () => {
 
       <Navbar onOpenSearch={() => setIsPaletteOpen(true)} />
       <main id="main-content" tabIndex={-1} className="flex-grow outline-none">
-        <Outlet />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reducedMotion ? 0 : -6 }}
+            transition={{
+              duration: reducedMotion ? MOTION.reducedDuration : 0.24,
+              ease: MOTION.ease.enter,
+            }}
+          >
+            <Outlet />
+          </motion.div>
+        </AnimatePresence>
       </main>
       <Footer />
       <BackToTop />

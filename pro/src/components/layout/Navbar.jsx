@@ -143,8 +143,28 @@ const Navbar = ({ onOpenSearch }) => {
               to="/"
               className="group flex items-center gap-2.5 focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 rounded-xl py-1 px-2"
             >
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#EC4899] to-[#0891B2] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform duration-300">
-                <span className="font-heading font-black text-white text-sm">DP</span>
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#EC4899] to-[#0891B2] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform duration-300 overflow-hidden">
+                <svg
+                  viewBox="0 0 32 32"
+                  className="w-5 h-5 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6 8h5a6 6 0 0 1 0 12H6V8Z"
+                    className="logo-draw-path"
+                    pathLength="1"
+                  />
+                  <path
+                    d="M19 24V8h4.5a4.5 4.5 0 0 1 0 9H19"
+                    className="logo-draw-path"
+                    pathLength="1"
+                  />
+                </svg>
               </div>
               <div className="flex items-center">
                 <span className="font-heading font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white group-hover:text-[#EC4899] transition-colors">
@@ -164,7 +184,7 @@ const Navbar = ({ onOpenSearch }) => {
                   <Link
                     key={link.name}
                     to={link.path}
-                    className={`relative px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-300 cursor-pointer ${
+                    className={`relative px-3 py-1.5 rounded-full text-sm font-medium transition-[color,background-color,transform] duration-200 cursor-pointer ${
                       active
                         ? 'text-[#831843] dark:text-pink-300 font-semibold bg-pink-100/80 dark:bg-pink-950/70 shadow-2xs'
                         : 'text-slate-600 dark:text-slate-300 hover:text-[#EC4899] dark:hover:text-pink-400 hover:bg-pink-50/70 dark:hover:bg-slate-800/60'

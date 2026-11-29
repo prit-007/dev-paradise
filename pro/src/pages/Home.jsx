@@ -21,6 +21,7 @@ import {
   Plus
 } from "lucide-react";
 import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
+import { MOTION } from "@/lib/motion";
 import { teamMembers } from "@/data/teamMembers";
 import { projects } from "@/data/projects";
 import { TeamAvatar } from "@/pages/Team";
@@ -171,121 +172,55 @@ const Home = () => {
     () => {
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          ".service-card",
-          { y: 24, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            stagger: 0.06,
-            duration: 0.7,
-            ease: "power2.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: ".services-section",
-              start: "top 85%",
-              toggleActions: "play none none none",
-              once: true
-            }
-          }
-        );
+      mm.add(
+        {
+          motionOK: "(prefers-reduced-motion: no-preference)",
+          motionReduce: "(prefers-reduced-motion: reduce)",
+        },
+        (ctx) => {
+          const { motionOK } = ctx.conditions;
+          const batchSelectors =
+            ".service-card, .process-step, .featured-project-card, .home-team-card, .testimonial-card";
 
-        gsap.fromTo(
-          ".process-step",
-          { y: 24, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            stagger: 0.08,
-            duration: 0.7,
-            ease: "power2.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: ".process-section",
-              start: "top 85%",
-              toggleActions: "play none none none",
-              once: true
-            }
-          }
-        );
+          gsap.set(batchSelectors, {
+            opacity: 0,
+            y: motionOK ? 26 : 0,
+          });
 
-        gsap.fromTo(
-          ".featured-project-card",
-          { y: 24, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            stagger: 0.08,
-            duration: 0.7,
-            ease: "power2.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: ".featured-projects-section",
-              start: "top 85%",
-              toggleActions: "play none none none",
-              once: true
-            }
-          }
-        );
+          ScrollTrigger.batch(batchSelectors, {
+            start: "top 88%",
+            once: true,
+            onEnter: (batch) =>
+              gsap.to(batch, {
+                opacity: 1,
+                y: 0,
+                stagger: motionOK ? MOTION.stagger : 0,
+                duration: motionOK ? MOTION.slowDuration : MOTION.reducedDuration,
+                ease: MOTION.ease.gsapEnter,
+                clearProps: "transform,opacity",
+              }),
+          });
 
-        gsap.fromTo(
-          ".home-team-card",
-          { y: 24, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            stagger: 0.05,
-            duration: 0.7,
-            ease: "power2.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: ".home-team-section",
-              start: "top 85%",
-              toggleActions: "play none none none",
-              once: true
+          gsap.fromTo(
+            ".final-cta-card",
+            { scale: motionOK ? 0.98 : 1, y: motionOK ? 24 : 0, opacity: 0 },
+            {
+              scale: 1,
+              y: 0,
+              opacity: 1,
+              duration: motionOK ? MOTION.slowDuration : MOTION.reducedDuration,
+              ease: MOTION.ease.gsapEnter,
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: ".final-cta-section",
+                start: "top 85%",
+                toggleActions: "play none none none",
+                once: true,
+              },
             }
-          }
-        );
-
-        gsap.fromTo(
-          ".testimonial-card",
-          { y: 24, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            stagger: 0.06,
-            duration: 0.7,
-            ease: "power2.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: ".testimonials-section",
-              start: "top 85%",
-              toggleActions: "play none none none",
-              once: true
-            }
-          }
-        );
-
-        gsap.fromTo(
-          ".final-cta-card",
-          { scale: 0.98, y: 24, opacity: 0 },
-          {
-            scale: 1,
-            y: 0,
-            opacity: 1,
-            duration: 0.8,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: ".final-cta-section",
-              start: "top 85%",
-              toggleActions: "play none none none",
-              once: true
-            }
-          }
-        );
-      });
+          );
+        }
+      );
 
       requestAnimationFrame(() => {
         ScrollTrigger?.refresh?.();
