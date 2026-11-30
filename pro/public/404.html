@@ -9,8 +9,11 @@
       var p = window.location.pathname;
       var h = window.location.hash;
       var params = new URLSearchParams(window.location.search);
+      var existingPath = params.get('path');
       params.delete('path');
       var s = params.toString() ? '?' + params.toString() : '';
+      // Prevent redirect loop: if ?path= already points here, stop redirecting
+      if (existingPath === p) return;
       window.location.replace('/dev-paradise/?path=' + encodeURIComponent(p + s + h));
     })();
   </script>
