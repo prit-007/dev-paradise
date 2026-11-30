@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "skills": {
+    "react-three-fiber": {
+      "source": "freshtechbro/claudedesignskills",
+      "commit": "1da73febff0c3e1dfefc07f8a5ef8f7d1dfdb6cd",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/react-three-fiber/SKILL.md",
+      "computedHash": "b459a2f891d1d93032e6c69a11f9bced82a27044ee89122f540fdb9de39d900e",
+      "installMode": "copy"
+    }
+  }
+}
