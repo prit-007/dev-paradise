@@ -24,7 +24,6 @@ function PathHandler({ children }) {
     if (path) {
       const cleanPath = path + window.location.hash;
       navigate(cleanPath, { replace: true });
-      window.history.replaceState({}, '', cleanPath);
     }
   }, [navigate, location]);
 
