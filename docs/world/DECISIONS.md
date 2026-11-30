@@ -223,3 +223,139 @@ Owner: Developer's Paradise Team (Prit Vasani)
 - [ ] Owner has reviewed the pre-existing end-to-end repairs and the two open items they raised.
 
 **Owner signature:** ______________________  **Date:** ____________
+
+---
+
+## 2026-11-30 — Raw asset packs are fetched, not committed
+
+**Decision.** The downloaded packs live in `pro/assets/raw/<pack>/` and are excluded from git. `npm run assets:fetch` downloads them again, verifies each archive against the SHA-256 recorded in `pro/assets/packs.json`, and extracts it. The registry file is committed.
+
+**Reason.** The Universal Base Characters archive is 123 MB, above the 100 MB per-file limit GitHub accepts, and the full raw set is about 185 MB. Keeping binaries out of the repository keeps the history clean, and the recorded checksums make a restore verifiable rather than a guess. The archives themselves are never edited; all changes happen in processed copies in Phase 6.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 1 summary.
+
+---
+
+## 2026-11-30 — Every pack source and license confirmed from its own page
+
+**Decision.** Ten packs are registered in `pro/assets/packs.json`, each with the exact source page, the SPDX license, the license page, the version, and the SHA-256 of the archive. The license text in `src/world/assets/ATTRIBUTION.md` is copied verbatim from the license file inside each downloaded pack, and from the Poly Haven license page for the Poly Haven entries.
+
+| Pack | Source | Version | License |
+| --- | --- | --- | --- |
+| Universal Base Characters | `quaternius.itch.io/universal-base-characters` | upload of 2025-12-16 | CC0-1.0 |
+| Universal Animation Library | `quaternius.itch.io/universal-animation-library` | upload of 2026-06-16 | CC0-1.0 |
+| Universal Animation Library 2 | `quaternius.itch.io/universal-animation-library-2` | upload of 2026-11-08 | CC0-1.0 |
+| Furniture Kit | `kenney.nl/assets/furniture-kit` | 2.0, created 2018-10-20 | CC0-1.0 |
+| Prototype Kit | `kenney.nl/assets/prototype-kit` | 1.0, created 2024-08-28 | CC0-1.0 |
+| Nature Kit | `kenney.nl/assets/nature-kit` | 2.1, created 2020-04-29 | CC0-1.0 |
+| Brown Photostudio 02 | `polyhaven.com/a/brown_photostudio_02` | 2026-11-30 | CC0-1.0 |
+| Moonless Golf | `polyhaven.com/a/moonless_golf` | 2026-11-30 | CC0-1.0 |
+| Wood Floor Deck | `polyhaven.com/t/wood_floor_deck` | 2026-11-30 | CC0-1.0 |
+| Painted Plaster Wall | `polyhaven.com/t/painted_plaster_wall` | 2026-11-30 | CC0-1.0 |
+
+**Reason.** The plan requires the license text to be copied from the page rather than recalled, and forbids downloading from outside the allowlist. Quaternius distributes through itch.io, which is the channel its own site links to, Kenney through its signed-link API on kenney.nl, and Poly Haven through its public CDN. Every archive was verified against a recorded checksum after download.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 1 summary.
+
+---
+
+## 2026-11-30 — Kenney's "Prototype Bits" is now published as "Prototype Kit"
+
+**Decision.** The plan names Kenney's Prototype Bits pack. That pack no longer exists on kenney.nl; the current equivalent is the Prototype Kit, version 1.0, with 145 models. The manifest records it as `kenney-prototype-kit`.
+
+**Reason.** The plan names a pack that has been renamed upstream. The content matches what the plan needs: primitive shapes, crates, ladders, pipes, and columns.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 1 summary.
+
+---
+
+## 2026-11-30 — The asset catalogue is fixed at 98 entries
+
+**Decision.** The plan uses asset IDs but never enumerates them, so Phase 1 defines the catalogue and `src/world/assets/manifest.json` becomes the single source of truth for it.
+
+| Category | Count | Contents |
+| --- | --- | --- |
+| `CHR` | 7 | One rig per team member. |
+| `ANM` | 22 | 19 mapped clips and 3 procedural gaps. |
+| `FRN` | 26 | Desks, seating, screens, shelves, walls, floors, lamps. |
+| `NAT` | 17 | Campfire parts, trees, bushes, rocks, path. |
+| `PRP` | 12 | Signature props, the noticeboard, the projector. |
+| `ENV` | 4 | Two HDRIs and two colour maps. |
+| `FX` | 7 | RGB strip, monitor glow, server LEDs, embers, sparks, dust, baked maps. |
+| `AUD` | 3 | Deferred to v1.1. |
+
+**Reason.** The manifest is only useful as a source of truth if it is complete and its identifiers are stable. A count per category is asserted by the unit tests, so a missing or duplicated entry fails the suite.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 1 summary.
+
+---
+
+## 2026-11-30 — The seven characters are built from two base bodies
+
+**Decision.** The Universal Base Characters pack ships two rigged bodies, one female and one male, four skin maps across the two bodies, and eight hairstyles. The seven team members are assembled from those parts rather than from seven unique models.
+
+**Reason.** The pack is the free Standard edition and the paid Source edition holds the full model set. The assembly still gives each member a distinct silhouette, which is what the name card and the quick-peek drawer need. `CHR-003` is Meet; the KayKit check stays open until the Phase 3 proportion test.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 1 summary.
+
+---
+
+## 2026-11-30 — Typing, sketching and reading fall back to procedural motion
+
+**Decision.** `ANM-007` typing, `ANM-008` sketching and `ANM-009` reading have no clip in either Quaternius library. All three use the procedural fallback: subtle head and arm motion layered over the seated work loop, with amplitude and phase randomised per character.
+
+**Reason.** Both libraries were read clip by clip and the 86 clip names are listed in `docs/world/ANIMATION_AUDIT.md`. Neither library contains a desk work clip of any kind, so there is no licensed clip to map to. The procedural fallback is already the rule in the project skill, so it stays.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 1 summary.
+
+---
+
+## 2026-11-30 — Three signature props have no licensed source and need owner approval
+
+**Decision.** Samarth's acoustic guitar, Nilay's lab flask and Bhargav's server rack do not exist in any pack on the allowlist. They are marked `planned` with a fallback rather than sourced: the guitar and the flask are composed in Phase 6 from Kenney Prototype primitives, and the rack uses a closed bookcase as its body. Meet's drawing tablet falls back to the Kenney laptop, Rajvi's marker and the pantry mug fall back to a short cylinder, and the entrance projector is composed from primitives.
+
+**Reason.** The plan makes the guitar Samarth's signature prop and replaces the presentation remote with it, so it cannot be dropped, but the plan also forbids an asset without a confirmed license and forbids downloading outside the allowlist. Composing from licensed primitives keeps the rule intact, and each composition is recorded in the manifest with the fallback spelled out. Every one of them changes how a team member reads on screen, so the owner decides before Phase 6 builds them.
+
+**Open item for the owner.** Approve or reject the primitive compositions for `PRP-001` acoustic guitar, `PRP-002` lab flask, `PRP-003` server rack, `PRP-004` drawing tablet, `PRP-005` marker, `PRP-010` coffee mug, and `PRP-012` projector. An alternative is naming a new licensed source and extending the allowlist.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 1 summary.
+
+---
+
+## 2026-11-30 — Project-authored effects and deferred audio are MIT
+
+**Decision.** The seven `FX` entries and the three deferred `AUD` entries are authored in this repository and carry the repository's own MIT license, with the repository as the source. The `AUD` entries stay `planned` because audio ships in v1.1.
+
+**Reason.** The repository is MIT licensed, so anything authored inside it inherits that license. The validator only accepts `CC0-1.0`, `MIT`, `CC-BY-4.0` and `Apache-2.0`, and MIT is in that set. The alternative, leaving the entries without a license, would fail the rule that no asset enters the project without one.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 1 summary.
+
+---
+
+## 2026-11-30 — Phase 1 baseline measurements
+
+| Measurement | Value |
+| --- | --- |
+| Packs fetched and checksum verified | 10 |
+| Raw archive size | about 185 MB |
+| Manifest entries | 98 |
+| Animation clips mapped | 19 |
+| Animation gaps with a procedural fallback | 3 |
+| Manifest validation errors | 0 |
+| Unknown licenses | 0 |
+| World unit and component tests | 36 passing in 4 files |
+
+**Reason.** Recorded so Phase 2 starts from a known state and a later regression is visible.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 1 summary.
+
+---
+
+## Phase 1 sign-off
+
+- [ ] Owner has reviewed the 98 entries in `pro/src/world/assets/manifest.json`.
+- [ ] Owner has approved the license column for every entry.
+- [ ] Owner has decided the seven prop compositions listed above.
+- [ ] Owner has signed off the Phase 1 summary.
+
+**Owner signature:** ______________________  **Date:** ____________

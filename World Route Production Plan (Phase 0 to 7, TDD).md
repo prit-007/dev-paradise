@@ -100,32 +100,32 @@ Phase 1 gathers every file the scene needs and records where it came from and wh
 
 ### Implementation checklist
 
-- [ ] Download Quaternius Universal Base Characters and both Universal Animation Library packs. Save the archives unchanged.
-- [ ] Download Kenney Furniture Kit, Prototype Bits, and Nature Kit. Save the archives unchanged.
-- [ ] Download the Poly Haven HDRIs and textures chosen in the moodboard. Record each page URL.
-- [ ] For each download, open the pack page and copy the license text into `ATTRIBUTION.md` source notes. Do not rely on memory.
-- [ ] Create `manifest.json` with one entry per asset ID in the plan (CHR, ANM, FRN, NAT, PRP, ENV, FX, AUD).
-- [ ] Write `scripts/build-attribution.mjs` that generates `ATTRIBUTION.md` from the manifest.
-- [ ] Audit the animation clips inside the packs. List the exact clip names in the audit sheet.
-- [ ] Mark each gap: typing (ANM-007), sketching (ANM-008), reading (ANM-009). Choose the fallback for each: procedural motion or a licensed clip.
-- [ ] Check KayKit only if the Quaternius proportions fail the Phase 3 test; otherwise leave CHR-003 as planned.
+- [x] Download Quaternius Universal Base Characters and both Universal Animation Library packs. Save the archives unchanged.
+- [x] Download Kenney Furniture Kit, Prototype Bits, and Nature Kit. Save the archives unchanged.
+- [x] Download the Poly Haven HDRIs and textures chosen in the moodboard. Record each page URL.
+- [x] For each download, open the pack page and copy the license text into `ATTRIBUTION.md` source notes. Do not rely on memory.
+- [x] Create `manifest.json` with one entry per asset ID in the plan (CHR, ANM, FRN, NAT, PRP, ENV, FX, AUD). 98 entries.
+- [x] Write `scripts/build-attribution.mjs` that generates `ATTRIBUTION.md` from the manifest.
+- [x] Audit the animation clips inside the packs. List the exact clip names in the audit sheet.
+- [x] Mark each gap: typing (ANM-007), sketching (ANM-008), reading (ANM-009). Choose the fallback for each: procedural motion or a licensed clip.
+- [ ] Check KayKit only if the Quaternius proportions fail the Phase 3 test; otherwise leave CHR-003 as planned. Deferred to the Phase 3 proportion test.
 - [ ] Owner reviews the manifest and signs off the license column.
 
 ### TDD (write first)
 
-- [ ] Red: manifest validation fails when any entry lacks `license`, `source_url`, or `author`.
-- [ ] Red: validation fails when `license` is not in the allowed list (CC0-1.0, MIT, CC-BY-4.0, Apache-2.0 by default).
-- [ ] Red: every ID in the plan appears exactly once in the manifest.
-- [ ] Red: every `raw` path in the manifest exists on disk.
-- [ ] Red: `ATTRIBUTION.md` contains every CC-BY asset and its author. Test fails if a CC-BY entry is missing.
-- [ ] Green each test, then refactor the validator into one reusable module.
+- [x] Red: manifest validation fails when any entry lacks `license`, `source_url`, or `author`.
+- [x] Red: validation fails when `license` is not in the allowed list (CC0-1.0, MIT, CC-BY-4.0, Apache-2.0 by default).
+- [x] Red: every ID in the plan appears exactly once in the manifest.
+- [x] Red: every `raw` path in the manifest exists on disk.
+- [x] Red: `ATTRIBUTION.md` contains every CC-BY asset and its author. Test fails if a CC-BY entry is missing.
+- [x] Green each test, then refactor the validator into one reusable module.
 
 ### Exit gate
 
-- [ ] Manifest validation passes with zero errors and zero unknown licenses.
-- [ ] Every raw archive is present, unmodified (checksum recorded in the manifest).
-- [ ] Animation audit sheet exists and lists every gap with its chosen fallback.
-- [ ] ATTRIBUTION.md generated and committed.
+- [x] Manifest validation passes with zero errors and zero unknown licenses.
+- [x] Every raw archive is present, unmodified (checksum recorded in the manifest). Checksums live in `pro/assets/packs.json`; the archives are fetched with `npm run assets:fetch` rather than committed, because the largest archive is 123 MB.
+- [x] Animation audit sheet exists and lists every gap with its chosen fallback. See `docs/world/ANIMATION_AUDIT.md`.
+- [x] ATTRIBUTION.md generated and committed.
 - [ ] Owner signs off the manifest in DECISIONS.md.
 
 ### Skills to load
@@ -143,6 +143,8 @@ Phase 1 gathers every file the scene needs and records where it came from and wh
 ### Time estimate
 
 4 working days, including the owner's review.
+Phase 1 status: implementation complete. Two items stay open on purpose: the KayKit check belongs to the Phase 3 proportion test, and the owner sign-off sits in `docs/world/DECISIONS.md`.
+
 
 ## Phase 2: Scene shell, zones, blockout, and camera
 

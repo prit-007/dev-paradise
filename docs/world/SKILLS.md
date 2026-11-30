@@ -42,7 +42,7 @@ Licenses were checked against each source repository on 2026-11-30. Re-check bef
 | `3d-web-experience` | `davila7/claude-code-templates@3d-web-experience` | MIT | 2, 3, 4, 5, 6 | Scroll-driven 3D, loading and fallback patterns, particles and instancing, interaction, optimisation pipeline. |
 | `threejs-architecture-effects` | `lhlgithub/threejs-architecture-effects@threejs-architecture-effects` | MIT | 2 | Procedural layout and construction ideas for the office blockout. |
 | `web-shaders` | `owenob1/web-shaders-agent-kit@web-shaders` | MIT | 4 | Campfire glow, embers, and steam shaders. |
-| `web-3d-asset-pipeline` | `openai/plugins@web-3d-asset-pipeline` | No license file in the source repository. Treat as reference only. | 1 | Asset sourcing and processing pipeline. Adapt for this project and strip Windows paths. |
+| `web-3d-asset-pipeline` | `openai/plugins@web-3d-asset-pipeline` | No license file in the source repository. Treat as reference only. | 1 | Asset sourcing and processing pipeline. Adapt for this project and strip Windows paths. Installed. |
 | `threejs-impl-react-three-fiber` | `impertio-studio/three.js-claude-skill-package` | MIT | 3, 6 | Animation and skinned mesh references when the R3F skill is unclear; WebGPU or texture references if needed. |
 | `xlsx` | optional | — | 1 | Only if the owner wants the manifest as a spreadsheet for review. JSON stays the source of truth. |
 

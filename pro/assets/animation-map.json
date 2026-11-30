@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "id": "ANM-001",
+      "name": "idle_stand",
+      "state": "idle_stand",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "Idle_Loop",
+      "fallback": null
+    },
+    {
+      "id": "ANM-002",
+      "name": "idle_sit",
+      "state": "idle_sit",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "Sitting_Idle_Loop",
+      "fallback": null
+    },
+    {
+      "id": "ANM-003",
+      "name": "work_stand",
+      "state": "work_stand",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "Idle_Talking_Loop",
+      "fallback": null
+    },
+    {
+      "id": "ANM-004",
+      "name": "work_sit",
+      "state": "work_sit",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "Sitting_Talking_Loop",
+      "fallback": null
+    },
+    {
+      "id": "ANM-005",
+      "name": "walk",
+      "state": "walk",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "Walk_Loop",
+      "fallback": null
+    },
+    {
+      "id": "ANM-006",
+      "name": "walk_slow",
+      "state": "walk",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "Walk_Formal_Loop",
+      "fallback": null
+    },
+    {
+      "id": "ANM-007",
+      "name": "typing",
+      "state": "work_sit",
+      "pack": null,
+      "file": null,
+      "clip": null,
+      "fallback": "procedural"
+    },
+    {
+      "id": "ANM-008",
+      "name": "sketching",
+      "state": "work_sit",
+      "pack": null,
+      "file": null,
+      "clip": null,
+      "fallback": "procedural"
+    },
+    {
+      "id": "ANM-009",
+      "name": "reading",
+      "state": "work_sit",
+      "pack": null,
+      "file": null,
+      "clip": null,
+      "fallback": "procedural"
+    },
+    {
+      "id": "ANM-010",
+      "name": "break_sit",
+      "state": "break_sit",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "Sitting_Idle_Loop",
+      "fallback": null
+    },
+    {
+      "id": "ANM-011",
+      "name": "break_stand",
+      "state": "break_stand",
+      "pack": "quaternius-universal-animation-library-2",
+      "file": "assets/raw/quaternius-universal-animation-library-2/extracted/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+      "clip": "Idle_No_Loop",
+      "fallback": null
+    },
+    {
+      "id": "ANM-012",
+      "name": "sit_down",
+      "state": "idle_sit",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "Sitting_Enter",
+      "fallback": null
+    },
+    {
+      "id": "ANM-013",
+      "name": "stand_up",
+      "state": "idle_stand",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "Sitting_Exit",
+      "fallback": null
+    },
+    {
+      "id": "ANM-014",
+      "name": "greet",
+      "state": "idle_stand",
+      "pack": "quaternius-universal-animation-library-2",
+      "file": "assets/raw/quaternius-universal-animation-library-2/extracted/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+      "clip": "Yes",
+      "fallback": null
+    },
+    {
+      "id": "ANM-015",
+      "name": "phone_call",
+      "state": "work_stand",
+      "pack": "quaternius-universal-animation-library-2",
+      "file": "assets/raw/quaternius-universal-animation-library-2/extracted/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+      "clip": "Idle_TalkingPhone_Loop",
+      "fallback": null
+    },
+    {
+      "id": "ANM-016",
+      "name": "celebrate",
+      "state": "break_stand",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "Dance_Loop",
+      "fallback": null
+    },
+    {
+      "id": "ANM-017",
+      "name": "interact",
+      "state": "work_stand",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "Interact",
+      "fallback": null
+    },
+    {
+      "id": "ANM-018",
+      "name": "pick_up",
+      "state": "work_stand",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "PickUp_Table",
+      "fallback": null
+    },
+    {
+      "id": "ANM-019",
+      "name": "carry",
+      "state": "walk",
+      "pack": "quaternius-universal-animation-library-2",
+      "file": "assets/raw/quaternius-universal-animation-library-2/extracted/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+      "clip": "Walk_Carry_Loop",
+      "fallback": null
+    },
+    {
+      "id": "ANM-020",
+      "name": "consume",
+      "state": "break_stand",
+      "pack": "quaternius-universal-animation-library-2",
+      "file": "assets/raw/quaternius-universal-animation-library-2/extracted/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+      "clip": "Consume",
+      "fallback": null
+    },
+    {
+      "id": "ANM-021",
+      "name": "campfire_idle",
+      "state": "break_stand",
+      "pack": "quaternius-universal-animation-library-2",
+      "file": "assets/raw/quaternius-universal-animation-library-2/extracted/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+      "clip": "Idle_Lantern_Loop",
+      "fallback": null
+    },
+    {
+      "id": "ANM-022",
+      "name": "push",
+      "state": "work_stand",
+      "pack": "quaternius-universal-animation-library",
+      "file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "clip": "Push_Loop",
+      "fallback": null
+    }
+  ]
+}

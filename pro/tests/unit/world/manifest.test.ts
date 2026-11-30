@@ -32,6 +32,30 @@ const readManifest = () => {
   return JSON.parse(readFileSync(manifestPath, 'utf8'));
 };
 
+const baseEntry = () => ({
+  id: 'CHR-001',
+  name: 'Generic character',
+  category: 'CHR',
+  zone: 'entrance',
+  source_url: 'https://example.com/pack',
+  pack: 'example-pack',
+  pack_version: '1.0',
+  author: 'Kenney',
+  license: 'CC0-1.0',
+  license_url: 'https://example.com/license',
+  retrieved_on: '2026-11-30',
+  files: { raw: null, processed: null },
+  triangles: null,
+  texture_px: null,
+  status: 'planned',
+});
+
+const without = (field) => {
+  const entry = baseEntry();
+  delete entry[field];
+  return entry;
+};
+
 const entries = readManifest().assets;
 
 describe('world asset manifest', () => {
@@ -48,7 +72,7 @@ describe('world asset manifest', () => {
   });
 
   it('accepts an asset that declares a license', () => {
-    const entries = [{ id: 'CHR-001', license: 'CC0-1.0' }];
+    const entries = [baseEntry()];
     expect(loadManifest(entries)).toEqual(entries);
   });
 
@@ -61,77 +85,33 @@ describe('world asset manifest', () => {
   });
 
   it('rejects an entry with no source_url', () => {
-    const errors = validateManifest([{ id: 'CHR-001', license: 'CC0-1.0', author: 'Kenney' }]);
+    const errors = validateManifest([without('source_url')]);
     expect(errors.join(' ')).toMatch(/source_url/i);
   });
 
   it('rejects an entry with no author', () => {
-    const errors = validateManifest([
-      { id: 'CHR-001', license: 'CC0-1.0', source_url: 'https://example.com' },
-    ]);
+    const errors = validateManifest([without('author')]);
     expect(errors.join(' ')).toMatch(/author/i);
   });
 
   it('rejects a license outside the allowed set', () => {
-    const errors = validateManifest([
-      {
-        id: 'CHR-001',
-        license: 'GPL-3.0-only',
-        author: 'Kenney',
-        source_url: 'https://example.com',
-      },
-    ]);
+    const errors = validateManifest([{ ...baseEntry(), license: 'GPL-3.0-only' }]);
     expect(errors.join(' ')).toMatch(/license/i);
   });
 
   it('accepts every allowed license', () => {
     for (const license of ALLOWED_LICENSES) {
-      const errors = validateManifest([
-        {
-          id: 'CHR-001',
-          license,
-          author: 'Kenney',
-          source_url: 'https://example.com',
-          name: 'Generic',
-          category: 'CHR',
-          zone: 'entrance',
-          pack: 'pack',
-          pack_version: '1',
-          license_url: 'https://example.com/license',
-          retrieved_on: '2026-11-30',
-          files: { raw: null, processed: null },
-          triangles: null,
-          texture_px: null,
-          status: 'planned',
-        },
-      ]);
-      expect(errors).toEqual([]);
+      expect(validateManifest([{ ...baseEntry(), license }])).toEqual([]);
     }
   });
 
   it('rejects a status outside the allowed set', () => {
-    const errors = validateManifest([
-      {
-        id: 'CHR-001',
-        license: 'CC0-1.0',
-        author: 'Kenney',
-        source_url: 'https://example.com',
-        status: 'maybe',
-      },
-    ]);
+    const errors = validateManifest([{ ...baseEntry(), status: 'maybe' }]);
     expect(errors.join(' ')).toMatch(/status/i);
   });
 
   it('rejects a category outside the allowed set', () => {
-    const errors = validateManifest([
-      {
-        id: 'CHR-001',
-        license: 'CC0-1.0',
-        author: 'Kenney',
-        source_url: 'https://example.com',
-        category: 'WPN',
-      },
-    ]);
+    const errors = validateManifest([{ ...baseEntry(), category: 'WPN' }]);
     expect(errors.join(' ')).toMatch(/category/i);
   });
 

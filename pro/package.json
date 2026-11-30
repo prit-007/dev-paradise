@@ -37,7 +37,10 @@
     "test:visual": "playwright test --project=world-chromium --grep @visual",
     "test:a11y": "playwright test --project=world-chromium --grep @a11y",
     "test:budget": "node scripts/budget-check.mjs",
-    "lint": "eslint src --ext .js,.jsx,.ts,.tsx --max-warnings 0"
+    "lint": "eslint src --ext .js,.jsx,.ts,.tsx --max-warnings 0",
+    "assets:fetch": "node scripts/fetch-assets.mjs",
+    "assets:attribution": "node scripts/build-attribution.mjs",
+    "assets:audit": "node scripts/audit-animations.mjs"
   },
   "eslintConfig": {
     "extends": [

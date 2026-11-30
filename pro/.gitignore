@@ -16,6 +16,9 @@
 /build
 /dist
 
+# raw 3D source packs, restored with "npm run assets:fetch"
+/assets/raw/
+
 # misc
 .DS_Store
 .env.local
