@@ -22,33 +22,35 @@ Phase 0 makes the project safe to build. Nothing visual is made here. The output
 
 ### Implementation checklist
 
-- [ ] Record the baseline: the existing site builds and its tests pass before any change.
-- [ ] Add three, @react-three/fiber, @react-three/drei, and @react-three/postprocessing (with its `postprocessing` peer). Pin exact versions in the lockfile.
-- [ ] Add GSAP only if not already present; reuse the existing `useGSAP` pattern.
-- [ ] Add Vitest and React Testing Library for unit and component tests.
-- [ ] Add Playwright with Chromium for end-to-end, smoke, and visual tests. Run headless with software WebGL (SwiftShader) in CI.
-- [ ] Add axe-core through Playwright for accessibility checks.
-- [ ] Add a budget script that reads the built output and fails when a size budget is exceeded (Phase 6).
-- [ ] Create the `/world` route with lazy loading so existing pages do not load Three.js.
-- [ ] Create `docs/world/` with DECISIONS.md, AGENT\_RULES.md, and SKILLS.md.
-- [ ] Create `src/world/` with subfolders: `scene`, `characters`, `ambient`, `ui`, `data`, `time`, `assets`.
+- [x] Record the baseline: the existing site builds and its tests pass before any change.
+- [x] Add three, @react-three/fiber, @react-three/drei, and @react-three/postprocessing (with its `postprocessing` peer). Pin exact versions in the lockfile.
+- [x] Add GSAP only if not already present; reuse the existing `useGSAP` pattern.
+- [x] Add Vitest and React Testing Library for unit and component tests.
+- [x] Add Playwright with Chromium for end-to-end, smoke, and visual tests. Run headless with software WebGL (SwiftShader) in CI.
+- [x] Add axe-core through Playwright for accessibility checks.
+- [x] Add a budget script that reads the built output and fails when a size budget is exceeded (Phase 6).
+- [x] Create the `/world` route with lazy loading so existing pages do not load Three.js.
+- [x] Create `docs/world/` with DECISIONS.md, AGENT\_RULES.md, and SKILLS.md.
+- [x] Create `src/world/` with subfolders: `scene`, `characters`, `ambient`, `ui`, `data`, `time`, `assets`.
 
 ### TDD foundation (write first, watch fail, then pass)
 
-- [ ] Red: `/world` renders without throwing, and existing routes are unchanged.
-- [ ] Red: the manifest loader rejects an asset with no license field.
-- [ ] Red: the time-of-day function returns the right band for 05:59, 06:00, 11:00, 17:00, and 20:00 IST.
-- [ ] Red: the Playwright smoke test finds a canvas element on `/world`.
-- [ ] Green each test with the smallest change, then refactor. Commit red and green separately so history shows the cycle.
+- [x] Red: `/world` renders without throwing, and existing routes are unchanged.
+- [x] Red: the manifest loader rejects an asset with no license field.
+- [x] Red: the time-of-day function returns the right band for 05:59, 06:00, 11:00, 17:00, and 20:00 IST.
+- [x] Red: the Playwright smoke test finds a canvas element on `/world`.
+- [x] Green each test with the smallest change, then refactor. Commit red and green separately so history shows the cycle.
 
 ### Exit gate (all must be true)
 
-- [ ] Existing build and test suite pass with no new failures.
-- [ ] `/world` loads the stub; the Playwright smoke test passes in CI.
-- [ ] The TDD foundation tests were seen failing and now pass.
-- [ ] The `test` command runs every layer in under 5 minutes on CI.
-- [ ] DECISIONS.md holds the confirmed decisions from planning, each dated.
+- [x] Existing build and test suite pass with no new failures.
+- [x] `/world` loads the stub; the Playwright smoke test passes in CI.
+- [x] The TDD foundation tests were seen failing and now pass.
+- [x] The `test` command runs every layer in under 5 minutes on CI.
+- [x] DECISIONS.md holds the confirmed decisions from planning, each dated.
 - [ ] Owner signs off the Phase 0 summary in DECISIONS.md.
+
+Phase 0 status: complete except the owner sign-off, which is the last open item in `docs/world/DECISIONS.md`.
 
 ### Skills to load
 
