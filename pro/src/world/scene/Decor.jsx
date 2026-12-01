@@ -192,8 +192,20 @@ function ServerRackProp({ item }) {
       </mesh>
       <mesh position={[0, height * 0.55, depth / 2 + 0.012]}>
         <planeGeometry args={[width * 0.86, height * 0.12]} />
-        <meshStandardMaterial color="#39424e" roughness={0.6} />
+        <meshStandardMaterial
+          color="#475569"
+          emissive={ACCENT_COLORS.teal}
+          emissiveIntensity={0.45}
+          roughness={0.5}
+        />
       </mesh>
+      <pointLight
+        position={[0, height * 0.65, depth / 2 + 0.5]}
+        color={ACCENT_COLORS.teal}
+        intensity={0.55}
+        distance={4.5}
+        decay={2}
+      />
       {leds.map((led, index) => (
         <mesh key={led.id} position={led.position} name={led.id}>
           <boxGeometry args={[0.05, 0.05, 0.02]} />

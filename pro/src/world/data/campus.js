@@ -36,8 +36,15 @@ export const BRIDGE = {
   position: { x: -20.5, z: 2 },
   rotation: 0,
   width: 1.8,
-  length: 6.4,
-  deckLevel: 0.16,
+  length: 9.4,
+  deckLevel: 0.18,
+};
+
+export const ROAD = {
+  id: 'approach_road',
+  z: 24.5,
+  width: 64,
+  depth: 4.8,
 };
 
 export const POND = {
@@ -150,15 +157,15 @@ const support = (id, x, z) => ({
 });
 
 CAMPFIRE_DECK.supports = [
-  support('deck_support_a', 3.5, -9),
-  support('deck_support_b', 3.5, -12),
-  support('deck_support_c', 3.5, -15),
-  support('deck_support_d', 10.5, -9),
-  support('deck_support_e', 10.5, -12),
-  support('deck_support_f', 10.5, -15),
-  support('deck_support_g', 17.5, -9),
-  support('deck_support_h', 17.5, -12),
-  support('deck_support_i', 17.5, -15),
+  support('deck_support_a', 2.65, -8.2),
+  support('deck_support_b', 2.65, -12.0),
+  support('deck_support_c', 2.65, -15.85),
+  support('deck_support_d', 10.5, -8.2),
+  support('deck_support_e', 10.5, -12.0),
+  support('deck_support_f', 10.5, -15.85),
+  support('deck_support_g', 18.35, -8.2),
+  support('deck_support_h', 18.35, -12.0),
+  support('deck_support_i', 18.35, -15.85),
 ];
 
 const landscape = (id, type, asset, x, z, scale, rotation = 0) => ({
@@ -227,7 +234,7 @@ export const DECK_RAILING = {
   height: 1.05,
   postSpacing: 2.1,
   edges: [
-    { id: 'deck_railing_north', from: { x: 3.2, z: -15.6 }, to: { x: 17.8, z: -15.6 } },
+    { id: 'deck_railing_north', from: { x: 2.9, z: -15.6 }, to: { x: 18.1, z: -15.6 } },
     { id: 'deck_railing_west', from: { x: 2.9, z: -15.6 }, to: { x: 2.9, z: -8.6 } },
     { id: 'deck_railing_east', from: { x: 18.1, z: -15.6 }, to: { x: 18.1, z: -8.6 } },
   ],

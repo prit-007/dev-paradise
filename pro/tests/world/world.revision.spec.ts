@@ -5,7 +5,8 @@ test.describe('World route revision', () => {
   test('labels every zone with an upright HTML overlay that does not overlap', async ({ page }) => {
     await page.goto('/world?labels=all');
     await waitForScene(page);
-    await page.waitForTimeout(1500);
+    await page.waitForFunction(() => (window.__world?.camera?.zoom ?? 0) > 10);
+    await page.waitForTimeout(500);
 
     const labels = await page.evaluate(() =>
       Array.from(document.querySelectorAll('[data-testid^="zone-label-"]')).map((node) => {

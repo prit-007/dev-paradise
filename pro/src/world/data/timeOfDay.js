@@ -93,5 +93,84 @@ export function lightingForBand(bandId) {
   return TIME_BANDS[bandId] ?? TIME_BANDS.day;
 }
 
+const lerpNum = (a, b, t) => a + (b - a) * t;
+
+const parseHex = (hex) => {
+  const clean = hex.replace('#', '');
+  const value = parseInt(clean, 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+};
+
+const lerpHex = (hexA, hexB, t) => {
+  const a = parseHex(hexA);
+  const b = parseHex(hexB);
+  const r = Math.round(lerpNum(a[0], b[0], t));
+  const g = Math.round(lerpNum(a[1], b[1], t));
+  const bl = Math.round(lerpNum(a[2], b[2], t));
+  return `#${((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1)}`;
+};
+
+const blendBands = (fromId, toId, t) => {
+  const a = TIME_BANDS[fromId];
+  const b = TIME_BANDS[toId];
+  return {
+    id: t < 0.5 ? a.id : b.id,
+    sun: {
+      color: lerpHex(a.sun.color, b.sun.color, t),
+      intensity: lerpNum(a.sun.intensity, b.sun.intensity, t),
+    },
+    ambient: {
+      color: lerpHex(a.ambient.color, b.ambient.color, t),
+      intensity: lerpNum(a.ambient.intensity, b.ambient.intensity, t),
+    },
+    hemisphere: {
+      sky: lerpHex(a.hemisphere.sky, b.hemisphere.sky, t),
+      ground: lerpHex(a.hemisphere.ground, b.hemisphere.ground, t),
+      intensity: lerpNum(a.hemisphere.intensity, b.hemisphere.intensity, t),
+    },
+    sky: {
+      top: lerpHex(a.sky.top, b.sky.top, t),
+      bottom: lerpHex(a.sky.bottom, b.sky.bottom, t),
+    },
+    fog: {
+      color: lerpHex(a.fog.color, b.fog.color, t),
+      near: lerpNum(a.fog.near, b.fog.near, t),
+      far: lerpNum(a.fog.far, b.fog.far, t),
+    },
+    pendant: lerpNum(a.pendant, b.pendant, t),
+    campfire: lerpNum(a.campfire, b.campfire, t),
+    lamps: lerpNum(a.lamps, b.lamps, t),
+  };
+};
+
+export function lightingForTime(date) {
+  const ist = toIst(date);
+  const day = ist.getDay();
+  if (day === 0 || day === 6) {
+    return TIME_BANDS.weekend;
+  }
+
+  const total = ist.getHours() * 60 + ist.getMinutes();
+
+  // Dawn transition: 05:30 (330) -> 07:00 (420)
+  if (total >= 330 && total < 420) {
+    return blendBands('night', 'morning', (total - 330) / 90);
+  }
+  // Morning -> Day transition: 10:00 (600) -> 11:30 (690)
+  if (total >= 600 && total < 690) {
+    return blendBands('morning', 'day', (total - 600) / 90);
+  }
+  // Dusk transition: 16:30 (990) -> 18:00 (1080)
+  if (total >= 990 && total < 1080) {
+    return blendBands('day', 'evening', (total - 990) / 90);
+  }
+  // Evening -> Night transition: 19:30 (1170) -> 20:30 (1230)
+  if (total >= 1170 && total < 1230) {
+    return blendBands('evening', 'night', (total - 1170) / 60);
+  }
+
+  return lightingForBand(bandFor(date));
+}
+
 export const FAST_CYCLE_SECONDS = 120;
 export const REAL_CYCLE_SECONDS = 86400;

@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { bandFor, lightingForBand, FAST_CYCLE_SECONDS, REAL_CYCLE_SECONDS, TIME_BANDS } from '../data/timeOfDay';
+import {
+  bandFor,
+  lightingForBand,
+  lightingForTime,
+  FAST_CYCLE_SECONDS,
+  REAL_CYCLE_SECONDS,
+  TIME_BANDS,
+} from '../data/timeOfDay';
 import { useSceneState } from '../ui/sceneStore';
 
 export const isBandId = (value) => Boolean(value) && value in TIME_BANDS;
@@ -7,11 +14,15 @@ export const isBandId = (value) => Boolean(value) && value in TIME_BANDS;
 export function useDayCycle(override = null) {
   const { fastCycle, paused } = useSceneState();
   const [band, setBand] = useState(() => override ?? bandFor(new Date()));
+  const [params, setParams] = useState(() =>
+    override ? lightingForBand(override) : lightingForTime(new Date())
+  );
   const virtualRef = useRef(Date.now());
 
   useEffect(() => {
     if (override) {
       setBand(override);
+      setParams(lightingForBand(override));
       return undefined;
     }
 
@@ -35,8 +46,10 @@ export function useDayCycle(override = null) {
         virtualRef.current += delta * 1000 * speed;
       }
 
-      const next = bandFor(new Date(virtualRef.current));
+      const virtualDate = new Date(virtualRef.current);
+      const next = bandFor(virtualDate);
       setBand((current) => (current === next ? current : next));
+      setParams(lightingForTime(virtualDate));
     }, 1000);
 
     return () => clearInterval(timer);
@@ -44,7 +57,7 @@ export function useDayCycle(override = null) {
 
   return {
     band,
-    params: lightingForBand(band),
+    params,
     virtualTime: virtualRef.current,
   };
 }

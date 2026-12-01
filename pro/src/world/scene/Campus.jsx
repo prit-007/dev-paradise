@@ -17,6 +17,7 @@ import {
   PATH_STONES,
   POND,
   POND_PAD,
+  ROAD,
   STRING_LIGHT_POLES,
   campusHeight,
 } from '../data/campus';
@@ -317,7 +318,7 @@ function Bridge() {
       name="bridge"
     >
       <mesh castShadow receiveShadow name="bridge_deck">
-        <boxGeometry args={[BRIDGE.width, 0.12, BRIDGE.length]} />
+        <boxGeometry args={[BRIDGE.width, 0.14, BRIDGE.length]} />
         <meshStandardMaterial color={NEUTRAL_COLORS.timber} roughness={0.9} />
       </mesh>
       <mesh position={[BRIDGE.width / 2, 0.42, 0]} castShadow name="bridge_rail_a">
@@ -328,6 +329,36 @@ function Bridge() {
         <boxGeometry args={[0.07, 0.6, BRIDGE.length]} />
         <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
       </mesh>
+      {[-BRIDGE.length / 2 + 0.35, BRIDGE.length / 2 - 0.35].map((zOffset, index) => (
+        <mesh key={index} position={[0, -0.22, zOffset]} castShadow receiveShadow name={`bridge_abutment_${index}`}>
+          <boxGeometry args={[BRIDGE.width + 0.3, 0.45, 0.65]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.stone} roughness={0.95} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function ApproachRoad() {
+  const roadY = campusHeight(0, ROAD.z) + 0.04;
+  const dashes = [-26, -18, -10, -2, 6, 14, 22];
+
+  return (
+    <group name="approach_road">
+      <mesh position={[0, roadY, ROAD.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow name="road_surface">
+        <planeGeometry args={[ROAD.width, ROAD.depth]} />
+        <meshStandardMaterial color="#4a505a" roughness={0.95} />
+      </mesh>
+      <mesh position={[0, roadY + 0.01, ROAD.z - ROAD.depth / 2]} rotation={[-Math.PI / 2, 0, 0]} name="road_curb_north">
+        <planeGeometry args={[ROAD.width, 0.28]} />
+        <meshStandardMaterial color="#8b8377" roughness={0.96} />
+      </mesh>
+      {dashes.map((x, index) => (
+        <mesh key={index} position={[x, roadY + 0.015, ROAD.z]} rotation={[-Math.PI / 2, 0, 0]} name={`road_dash_${index}`}>
+          <planeGeometry args={[3.4, 0.18]} />
+          <meshStandardMaterial color="#cbd5e1" roughness={0.9} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -356,6 +387,17 @@ function EntrancePath() {
         <planeGeometry args={[ENTRANCE_PATH.width + 0.7, length]} />
         <meshStandardMaterial color="#8b8377" roughness={1} />
       </mesh>
+      {[-ENTRANCE_PATH.width / 2 - 0.16, ENTRANCE_PATH.width / 2 + 0.16].map((dx, index) => (
+        <mesh
+          key={index}
+          position={[ENTRANCE_PATH.to.x + dx, 0.045, centerZ]}
+          receiveShadow
+          name={`path_stone_curb_${index}`}
+        >
+          <boxGeometry args={[0.16, 0.06, length]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.stone} roughness={0.95} />
+        </mesh>
+      ))}
       {PATH_STONES.map((stone) => (
         <KenneyModel
           key={stone.id}
@@ -442,16 +484,23 @@ function LampPosts({ day }) {
 
 function Campfire({ day }) {
   const flame = useRef(null);
+  const coreFlame = useRef(null);
   const glow = day?.campfire ?? 0.3;
 
   useFrame((state) => {
-    if (!flame.current) {
-      return;
+    const time = state.clock.elapsedTime;
+    const flicker = 0.9 + Math.sin(time * 9.1) * 0.14 + Math.cos(time * 15.7) * 0.08;
+    const sway = Math.sin(time * 6.8) * 0.09;
+
+    if (flame.current) {
+      flame.current.scale.set(0.92 + flicker * 0.1, flicker, 0.92 + flicker * 0.1);
+      flame.current.rotation.z = sway;
     }
 
-    const time = state.clock.elapsedTime;
-    const flicker = 1 + Math.sin(time * 9.1) * 0.08 + Math.sin(time * 3.7) * 0.05;
-    flame.current.scale.set(0.92 + flicker * 0.08, flicker, 0.92 + flicker * 0.08);
+    if (coreFlame.current) {
+      coreFlame.current.scale.set(1, 0.85 + Math.sin(time * 13.4) * 0.22, 1);
+      coreFlame.current.rotation.z = -sway * 0.85;
+    }
   });
 
   const stones = useMemo(() => {
@@ -514,7 +563,7 @@ function Campfire({ day }) {
             opacity={0.85}
           />
         </mesh>
-        <mesh position={[0, CAMPFIRE.flameHeight * 0.35, 0]} name="campfire_flame_core">
+        <mesh ref={coreFlame} position={[0, CAMPFIRE.flameHeight * 0.35, 0]} name="campfire_flame_core">
           <coneGeometry
             args={[
               (CAMPFIRE.flameRadius ?? CAMPFIRE.pitRadius * 0.38) * 0.52,
@@ -650,6 +699,7 @@ export default function Campus({ day = null }) {
       <Sky day={day} />
       <Terrain />
       <Hills />
+      <ApproachRoad />
       <EntrancePath />
       <Pond />
       <Bridge />

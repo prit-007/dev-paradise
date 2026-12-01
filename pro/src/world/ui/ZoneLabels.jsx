@@ -28,11 +28,12 @@ export default function ZoneLabels() {
           node = document.createElement('div');
           node.dataset.testid = `zone-label-${label.zone}`;
           node.className =
-            'pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full border border-white/10 bg-slate-950/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-100 backdrop-blur-sm';
-          node.textContent = label.text;
+            'pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full border border-white/15 bg-slate-950/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-100 shadow-lg backdrop-blur-md';
           container.appendChild(node);
           nodesRef.current.set(label.id, node);
         }
+
+        node.textContent = mode === 'hover' ? label.hoverText ?? label.text : label.text;
 
         if (label.visible) {
           node.style.display = 'block';

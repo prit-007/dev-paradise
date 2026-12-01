@@ -388,9 +388,11 @@ const ual1Path = path.join(
 );
 const WANTED_CLIPS = new Set([
   'Idle_Loop',
+  'Idle_Talking_Loop',
   'Sitting_Idle_Loop',
   'Sitting_Talking_Loop',
   'Walk_Loop',
+  'Walk_Formal_Loop',
   'Interact',
 ]);
 

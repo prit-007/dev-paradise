@@ -16,7 +16,7 @@ export default function WorldPage() {
       <ZoneLabels />
       <WorldControls />
 
-      <div className="relative z-10 h-[900vh]" aria-hidden="true" />
+      <div className="pointer-events-none relative z-10 h-[900vh]" aria-hidden="true" />
 
       <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-6 sm:p-10">
         <header className="flex items-start justify-between gap-4">

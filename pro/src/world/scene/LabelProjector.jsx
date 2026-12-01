@@ -26,6 +26,7 @@ export default function LabelProjector({ anchors = LABEL_ANCHORS }) {
         id: anchor.id,
         zone: anchor.zone,
         text: anchor.text,
+        hoverText: anchor.hoverText ?? anchor.text,
         x,
         y,
         visible: inFront && x > -120 && x < size.width + 120 && y > -80 && y < size.height + 80,

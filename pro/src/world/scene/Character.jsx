@@ -24,9 +24,12 @@ import {
 } from '../characters/fallbacks/proceduralMotion';
 import {
   buildCorridorBreakPath,
+  isMeetupActive,
+  meetupPathFor,
   releaseWalkSlot,
   requestWalkSlot,
 } from '../ambient/scheduler';
+import { useQueryFlag } from './useScrollProgress';
 
 const CHARACTER_SCALE = 0.78;
 
@@ -208,6 +211,34 @@ function buildOutfitAccessory(character) {
   return group;
 }
 
+function buildEyewear(kind) {
+  const group = new Group();
+  group.name = `accessory_${kind}`;
+  const isSunglasses = kind === 'sunglasses';
+  const frameMat = new MeshStandardMaterial({ color: '#39424e', roughness: 0.4, metalness: 0.4 });
+  const lensMat = new MeshStandardMaterial({
+    color: isSunglasses ? '#334155' : '#93c5fd',
+    transparent: !isSunglasses,
+    opacity: isSunglasses ? 0.95 : 0.35,
+    roughness: 0.15,
+    metalness: 0.2,
+  });
+
+  for (const side of [-1, 1]) {
+    const lens = new Mesh(new BoxGeometry(0.044, 0.028, 0.01), lensMat);
+    lens.position.set(side * 0.032, 0.072, 0.105);
+    const rim = new Mesh(new BoxGeometry(0.05, 0.034, 0.008), frameMat);
+    rim.position.set(side * 0.032, 0.072, 0.102);
+    group.add(rim, lens);
+  }
+
+  const bridge = new Mesh(new BoxGeometry(0.024, 0.008, 0.008), frameMat);
+  bridge.position.set(0, 0.076, 0.105);
+  group.add(bridge);
+
+  return group;
+}
+
 function buildHeadphones(color) {
   const group = new Group();
   group.name = 'accessory_headphones';
@@ -302,6 +333,7 @@ export default function Character({ station }) {
     GLTFLoader,
     characters.animations ?? '/assets/characters/animations/clips.gltf'
   );
+  const meetupFlag = useQueryFlag('meetup');
   const rootGroup = useRef(null);
   const body = useRef(null);
   const activeClipRef = useRef(null);
@@ -379,6 +411,10 @@ export default function Character({ station }) {
       if (character.accessory === 'headphones') {
         headBone.add(buildHeadphones(character.prop.color));
       }
+
+      if (character.eyewear) {
+        headBone.add(buildEyewear(character.eyewear));
+      }
     }
 
     const spineBone = boneMap.spine_03 ?? findBone(clone, 'spine_03');
@@ -425,6 +461,9 @@ export default function Character({ station }) {
     return createStateMachine({
       initial,
       pathProvider: (from) => {
+        if (meetupFlag || isMeetupActive()) {
+          return meetupPathFor(character?.id, station, basePos);
+        }
         if (from !== 'break_stand' && from !== 'break_sit') {
           return null;
         }
@@ -434,7 +473,7 @@ export default function Character({ station }) {
         return buildCorridorBreakPath(station, basePos);
       },
     });
-  }, [isSeated, station, basePos, character]);
+  }, [isSeated, station, basePos, character, meetupFlag]);
 
   const { mixer, actions } = useMemo(() => {
     const nextMixer = new AnimationMixer(object);
@@ -516,9 +555,10 @@ export default function Character({ station }) {
       releaseWalkSlot(character.id);
     }
 
+    const walkClip = character.body === 'female' ? 'Walk_Formal_Loop' : 'Walk_Loop';
     const desiredClip =
       currentState === 'walk'
-        ? 'Walk_Loop'
+        ? walkClip
         : character.loops[currentState] ?? Object.values(character.loops)[0];
 
     if (desiredClip && desiredClip !== activeClipRef.current && actions[desiredClip]) {

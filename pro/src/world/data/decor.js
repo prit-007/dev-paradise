@@ -16,15 +16,15 @@ const item = (id, zone, type, position, options = {}) => ({
 
 export const DECOR_ITEMS = [
   // Entrance and reception -------------------------------------------------
-  item('entrance_counter', 'entrance', 'reception_counter', [-5.2, 0, 4.9], {
-    size: [2.8, 1.05, 0.72],
+  item('entrance_counter', 'entrance', 'reception_counter', [-5.55, 0, 4.9], {
+    size: [2.85, 1.05, 0.72],
     color: '#8a6642',
   }),
-  item('entrance_counter_top', 'entrance', 'counter_top', [-5.2, 1.05, 4.9], {
-    size: [3.0, 0.08, 0.88],
+  item('entrance_counter_top', 'entrance', 'counter_top', [-5.55, 1.05, 4.9], {
+    size: [2.95, 0.08, 0.88],
     color: '#cfc0a8',
   }),
-  item('entrance_backwall', 'entrance', 'back_wall', [-6.82, 0, 5.1], {
+  item('entrance_backwall', 'entrance', 'back_wall', [-6.9, 0, 4.9], {
     rotation: Math.PI / 2,
     size: [2.4, 1.1, 0.16],
     color: NEUTRAL_COLORS.wall,
@@ -39,7 +39,7 @@ export const DECOR_ITEMS = [
     size: [1.6, 0.45, 0.55],
     color: NEUTRAL_COLORS.timber,
   }),
-  item('entrance_planter', 'entrance', 'planter', [-3.4, 0, 2.5], {
+  item('entrance_planter', 'entrance', 'planter', [-3.4, 0, 7.2], {
     asset: 'potted_plant',
     size: [0.6, 1.2, 0.6],
     color: '#4f7a5b',
@@ -140,11 +140,11 @@ export const DECOR_ITEMS = [
   // Server bay --------------------------------------------------------------
   item('server_rack_a', 'server_bay', 'server_rack', [5.2, 0.2, -7.1], {
     size: [0.85, 2.1, 0.95],
-    color: '#3c444e',
+    color: '#4b5563',
   }),
   item('server_rack_b', 'server_bay', 'server_rack', [7.6, 0.2, -7.1], {
     size: [0.85, 2.1, 0.95],
-    color: '#3c444e',
+    color: '#4b5563',
   }),
   item('server_cable_tray', 'server_bay', 'cable_tray', [6.9, 2.35, -7.1], {
     size: [4.4, 0.14, 0.34],
@@ -438,7 +438,7 @@ export const DECOR_ITEMS = [
     size: [2.2, 0.42, 0.5],
     color: NEUTRAL_COLORS.timber,
   }),
-  item('campfire_log_d', 'campfire_lounge', 'log_seat', [10.5, 0, -9.7], {
+  item('campfire_log_d', 'campfire_lounge', 'log_seat', [7.5, 0, -14.8], {
     size: [2.2, 0.42, 0.5],
     color: NEUTRAL_COLORS.timber,
   }),

@@ -1,4 +1,6 @@
 import { zones } from './zones';
+import { stations } from './stations';
+import { rosterByStation } from '../characters/roster';
 
 export const LABEL_MODE = 'hover';
 
@@ -16,11 +18,21 @@ const HEIGHTS = {
   campfire_lounge: 2.2,
 };
 
-export const LABEL_ANCHORS = zones.map((zone) => ({
-  id: `label_${zone.id}`,
-  zone: zone.id,
-  text: zone.name,
-  anchor: { x: zone.anchor.x, z: zone.anchor.z },
-  position: [zone.anchor.x, HEIGHTS[zone.id] ?? 2, zone.anchor.z],
-  visibleByDefault: false,
-}));
+const occupantByZone = new Map(
+  stations
+    .filter((station) => station.occupant)
+    .map((station) => [station.zone, rosterByStation.get(station.id)?.name ?? null])
+);
+
+export const LABEL_ANCHORS = zones.map((zone) => {
+  const occupant = occupantByZone.get(zone.id);
+  return {
+    id: `label_${zone.id}`,
+    zone: zone.id,
+    text: zone.name,
+    hoverText: occupant ? `${zone.name} · ${occupant}` : zone.name,
+    anchor: { x: zone.anchor.x, z: zone.anchor.z },
+    position: [zone.anchor.x, HEIGHTS[zone.id] ?? 2, zone.anchor.z],
+    visibleByDefault: false,
+  };
+});
