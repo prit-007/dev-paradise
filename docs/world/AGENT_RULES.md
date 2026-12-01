@@ -23,6 +23,7 @@ These rules apply to every agent session that touches `pro/src/world/`, the `/wo
 | `pro/src/world/assets/` | Manifest, manifest loader, attribution output. |
 | `pro/scripts/` | Build-time scripts such as `budget-check.mjs`. |
 | `docs/world/` | This file, `DECISIONS.md`, `SKILLS.md`, and the approved screenshots. |
+| `docs/world/blockout/` | The approved Phase 2 blockout screenshots: ten framings plus the two lighting modes. |
 
 ## Coding rules for the world route
 
@@ -51,7 +52,10 @@ These rules apply to every agent session that touches `pro/src/world/`, the `/wo
 - Unit and component tests use Vitest with React Testing Library. Scene smoke, end-to-end, visual, and accessibility tests use Playwright. Budget uses the Node script.
 - Scene tests run in the `world-chromium` Playwright project with software WebGL. Do not add a second scene project.
 - A new behaviour ships with a red run and a green run in separate commits.
-- Visual baselines are recorded only after the owner approves the frame. Phase 2 records the approved establishing view.
+- Visual baselines are recorded only after the owner approves the frame. Phase 2 records the approved establishing view, every station framing, and both lighting modes.
+- The visual file runs in serial mode. A WebGL screenshot under SwiftShader takes 10 to 20 seconds, so parallel visual tests starve each other and time out.
+- A scene test waits for the canvas to reach the viewport size before it asserts. React Three Fiber sizes the canvas one frame after mount, so a plain visibility check is a race.
+- The scene imports no `@react-three/drei` module. Floor labels are canvas textures and the debug path is plain Three.js.
 
 ## Budget rules
 

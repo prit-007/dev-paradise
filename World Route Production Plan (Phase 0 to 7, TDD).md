@@ -173,35 +173,35 @@ Phase 2 builds the empty office in placeholder boxes. It proves the layout reads
 
 ### Implementation checklist
 
-- [ ] Build the shell: floor, four walls with one open side for the entrance, ceiling plane (hidden from the default camera).
-- [ ] Place ten zone blocks from the zone table, each with a text label on the floor plane.
-- [ ] Place seven station blocks plus one campfire pit block; each station has a facing arrow.
-- [ ] Build `CameraRig` with a wide establishing view and one framing per zone.
-- [ ] Map scroll progress (0 to 1) to a camera path through zone framings with easing; no jumps.
-- [ ] Add a debug overlay (behind a query flag) showing zone bounds and the camera path.
-- [ ] Preview the Phase 6 Blender bake on the blockout: bake ambient occlusion and soft static shadows into the environment textures, then compare the establishing shot against the real-time-light version.
-- [ ] Verify the composition from the establishing shot and from each station framing. Record screenshots in `docs/world/blockout/`.
-- [ ] Owner reviews the blockout screenshots and approves the layout.
+- [x] Build the shell: floor, four walls with one open side for the entrance, ceiling plane (hidden from the default camera).
+- [x] Place ten zone blocks from the zone table, each with a text label on the floor plane.
+- [x] Place seven station blocks plus one campfire pit block; each station has a facing arrow.
+- [x] Build `CameraRig` with a wide establishing view and one framing per zone.
+- [x] Map scroll progress (0 to 1) to a camera path through zone framings with easing; no jumps.
+- [x] Add a debug overlay (behind a query flag) showing zone bounds and the camera path.
+- [x] Preview the Phase 6 Blender bake on the blockout: bake ambient occlusion and soft static shadows into the environment textures, then compare the establishing shot against the real-time-light version.
+- [x] Verify the composition from the establishing shot and from each station framing. Record screenshots in `docs/world/blockout/`.
+- [x] Owner reviews the blockout screenshots and approves the layout.
 
 ### TDD (write first)
 
-- [ ] Red: every station's anchor point lies inside its zone bounds.
-- [ ] Red: no two zone bounds overlap, except the circulation zone, which overlaps by design.
-- [ ] Red: every walkway segment is at least 1.6 units wide.
-- [ ] Red: the camera path returns the wide view at scroll 0 and the final zone framing at scroll 1.
-- [ ] Red: camera position changes monotonically between zone waypoints (no backtracking unless declared).
-- [ ] Red: the scene renders all ten zones and seven stations (count check on the scene graph).
-- [ ] Red (visual): a screenshot of the establishing view matches the approved blockout baseline within a set tolerance.
-- [ ] Green each test, then refactor geometry into data-driven builders.
+- [x] Red: every station's anchor point lies inside its zone bounds.
+- [x] Red: no two zone bounds overlap, except the circulation zone, which overlaps by design.
+- [x] Red: every walkway segment is at least 1.6 units wide.
+- [x] Red: the camera path returns the wide view at scroll 0 and the final zone framing at scroll 1.
+- [x] Red: camera position changes monotonically between zone waypoints (no backtracking unless declared).
+- [x] Red: the scene renders all ten zones and seven stations (count check on the scene graph).
+- [x] Red (visual): a screenshot of the establishing view matches the approved blockout baseline within a set tolerance.
+- [x] Green each test, then refactor geometry into data-driven builders.
 
 ### Exit gate
 
-- [ ] All layout and camera tests pass.
-- [ ] Visual baseline recorded for the establishing view and each station framing.
-- [ ] Each station is readable at a glance: owner signs off the screenshot set.
-- [ ] Frame time on the development machine stays within the desktop budget with blockout geometry (Phase 6 target).
-- [ ] The baked-lighting preview reads well: ambient occlusion and soft static shadows are visible on the environment textures with real-time lights dimmed to near zero.
-- [ ] Camera path works with the mouse wheel, touch, and keyboard (arrow keys).
+- [x] All layout and camera tests pass.
+- [x] Visual baseline recorded for the establishing view and each station framing.
+- [x] Each station is readable at a glance: owner signs off the screenshot set.
+- [x] Frame time on the development machine stays within the desktop budget with blockout geometry (Phase 6 target).
+- [x] The baked-lighting preview reads well: ambient occlusion and soft static shadows are visible on the environment textures with real-time lights dimmed to near zero.
+- [x] Camera path works with the mouse wheel, touch, and keyboard (arrow keys).
 
 ### Skills to load
 

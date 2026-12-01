@@ -19,7 +19,7 @@ Read `docs/world/AGENT_RULES.md` for the operating rules and `docs/world/DECISIO
 
 ## Zones
 
-Ten zones. The layout is data-driven; it lives in `src/world/data/zones.ts` and is never hard-coded in a component.
+Ten zones. The layout is data-driven; it lives in `src/world/data/zones.js` and is never hard-coded in a component. The world route is written in JavaScript, not TypeScript, because the repository ESLint setup has no TypeScript parser. Record that choice once in `DECISIONS.md`; do not migrate the route on your own.
 
 | Zone | Purpose |
 | --- | --- |
@@ -38,7 +38,7 @@ Zone bounds must not overlap, except the circulation zone, which is allowed to o
 
 ## Stations
 
-Seven stations, one per team member, plus the campfire pit. Positions, facing, and occupant live in `src/world/data/stations.ts`.
+Seven stations, one per team member, plus the campfire pit. Positions, facing, and occupant live in `src/world/data/stations.js`.
 
 | Station | Occupant | Signature prop |
 | --- | --- | --- |
@@ -86,6 +86,13 @@ Every entry needs: `id`, `name`, `category`, `zone`, `source_url`, `pack`, `pack
 - An asset with no confirmed license never enters the project. Stop and ask the owner.
 
 Core sources: Quaternius (characters and animation), Kenney (furniture, prototype bits, nature), Poly Haven (HDRIs and textures). All CC0. KayKit is only considered if the Quaternius proportions fail the Phase 3 test.
+
+## Scene query flags
+
+- `?debug=1` draws the zone bounds, the camera path, and the ceiling plane.
+- `?light=baked` shows the baked-lighting preview with the real-time lights dimmed to near zero.
+- `?light=realtime` shows the real-time lit scene with no baked contact shadows.
+- `?light=both` is the default and shows both.
 
 ## Budgets
 
@@ -148,6 +155,8 @@ States: `idle_stand`, `idle_sit`, `work_stand`, `work_sit`, `walk`, `break_sit`,
 | Budget | Node script | `pro/scripts/budget-check.mjs` |
 
 Scene tests run in the `world-chromium` Playwright project: headless, SwiftShader, 1280x720, `deviceScaleFactor` 1. Add no second scene project.
+
+The visual file runs in serial mode. A WebGL screenshot under SwiftShader takes 10 to 20 seconds, so parallel visual tests starve each other and time out. The scene tests also wait for the canvas to reach the viewport size before they assert, because React Three Fiber sizes the canvas one frame after mount.
 
 Useful commands:
 

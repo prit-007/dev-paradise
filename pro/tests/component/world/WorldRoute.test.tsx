@@ -2,10 +2,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import App from '@/App';
 
-vi.mock('@react-three/fiber', () => ({
-  Canvas: ({ children }: { children?: React.ReactNode }) => (
-    <canvas data-testid="world-canvas">{children}</canvas>
-  ),
+vi.mock('@/world/scene/WorldCanvas', () => ({
+  default: () => <canvas data-testid="world-canvas" />,
 }));
 
 describe('/world route', () => {

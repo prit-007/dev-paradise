@@ -51,10 +51,12 @@ export default defineConfig({
     {
       name: 'world-chromium',
       testMatch: WORLD_TESTS,
+      timeout: 90_000,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 720 },
         deviceScaleFactor: 1,
+        navigationTimeout: 90_000,
         launchOptions: { args: SWIFTSHADER_ARGS },
       },
     },
@@ -63,6 +65,6 @@ export default defineConfig({
     command: 'npm run dev',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
-    timeout: 120000,
+    timeout: 180000,
   },
 });

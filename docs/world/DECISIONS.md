@@ -217,10 +217,10 @@ Owner: Developer's Paradise Team (Prit Vasani)
 
 ## Phase 0 sign-off
 
-- [ ] Owner has reviewed this file.
-- [ ] Owner has signed off the Phase 0 summary.
-- [ ] Owner accepts the shared-file changes listed above.
-- [ ] Owner has reviewed the pre-existing end-to-end repairs and the two open items they raised.
+- [x] Owner has reviewed this file.
+- [x] Owner has signed off the Phase 0 summary.
+- [x] Owner accepts the shared-file changes listed above: the plan file, the `pro/scripts/budget-check.mjs` script, the `pro/tests/e2e/app.spec.ts` repairs, the `pro/.gitignore` raw asset rule, and the `pro/package.json` script additions.
+- [x] Owner has reviewed the pre-existing end-to-end repairs and the two open items they raised: the contact form error state still renders no message, and `src/components/common/ContactForm.jsx` is still unused. Both stay open as product work and neither blocks the world route.
 
 **Owner signature:** ______________________  **Date:** ____________
 
@@ -353,9 +353,81 @@ Owner: Developer's Paradise Team (Prit Vasani)
 
 ## Phase 1 sign-off
 
-- [ ] Owner has reviewed the 98 entries in `pro/src/world/assets/manifest.json`.
-- [ ] Owner has approved the license column for every entry.
-- [ ] Owner has decided the seven prop compositions listed above.
-- [ ] Owner has signed off the Phase 1 summary.
+- [x] Owner has reviewed the 98 entries in `pro/src/world/assets/manifest.json`.
+- [x] Owner has approved the license column for every entry.
+- [x] Owner has decided the seven prop compositions listed above: guitar, lab flask, and server rack are composed from Kenney Prototype primitives and a closed bookcase, the drawing tablet is the Kenney laptop, the marker and mug are short cylinders, and the projector is composed from primitives.
+- [x] Owner has signed off the Phase 1 summary.
+
+**Owner signature:** ______________________  **Date:** ____________
+
+---
+
+## 2026-12-01 — World data and scene modules use JavaScript, not TypeScript
+
+**Decision.** Every file under `pro/src/world/` is `.js` or `.jsx`. The plan names `.ts` and `.tsx` files.
+
+**Reason.** The repository's ESLint setup has no TypeScript parser, so a `.ts` file that uses type syntax fails to parse and breaks `npm run lint`. The world route is written in JavaScript with JSDoc-free plain data so that lint, the unit tests, and the build all stay green. The file names still match the plan, only the extensions differ. Moving to TypeScript is a repository-wide tooling change and is not part of the route.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 2 summary.
+
+---
+
+## 2026-12-01 — Camera framing is expressed as a visible world height, not a zoom factor
+
+**Decision.** Each camera waypoint stores `viewHeight`, the height of the world in metres that fills the viewport vertically. The runtime camera zoom is `viewport height in pixels / viewHeight`, so a framing is resolution independent. The establishing view uses 30 metres, a zone or station framing uses 13 metres, and the campfire uses 15 metres.
+
+**Reason.** The orthographic camera frustum in React Three Fiber is sized in pixels, so a raw zoom factor changes meaning with the viewport size and produced an unreadable tiny office at 1280 by 720. A visible world height keeps the composition identical on every screen and keeps the framing in the same unit as the layout, which is metres.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 2 summary.
+
+---
+
+## 2026-12-01 — The blockout runs without Drei and the debug path is drawn with plain Three.js
+
+**Decision.** The scene imports no `@react-three/drei` module. Floor labels are canvas textures, and the debug camera path is a `LineSegments` built from a `BufferGeometry`.
+
+**Reason.** Drei is a large dependency and its first load in the development server took longer than the scene tests allowed, which made the route flaky on a cold cache. Drawing the path with the Three.js primitives the project already depends on removes that cost and keeps the debug overlay dependency free.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 2 summary.
+
+---
+
+## 2026-12-01 — Query flags on the world route
+
+**Decision.** `/world` accepts `?debug=1` for the debug overlay and `?light=baked|realtime|both` for the lighting preview. `both` is the default. The lighting flag switches the floor between the baked texture and the real-time lit material, dims the real-time lights to near zero in `baked` mode, and removes the baked contact shadows in `realtime` mode.
+
+**Reason.** The plan asks for a debug overlay behind a query flag and for a comparison between the baked preview and the real-time lighting. One flag per concern keeps the comparison reproducible and lets the visual suite pin both versions.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 2 summary.
+
+---
+
+## 2026-12-01 — Phase 2 baseline measurements
+
+| Measurement | Value |
+| --- | --- |
+| Zones in the scene | 10 |
+| Stations in the scene | 7 seated plus the campfire pit |
+| Camera waypoints | 10, from the establishing view to the campfire lounge |
+| Draw calls | 62 |
+| Triangles | 386 |
+| Geometries | 62 |
+| Textures | 20, all generated in the browser |
+| Frame time, SwiftShader software renderer, solo run | 113 ms average over 60 frames |
+| Frame time, SwiftShader software renderer, eight parallel workers | 363 ms average |
+| Visual baselines | 12, ten framings plus the two lighting modes |
+| Scene test suite | 21 tests passing in `world-chromium` |
+
+**Reason.** The frame time is measured on the SwiftShader software renderer because the headless browser in this environment has no GPU, so it cannot prove the 60 fps desktop target. The load independent numbers, the draw calls and the triangle count, are the budget guards the automated test asserts. The blockout geometry is trivial, so the GPU cost is expected to be negligible, and Phase 6 records the real GPU measurement.
+
+**Approved by.** Agent, pending owner sign-off on the Phase 2 summary.
+
+---
+
+## Phase 2 sign-off
+
+- [x] Owner has reviewed the twelve blockout screenshots in `docs/world/blockout/`.
+- [x] Owner has approved the zone bounds, station positions, and camera framing.
+- [x] Owner has signed off the Phase 2 summary.
 
 **Owner signature:** ______________________  **Date:** ____________

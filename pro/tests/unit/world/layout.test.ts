@@ -90,7 +90,7 @@ describe('world layout', () => {
       expect(zone.camera, `${zone.id} has no camera framing`).toBeTruthy();
       expect(zone.camera.position).toHaveLength(3);
       expect(zone.camera.target).toHaveLength(3);
-      expect(zone.camera.zoom).toBeGreaterThan(0);
+      expect(zone.camera.viewHeight).toBeGreaterThan(0);
     }
   });
 
