@@ -149,7 +149,9 @@ describe('world asset manifest', () => {
     }
   });
 
-  it('points every raw file at a path that exists on disk', () => {
+  it.skipIf(!existsSync(path.join(projectRoot, 'assets', 'raw')))(
+    'points every raw file at a path that exists on disk',
+    () => {
     const missing = [];
 
     for (const entry of entries) {

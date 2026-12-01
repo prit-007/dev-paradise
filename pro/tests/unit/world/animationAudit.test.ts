@@ -4,6 +4,7 @@ import path from 'node:path';
 import { readGlbAnimationNames } from '@/world/assets/glb';
 
 const projectRoot = process.cwd();
+const hasRawAssets = existsSync(path.join(projectRoot, 'assets', 'raw'));
 const auditPath = path.join(projectRoot, '..', 'docs', 'world', 'ANIMATION_AUDIT.md');
 
 const manifestPath = path.join(projectRoot, 'src', 'world', 'assets', 'manifest.json');
@@ -37,7 +38,7 @@ describe('world animation audit', () => {
     }
   });
 
-  it('lists every clip that exists inside the downloaded libraries', () => {
+  it.skipIf(!hasRawAssets)('lists every clip that exists inside the downloaded libraries', () => {
     const audit = readAudit();
     const libraryClips = [
       ...readGlbAnimationNames(
@@ -60,7 +61,7 @@ describe('world animation audit', () => {
     }
   });
 
-  it('maps every animation asset to a clip that really exists', () => {
+  it.skipIf(!hasRawAssets)('maps every animation asset to a clip that really exists', () => {
     for (const entry of animationEntries) {
       if (!entry.clip) continue;
       const file = path.join(projectRoot, entry.files.raw);
