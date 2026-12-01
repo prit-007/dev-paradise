@@ -1,0 +1,195 @@
+export const STATES = [
+  'idle_stand',
+  'idle_sit',
+  'work_stand',
+  'work_sit',
+  'walk',
+  'break_sit',
+  'break_stand',
+];
+
+export const STATE_TABLE = {
+  idle_stand: {
+    minDuration: 5,
+    next: ['work_stand', 'break_stand', 'walk'],
+  },
+  idle_sit: {
+    minDuration: 6,
+    next: ['work_sit', 'break_sit'],
+  },
+  work_stand: {
+    minDuration: 9,
+    next: ['idle_stand', 'break_stand', 'walk'],
+  },
+  work_sit: {
+    minDuration: 11,
+    next: ['idle_sit', 'break_sit'],
+  },
+  walk: {
+    minDuration: 0,
+    next: ['idle_stand', 'idle_sit', 'work_stand', 'work_sit', 'break_sit', 'break_stand'],
+  },
+  break_sit: {
+    minDuration: 14,
+    next: ['idle_sit', 'walk'],
+  },
+  break_stand: {
+    minDuration: 9,
+    next: ['idle_stand', 'walk'],
+  },
+};
+
+export const CROSS_FADE_SECONDS = 0.4;
+
+export const minimumDuration = (state) => STATE_TABLE[state]?.minDuration ?? 0;
+
+export const isTransitionAllowed = (from, to) =>
+  Boolean(STATE_TABLE[from]?.next.includes(to));
+
+const pathLength = (path) => {
+  if (!path?.points?.length) {
+    return 0;
+  }
+
+  let total = 0;
+  for (let i = 1; i < path.points.length; i += 1) {
+    const from = path.points[i - 1];
+    const to = path.points[i];
+    total += Math.hypot(to.x - from.x, to.z - from.z);
+  }
+
+  return total;
+};
+
+export function createStateMachine({
+  initial = 'idle_stand',
+  random = Math.random,
+  pathProvider = null,
+} = {}) {
+  let state = initial;
+  let elapsed = 0;
+  let pending = null;
+  let activePath = null;
+  let pathProgress = 0;
+
+  const enter = (next, config = {}) => {
+    state = next;
+    elapsed = 0;
+    pending = null;
+
+    if (next === 'walk') {
+      activePath = config.path ?? null;
+      pathProgress = 0;
+    } else {
+      activePath = null;
+      pathProgress = 0;
+    }
+  };
+
+  const pickNext = () => {
+    const options = STATE_TABLE[state].next.filter((option) => {
+      if (option !== 'walk') {
+        return true;
+      }
+      return Boolean(pathProvider?.(state));
+    });
+
+    if (options.length === 0) {
+      return null;
+    }
+
+    const index = Math.min(options.length - 1, Math.floor(random() * options.length));
+    const chosen = options[index];
+
+    if (chosen === 'walk') {
+      return { next: chosen, config: { path: pathProvider(state) } };
+    }
+
+    return { next: chosen, config: {} };
+  };
+
+  return {
+    get state() {
+      return state;
+    },
+    get elapsed() {
+      return elapsed;
+    },
+    get path() {
+      return activePath;
+    },
+    get pathProgress() {
+      return pathProgress;
+    },
+    request(next, config = {}) {
+      if (!STATES.includes(next)) {
+        return false;
+      }
+
+      if (next === 'walk' && !config.path?.points?.length) {
+        return false;
+      }
+
+      if (!isTransitionAllowed(state, next)) {
+        return false;
+      }
+
+      pending = { next, config };
+      return true;
+    },
+    force(next, config = {}) {
+      if (!STATES.includes(next)) {
+        return false;
+      }
+
+      if (next === 'walk' && !config.path?.points?.length) {
+        return false;
+      }
+
+      enter(next, config);
+      return true;
+    },
+    update(dt) {
+      const step = Math.max(0, dt);
+      elapsed += step;
+
+      if (state === 'walk') {
+        if (activePath) {
+          const total = pathLength(activePath);
+          const speed = activePath.speed ?? 1.2;
+          pathProgress = total > 0 ? Math.min(1, pathProgress + (step * speed) / total) : 1;
+
+          if (pathProgress >= 1) {
+            const arrival = activePath.arrivalState ?? 'idle_stand';
+            enter(arrival, {});
+          }
+        }
+
+        return state;
+      }
+
+      if (elapsed < minimumDuration(state)) {
+        return state;
+      }
+
+      const transition = pending ?? pickNext();
+
+      if (!transition) {
+        return state;
+      }
+
+      if (!isTransitionAllowed(state, transition.next)) {
+        pending = null;
+        return state;
+      }
+
+      if (transition.next === 'walk' && !transition.config.path?.points?.length) {
+        pending = null;
+        return state;
+      }
+
+      enter(transition.next, transition.config);
+      return state;
+    },
+  };
+}

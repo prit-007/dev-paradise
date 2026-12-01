@@ -148,6 +148,9 @@ Phase 1 status: implementation complete. Two items stay open on purpose: the Kay
 
 ## Phase 2: Scene shell, zones, blockout, and camera
 
+
+Phase 2 revision R1 and phase 2 revision R2 follow this section. R2 replaces the shell, the zone placement, the floor finishes, and the campus described here, and adds `server_bay` as an eleventh zone. The checklist below records what Phase 2 shipped; the revision checklists record what changed after the owner review.
+
 Phase 2 builds the empty office in placeholder boxes. It proves the layout reads at a glance and that the orthographic camera can reach every station. No final models yet. The output is a blockout scene with a tested camera path.
 
 ### Entry criteria
@@ -216,6 +219,158 @@ Phase 2 builds the empty office in placeholder boxes. It proves the layout reads
 - Do not start characters or props in this phase.
 - The baked-lighting preview uses placeholder textures only; the production bake ships in Phase 6.
 - If a layout test fails, fix the data or the layout, not the test, unless the owner agrees the rule was wrong.
+
+## Phase 2 revision R1: blockout review findings
+
+The owner reviewed the twelve Phase 2 blockout screenshots in `docs/world/blockout/` and returned eight findings. R1 keeps the findings that survive the building revision. The building, the zone placement, the floor finishes, and the campus come from R2, which supersedes R1 wherever the two disagree.
+
+### Findings
+
+1. The zone blocks read as separate rooms because every zone used a different saturated fill. One palette with one accent per zone replaces it.
+2. The floor labels were rotated, clipped, and overlapped. Labels become upright HTML overlays projected from the scene, which is the `StationLabels` work the plan already schedules for Phase 5.
+3. The campfire sat in the middle of the floor with no fire, logs, or light spill. It leaves the building and becomes the rear campfire deck in R2, with a fire pit, log seating, and warm lanterns.
+4. Stray light wedges and a z-fighting magenta patch had no source. Every mesh belongs to a zone, a wall, a prop, or the light rig, and every floor overlay plane sits at least 0.002 m above the plane below it.
+5. Some floor space had no label and no purpose, and the entrance did not read. Every zone and the entrance carry a label, and the entrance is a deliberate gap in the front wall.
+6. The walls read as separate pieces with a notch and a stub. The perimeter becomes one continuous ring with exactly one gap.
+7. The stations were bare cubes. Each station gains a desk, a chair, a monitor block, a facing arrow, and a contact shadow.
+8. Every zone had its own coloured light. One key light, one ambient fill, and soft shadows light the room as one space.
+
+### Revision tests
+
+- [ ] Label overlap: no two HTML labels overlap in the establishing view.
+- [ ] Palette: no more than one accent colour per zone, and no zone uses a full-saturation fill.
+- [ ] Stray geometry: every mesh belongs to a zone, a wall, a prop, or the light rig.
+- [ ] Perimeter: exactly one gap in the front wall.
+- [ ] Vertical offsets: every floor overlay plane is at least 0.002 m above the plane below it.
+- [ ] Label coverage: every zone and the entrance carry a label, and the labels match the zone data.
+- [ ] Campfire: the fire pit sits on the campfire deck, and its glow is the only warm light at night.
+- [ ] Facing: every station's facing arrow points toward its zone's centre.
+
+---
+
+## Phase 2 revision R2: building and campus
+
+R2 is the authority for the building, the zone placement, the materials, the campus, and the needs system. It replaces the Phase 2 blockout shell. The building stays a single storey, 24 m by 16 m, cutaway studio, and the campfire moves out of the building onto a rear deck.
+
+### The building, 24 m by 16 m cutaway studio
+
+- Footprint 24 m by 16 m, single storey, roof removed so the orthographic camera reads every zone at a glance.
+- Back walls, the north and west walls, are 3.0 m tall with large window cutouts so the IST sky and the outdoor trees frame the room.
+- Front walls, the south and east walls, are cut down to 1.2 m so furniture and characters are never occluded.
+- The perimeter is one continuous ring with exactly one gap, the entrance on the front wall beside the pantry.
+- Interior partitions are 0.15 m thick. Glass partitions appear only in the Leadership Bay and the Server and Hosting Bay, so the server LEDs stay visible from the main floor.
+- The ceiling is hidden from the camera, with a teal accent band along the upper back wall.
+- Static shadows and ambient occlusion are baked in Blender into the environment textures. The High tier adds selective bloom on the monitors, the neon sign, the server LEDs, and the campfire, plus a subtle tilt-shift depth of field.
+
+### Zone placement
+
+R2 fixes the building, the materials, and the anchors. The coordinates below are derived from the building so the work has one source of truth, and the owner reviews them with the R2 summary.
+
+| Zone | Position in the building | Owner | Facing |
+| --- | --- | --- | --- |
+| `entrance` | Front wall, south centre, beside the pantry | Shared | Toward the interior |
+| `pantry` | Front centre | Shared | Toward the entrance |
+| `research_lab` | Front west | Nilay | Toward the entrance |
+| `cofounder_station` | Front east | Prit | Toward the centre |
+| `leadership_bay` | Middle west, glass partitioned | Rajvi | Toward the centre |
+| `communications_desk` | Middle east | Samarth | Toward the centre |
+| `creative_corner` | Rear west | Meet | Toward the central table |
+| `engineering_row` | Rear centre | Vivek | Toward the front |
+| `server_bay` | Rear east, glass partitioned | Bhargav | Toward the centre |
+| `circulation` | The aisle network and the central table | Shared | Open |
+| `campfire_lounge` | Outside the footprint, rear deck, 16 m by 8 m | Visitors, all seven | Toward the studio |
+
+The entrance gap sits in the front wall beside the pantry, confirmed by the owner. Aisles are 1.8 m wide, so two characters pass without overlap.
+
+### Zone floor finishes
+
+No bare slab anywhere. Every zone carries a floor finish or a rug plus four to eight decor items.
+
+| Zone | Floor finish | Decor items |
+| --- | --- | --- |
+| `entrance` | Warm wood planks and the Developer's Paradise welcome mat | Reception desk, neon sign, bench, two planters |
+| `leadership_bay` | Warm grey base with a woven rug | Strategy desk, glass partition, milestone board, floor lamp, plant |
+| `engineering_row` | Polished concrete with an area rug per desk cluster | Two desks, dual monitors, chair, mug, shelf |
+| `server_bay` | Raised dark anti-static grid tiles with under-rack LED spill | Two racks, status LEDs, cable tray, cabinet, plant |
+| `creative_corner` | Warm textured carpet | Drawing tablet, dual monitors, poster wall, studio lamp, shelf |
+| `communications_desk` | Warm grey base with a small rug | Desk, microphone, notes board, chair, plant |
+| `research_lab` | Smooth light-grey vinyl | Lab bench, shelves, prototype hardware, flask, cabinet |
+| `cofounder_station` | Polished concrete with an area rug | Command desk, monitor wall, RGB strip, roadmap display, chair |
+| `pantry` | Matte ceramic tile | Counter, coffee machine, water cooler, stools, shelf |
+| `campfire_lounge` | Wooden deck planks | Fire pit, log seating, lanterns, string lights, benches |
+
+### Palette and light rules
+
+- One warm grey base, one wall tone, one ceiling tone the camera never sees.
+- One accent per zone, applied only as a thin floor edge or a small strip, at low saturation. No zone uses a full-saturation fill.
+- One key light from the back-left, soft shadows, one ambient fill. Zone accents never light the room.
+- The campfire is the only warm light source at night.
+- Floor overlays never share a height. Every overlay plane is offset by at least 0.002 m.
+
+### Campus
+
+- A 60 m by 44 m grass lot shaped by a gentle height map. No flat floating plane.
+- The campfire deck is 16 m by 8 m at the rear, a wooden deck that extends off the back of the studio with the stone fire pit, log seating, warm lanterns, and overhead string lights. It is the evening, night, and weekend focal point.
+- The entrance path runs south from the parking strip to the lobby doors, lined with lamp posts that switch on in the Evening and Night bands.
+- A small stylised pond with a wooden footbridge sits on the west edge, with a lightweight animated water shader.
+- Trees, rocks, and bushes from the Kenney Nature Kit sit in asymmetric natural clusters, never grid aligned, framing the cutaway building.
+- Low distant hills and a procedural sky gradient follow the live IST bands.
+
+### Stations and shared anchors
+
+- Prit, co-founder station: command desk with an addressable RGB backlight strip behind the monitor wall, and a roadmap display.
+- Rajvi, leadership bay: glass-partitioned strategy desk with a tablet, a milestone board, and a warm floor lamp.
+- Vivek, engineering row: dual-monitor coding workstation with scrolling terminal textures and a steaming mug.
+- Meet, creative corner: drawing tablet, colour swatches, framed poster art, and a warm studio lamp on carpet.
+- Samarth, communications desk: broadcast microphone, content notes, and his acoustic guitar, which he also carries to the campfire deck.
+- Nilay, research lab: lab bench, shelves, prototype hardware, and a glowing flask.
+- Bhargav, server and hosting bay: glass-walled server room with humming racks, blinking status LEDs, and an architect terminal.
+- Shared: a reception desk in the lobby that opens the contact modal, a noticeboard and projector screen that open the portfolio showcase, and a pantry counter with a clickable coffee machine.
+
+### Liveliness through needs
+
+Arbitrary random breaks are replaced by needs, so every movement reads as intentional.
+
+- Energy drains during work. When it runs low the character walks to the pantry for coffee.
+- Social builds over time. When it triggers, two available members meet at the central table or the campfire deck for a chat or a guitar session.
+- Fresh air drops after a long desk stretch, especially in the Evening and Weekend bands, and triggers a walk to the campfire deck or the pond bridge.
+- Focus keeps a character seated in the work loop when it is high.
+
+All need timers run inside the pure scheduler with seeded randomness, a hard cap of three simultaneous walkers, and full pause and reduced-motion support.
+
+### Open questions answered by the owner
+
+| Question | Answer |
+| --- | --- |
+| Single storey or two storeys | Single storey, 24 m by 16 m. The cutaway sightlines stay sharp, the budget stays small, and the campfire deck, pond, and hills carry the depth. |
+| Needs visible to visitors or behaviour only | Behaviour only by default. An optional micro-icon, a coffee cup or a music note, appears only when a visitor hovers a walking character. |
+| Desk decor over time | Static for v1 and data-driven for v1.1 and later. Decor comes from `stations.js` and `manifest.json`, so seasonal props need no scene change. |
+| Entrance position | The front wall, beside the pantry. |
+| Palette | One neutral base, one low-saturation accent per zone, one key light from the back-left, the campfire as the only warm source. |
+
+### Revision tests
+
+- [ ] Every zone defines a floor finish or a rug and between four and eight decor items.
+- [ ] Every station anchor sits on a floor surface, and no campus object clips below the terrain height map.
+- [ ] The front walls are 1.2 m and the back walls are 3.0 m, and the back walls carry window cutouts.
+- [ ] Glass partitions render only in the Leadership Bay and the Server and Hosting Bay.
+- [ ] The campfire deck bounds lie outside the 24 m by 16 m footprint, and the fire pit sits on the deck.
+- [ ] Each need threshold routes the character to the expected destination waypoint and returns them home without stranding.
+- [ ] Every zone label and all seven characters read in the establishing orthographic shot.
+- [ ] Clicking a character opens the quick-peek profile drawer before the profile route, and clicking the noticeboard or reception opens the portfolio or contact modal, both mirrored in the accessible roster.
+
+### Phase impact
+
+- Phase 2: the building shell, the zone placement, the floor finishes, the decor, the campus, and the lighting change. The zone data gains `server_bay`, and the campfire zone leaves the footprint.
+- Phase 3: Bhargav's station moves into the server bay, and the prop roster follows R2.
+- Phase 4: the scheduler gains the needs system, the walk graph gains the entrance path, the deck, and the bridge, and the time-of-day bands drive the sky, the lamp posts, and the campfire.
+- Phase 5: the lobby, noticeboard, and coffee machine become the shared click targets.
+- Phase 6: the campus and the decor raise the mesh and texture counts, so the budget check measures the processed assets as well as the bundle.
+
+### Asset note
+
+R2 asks for chunky, console-readable character proportions in the KayKit style. The Phase 1 sourcing decision keeps Quaternius as the character source and allows KayKit only if the Quaternius proportions fail the Phase 3 proportion test. The KayKit pack is not fetched yet. The Phase 3 proportion test decides, and a KayKit fetch is a Phase 1 follow-up with its own manifest entries if it wins.
+
 
 ## Phase 3: Characters, stations, and animation state machine
 
@@ -659,6 +814,15 @@ All four questions were answered by the owner on Nov 30, 2026 and are recorded i
 
 - [x] Time-of-day follows the real IST clock. Visitors can preview Day and Night Campfire from the scene controls; Live IST stays the default.
 - [x] Audio stays out of v1. It is deferred to v1.1.
+
+The owner answered five more questions on Dec 1, 2026 during the blockout review. They are recorded in `docs/world/DECISIONS.md` and in phase 2 revision R2.
+
+- [x] The building stays a single storey, 24 m by 16 m, cutaway. The campfire deck, pond, and hills carry the depth.
+- [x] The needs system is behaviour only by default. A micro-icon appears only on hover.
+- [x] Desk decor stays static for v1 and data-driven for v1.1 and later.
+- [x] The entrance is a gap in the front wall beside the pantry.
+- [x] The palette is one neutral base with one low-saturation accent per zone, one key light from the back-left, and the campfire as the only warm source.
+
 - [x] The scene shows only the seven team members, with zero background visitors.
 - [x] The owner performs the Phase 5 screen reader and Phase 7 launch walkthroughs.
 

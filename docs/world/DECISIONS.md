@@ -424,6 +424,44 @@ Owner: Developer's Paradise Team (Prit Vasani)
 
 ---
 
+---
+
+## 2026-12-01 — The blockout review replaces the shell with the R2 building and campus
+
+**Decision.** The owner reviewed the twelve Phase 2 blockout screenshots and returned a building revision, phase 2 revision R2. It is now the authority for the building, the zone placement, the floor finishes, the decor, the campus, and the needs system.
+
+| Item | Decision |
+| --- | --- |
+| Building | Single storey, 24 m by 16 m, cutaway. The roof is removed so the orthographic camera reads every zone at a glance. |
+| Walls | The back walls, north and west, are 3.0 m tall with window cutouts. The front walls, south and east, are 1.2 m tall. The perimeter is one continuous ring with exactly one gap. |
+| Entrance | The gap in the front wall beside the pantry. |
+| Partitions | 0.15 m thick. Glass partitions only in the Leadership Bay and the Server and Hosting Bay. |
+| Zones | Eleven now. `server_bay` joins the list, the campfire zone leaves the building footprint onto the rear deck, and Bhargav's station moves into the server bay. |
+| Floor finishes | No bare slab anywhere. Every zone has a floor finish or a rug plus four to eight decor items. |
+| Palette | One warm grey base, one wall tone, one accent per zone at low saturation, no full-saturation fill. |
+| Lighting | One key light from the back-left, soft shadows, one ambient fill. Zone accents never light the room. |
+| Campfire | The only warm light source at night, on the rear deck. |
+| Labels | Upright HTML overlays projected from the scene, never rotated floor text. |
+| Campus | A 60 m by 44 m grass lot with a height map, the rear campfire deck, the entrance path, a west pond and footbridge, Kenney Nature Kit landscaping, distant hills, and an IST sky gradient. |
+| Needs | Energy, social, fresh air, and focus drive the characters. Behaviour only by default, a micro-icon on hover. |
+| Decor | Static for v1, data-driven for v1.1 and later. |
+
+**Reason.** The Phase 2 blockout read as separate rooms rather than one building, the floor labels were clipped and overlapped, and the campfire sat in the middle of the floor with no source of light. The owner supplied the building craft, the material rules, and the campus that fix all three. The three by three grid proposed in the first revision was cancelled in favour of the R2 building.
+
+**Approved by.** Owner.
+
+---
+
+## 2026-12-01 — KayKit stays conditional until the Phase 3 proportion test
+
+**Decision.** R2 asks for chunky, console-readable character proportions in the KayKit style. The character source stays Quaternius, and KayKit is fetched only if the Quaternius proportions fail the Phase 3 proportion test.
+
+**Reason.** The Phase 1 sourcing decision already made KayKit conditional on that test, and the KayKit pack is not fetched. A KayKit fetch is a Phase 1 follow-up with its own manifest entries if the test says the Quaternius rig is the wrong shape.
+
+**Approved by.** Owner, recorded with the R2 review.
+
+---
+
 ## Phase 2 sign-off
 
 - [x] Owner has reviewed the twelve blockout screenshots in `docs/world/blockout/`.

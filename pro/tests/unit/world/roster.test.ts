@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { roster, ROSTER_IDS } from '@/world/characters/roster';
 import { stationById } from '@/world/data/stations';
-import manifest from '@/world/assets/manifest.json';
+import manifestFile from '@/world/assets/manifest.json';
+
+const manifest = manifestFile.assets;
 
 const animationClips = new Set(
   manifest
