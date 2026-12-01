@@ -381,5 +381,120 @@ for (const style of HAIRSTYLES) {
   };
 }
 
+// Extract core UAL1 animation clips into a lightweight animation-only glTF
+const ual1Path = path.join(
+  projectRoot,
+  'assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb'
+);
+const WANTED_CLIPS = new Set([
+  'Idle_Loop',
+  'Sitting_Idle_Loop',
+  'Sitting_Talking_Loop',
+  'Walk_Loop',
+  'Interact',
+]);
+
+if (existsSync(ual1Path)) {
+  const glb = readFileSync(ual1Path);
+  const jsonLen = glb.readUInt32LE(12);
+  const src = JSON.parse(glb.toString('utf8', 20, 20 + jsonLen));
+  const srcBin = glb.subarray(20 + jsonLen + 8);
+
+  const animDir = path.join(outputRoot, 'animations');
+  mkdirSync(animDir, { recursive: true });
+
+  const outAccessors = [];
+  const outBufferViews = [];
+  const binChunks = [];
+  let binOffset = 0;
+
+  const copyAccessor = (accIndex) => {
+    const acc = src.accessors[accIndex];
+    const bv = src.bufferViews[acc.bufferView];
+    const compSize = acc.componentType === 5126 ? 4 : acc.componentType === 5123 ? 2 : 1;
+    const typeCount =
+      acc.type === 'SCALAR' ? 1 : acc.type === 'VEC3' ? 3 : acc.type === 'VEC4' ? 4 : 16;
+    const elemSize = compSize * typeCount;
+    const stride = bv.byteStride || elemSize;
+    const start = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+    const outBuf = Buffer.alloc(acc.count * elemSize);
+
+    for (let i = 0; i < acc.count; i += 1) {
+      srcBin.copy(outBuf, i * elemSize, start + i * stride, start + i * stride + elemSize);
+    }
+
+    const pad = (4 - (binOffset % 4)) % 4;
+    if (pad > 0) {
+      binChunks.push(Buffer.alloc(pad));
+      binOffset += pad;
+    }
+
+    const newBvIndex = outBufferViews.length;
+    outBufferViews.push({
+      buffer: 0,
+      byteOffset: binOffset,
+      byteLength: outBuf.length,
+    });
+    binChunks.push(outBuf);
+    binOffset += outBuf.length;
+
+    const newAccIndex = outAccessors.length;
+    outAccessors.push({
+      bufferView: newBvIndex,
+      componentType: acc.componentType,
+      count: acc.count,
+      type: acc.type,
+      ...(acc.min ? { min: acc.min } : {}),
+      ...(acc.max ? { max: acc.max } : {}),
+    });
+
+    return newAccIndex;
+  };
+
+  const outNodes = (src.nodes ?? []).map((node) => {
+    const clean = { name: node.name };
+    if (node.children) clean.children = node.children;
+    if (node.translation) clean.translation = node.translation;
+    if (node.rotation) clean.rotation = node.rotation;
+    if (node.scale) clean.scale = node.scale;
+    return clean;
+  });
+
+  const outAnimations = [];
+  for (const anim of src.animations ?? []) {
+    if (!WANTED_CLIPS.has(anim.name)) {
+      continue;
+    }
+    const samplers = anim.samplers.map((sampler) => ({
+      input: copyAccessor(sampler.input),
+      output: copyAccessor(sampler.output),
+      interpolation: sampler.interpolation ?? 'LINEAR',
+    }));
+    outAnimations.push({
+      name: anim.name,
+      channels: anim.channels,
+      samplers,
+    });
+  }
+
+  const animGltf = {
+    asset: { version: '2.0', generator: 'dev-paradise build-character-assets' },
+    scene: 0,
+    scenes: src.scenes,
+    nodes: outNodes,
+    buffers: [{ uri: 'clips.bin', byteLength: binOffset }],
+    bufferViews: outBufferViews,
+    accessors: outAccessors,
+    animations: outAnimations,
+  };
+
+  writeFileSync(path.join(animDir, 'clips.bin'), Buffer.concat(binChunks));
+  writeFileSync(path.join(animDir, 'clips.gltf'), JSON.stringify(animGltf));
+  manifest.animations = '/assets/characters/animations/clips.gltf';
+  console.log(
+    `[characters] animations: ${outAnimations.length} clips, ${(binOffset / 1024).toFixed(0)} KB`
+  );
+}
+
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`[characters] wrote ${manifestPath}`);

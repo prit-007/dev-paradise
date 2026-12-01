@@ -36,5 +36,6 @@
       "id": "beard",
       "url": "/assets/characters/hair/Hair_Beard.gltf"
     }
-  }
+  },
+  "animations": "/assets/characters/animations/clips.gltf"
 }

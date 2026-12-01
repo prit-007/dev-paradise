@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import {
+  AnimationMixer,
   BoxGeometry,
   CylinderGeometry,
   Euler,
@@ -16,11 +17,16 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneWithSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import characters from '../assets/characters.json';
 import { rosterByStation } from '../characters/roster';
-import { createStateMachine } from '../characters/stateMachine';
+import { createStateMachine, CROSS_FADE_SECONDS } from '../characters/stateMachine';
 import {
   createProceduralMotion,
   proceduralTargets,
 } from '../characters/fallbacks/proceduralMotion';
+import {
+  buildCorridorBreakPath,
+  releaseWalkSlot,
+  requestWalkSlot,
+} from '../ambient/scheduler';
 
 const CHARACTER_SCALE = 0.78;
 
@@ -286,34 +292,19 @@ function buildSignatureProp(propType, color, anchorName) {
   return anchor;
 }
 
-const buildBreakPath = (station, origin) => {
-  const target =
-    station.zone === 'server_bay' || station.zone === 'communications_desk'
-      ? { x: 8.2, z: -11.5 }
-      : { x: -1.0, z: 4.0 };
-  const mid = { x: 0, z: 0 };
-
-  return {
-    points: [
-      { x: origin.x, z: origin.z },
-      mid,
-      target,
-      mid,
-      { x: origin.x, z: origin.z },
-    ],
-    speed: 1.35,
-    arrivalState: station.posture === 'seated' ? 'idle_sit' : 'idle_stand',
-  };
-};
-
 export default function Character({ station }) {
   const character = rosterByStation.get(station.id);
   const asset = characters[character?.body ?? 'male'];
   const hairAsset = characters.hairstyles?.[character?.hair ?? 'simple_parted'];
   const gltf = useLoader(GLTFLoader, asset.url);
   const hairGltf = useLoader(GLTFLoader, hairAsset?.url ?? '/assets/characters/hair/Hair_SimpleParted.gltf');
+  const animGltf = useLoader(
+    GLTFLoader,
+    characters.animations ?? '/assets/characters/animations/clips.gltf'
+  );
   const rootGroup = useRef(null);
   const body = useRef(null);
+  const activeClipRef = useRef(null);
 
   const isSeated = station.posture === 'seated';
   const basePos = useMemo(() => {
@@ -429,10 +420,45 @@ export default function Character({ station }) {
     const initial = isSeated ? 'work_sit' : 'work_stand';
     return createStateMachine({
       initial,
-      pathProvider: (from) =>
-        from === 'break_stand' || from === 'break_sit' ? buildBreakPath(station, basePos) : null,
+      pathProvider: (from) => {
+        if (from !== 'break_stand' && from !== 'break_sit') {
+          return null;
+        }
+        if (!requestWalkSlot(character?.id)) {
+          return null;
+        }
+        return buildCorridorBreakPath(station, basePos);
+      },
     });
-  }, [isSeated, station, basePos]);
+  }, [isSeated, station, basePos, character]);
+
+  const { mixer, actions } = useMemo(() => {
+    const nextMixer = new AnimationMixer(object);
+    const nextActions = {};
+
+    for (const clip of animGltf?.animations ?? []) {
+      nextActions[clip.name] = nextMixer.clipAction(clip);
+    }
+
+    return { mixer: nextMixer, actions: nextActions };
+  }, [object, animGltf]);
+
+  useEffect(() => {
+    const initialClip =
+      character?.loops?.[machine.state] ?? Object.values(character?.loops ?? {})[0];
+    const initialAction = actions[initialClip];
+
+    if (initialAction) {
+      initialAction.reset().play();
+      activeClipRef.current = initialClip;
+      mixer.update(0.016);
+    }
+
+    return () => {
+      mixer.stopAllAction();
+      releaseWalkSlot(character?.id);
+    };
+  }, [mixer, actions, character, machine]);
 
   const motion = useMemo(
     () => createProceduralMotion(character?.procedural ?? 'typing', { seed: station.position.x * 7 + station.position.z }),
@@ -478,8 +504,34 @@ export default function Character({ station }) {
     }
 
     const dt = Math.min(delta, 0.1);
+    const prevState = machine.state;
     machine.update(dt);
     const currentState = machine.state;
+
+    if (prevState === 'walk' && currentState !== 'walk') {
+      releaseWalkSlot(character.id);
+    }
+
+    const desiredClip =
+      currentState === 'walk'
+        ? 'Walk_Loop'
+        : character.loops[currentState] ?? Object.values(character.loops)[0];
+
+    if (desiredClip && desiredClip !== activeClipRef.current && actions[desiredClip]) {
+      const prevAction = actions[activeClipRef.current];
+      const nextAction = actions[desiredClip];
+      nextAction.reset().fadeIn(CROSS_FADE_SECONDS).play();
+      if (prevAction && prevAction !== nextAction) {
+        prevAction.fadeOut(CROSS_FADE_SECONDS);
+      }
+      activeClipRef.current = desiredClip;
+    }
+
+    const hasMixerClip = Boolean(actions[activeClipRef.current]);
+    if (hasMixerClip) {
+      mixer.update(dt);
+    }
+
     const time = state.clock.elapsedTime;
     const targets = proceduralTargets(motion, time);
     const seatedNow = currentState.endsWith('_sit');
@@ -491,34 +543,47 @@ export default function Character({ station }) {
         rootGroup.current.rotation.set(0, Math.atan2(dx, dz), 0);
       }
       rootGroup.current.position.set(machine.position.x, 0, machine.position.z);
-      const stride = Math.sin(time * 6.5) * 0.45;
-      setBoneDelta(bones.thigh_l, stride, 0, 0);
-      setBoneDelta(bones.thigh_r, -stride, 0, 0);
-      setBoneDelta(bones.calf_l, Math.max(0, -stride * 0.7), 0, 0);
-      setBoneDelta(bones.calf_r, Math.max(0, stride * 0.7), 0, 0);
-      setBoneDelta(bones.upperarm_l, -stride * 0.5, 0, -1.2);
-      setBoneDelta(bones.upperarm_r, stride * 0.5, 0, 1.2);
-      body.current.position.y = Math.abs(Math.sin(time * 6.5)) * 0.025;
+      if (!hasMixerClip) {
+        const stride = Math.sin(time * 6.5) * 0.45;
+        setBoneDelta(bones.thigh_l, stride, 0, 0);
+        setBoneDelta(bones.thigh_r, -stride, 0, 0);
+        setBoneDelta(bones.calf_l, Math.max(0, -stride * 0.7), 0, 0);
+        setBoneDelta(bones.calf_r, Math.max(0, stride * 0.7), 0, 0);
+        setBoneDelta(bones.upperarm_l, -stride * 0.5, 0, -1.2);
+        setBoneDelta(bones.upperarm_r, stride * 0.5, 0, 1.2);
+      }
+      body.current.position.y = hasMixerClip ? 0 : Math.abs(Math.sin(time * 6.5)) * 0.025;
     } else {
       rootGroup.current.position.set(basePos.x, basePos.y ?? 0, basePos.z);
       rootGroup.current.rotation.set(0, baseAngle, 0);
 
-      const breathing = Math.sin(time * 1.3 + motion.phase) * 0.008;
+      const breathing = Math.sin(time * 1.3 + motion.phase) * 0.006;
       const pose = seatedNow ? SIT_POSE : STAND_POSE;
 
-      setBoneDelta(bones.thigh_l, pose.thigh, 0, 0);
-      setBoneDelta(bones.thigh_r, pose.thigh, 0, 0);
-      setBoneDelta(bones.calf_l, pose.calf, 0, 0);
-      setBoneDelta(bones.calf_r, pose.calf, 0, 0);
+      if (hasMixerClip) {
+        body.current.position.y = (seatedNow ? -0.05 : 0) + breathing;
+        if (bones.Head) {
+          bones.Head.rotation.x += targets.head[0] * 0.6;
+          bones.Head.rotation.y += targets.head[1] * 0.6;
+        }
+        if (currentState === 'work_sit' && bones.lowerarm_r) {
+          bones.lowerarm_r.rotation.x += targets.arm[0] * 0.8;
+        }
+      } else {
+        setBoneDelta(bones.thigh_l, pose.thigh, 0, 0);
+        setBoneDelta(bones.thigh_r, pose.thigh, 0, 0);
+        setBoneDelta(bones.calf_l, pose.calf, 0, 0);
+        setBoneDelta(bones.calf_r, pose.calf, 0, 0);
 
-      body.current.position.y = -pose.drop + breathing;
-      setBoneDelta(bones.Head, targets.head[0], targets.head[1], 0);
+        body.current.position.y = -pose.drop + breathing;
+        setBoneDelta(bones.Head, targets.head[0], targets.head[1], 0);
 
-      if (currentState === 'work_sit') {
-        setBoneDelta(bones.lowerarm_r, pose.lowerArmX + targets.arm[0], 0, -pose.lowerArmZ);
-        setBoneDelta(bones.lowerarm_l, pose.lowerArmX + targets.arm[1], 0, pose.lowerArmZ);
-      } else if (character.pose === 'pointing') {
-        setBoneDelta(bones.upperarm_r, 1.15 + targets.arm[0] * 0.4, 0, 0.35);
+        if (currentState === 'work_sit') {
+          setBoneDelta(bones.lowerarm_r, pose.lowerArmX + targets.arm[0], 0, -pose.lowerArmZ);
+          setBoneDelta(bones.lowerarm_l, pose.lowerArmX + targets.arm[1], 0, pose.lowerArmZ);
+        } else if (character.pose === 'pointing') {
+          setBoneDelta(bones.upperarm_r, 1.15 + targets.arm[0] * 0.4, 0, 0.35);
+        }
       }
     }
 

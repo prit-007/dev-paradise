@@ -8,6 +8,7 @@ import { stations } from '../data/stations';
 import { ACCENT_COLORS } from '../data/palette';
 import { registerScreen, screenMaterials } from './screenRegistry';
 import { useQueryFlag } from './useScrollProgress';
+import { rgbStripAccent, serverLedIntensity } from '../ambient/scheduler';
 
 const facingAngle = (facing) => Math.atan2(facing.x, facing.z);
 
@@ -32,7 +33,7 @@ const makeSignTexture = (text) => {
   return texture;
 };
 
-function BoxProp({ item }) {
+function BoxProp({ item, band = 'day' }) {
   const material = useRef(null);
 
   useEffect(() => {
@@ -42,6 +43,17 @@ function BoxProp({ item }) {
 
     return registerScreen(material.current);
   }, [item.emissive]);
+
+  useFrame((state) => {
+    if (!material.current || item.type !== 'rgb_strip') {
+      return;
+    }
+
+    const accent = rgbStripAccent(state.clock.elapsedTime, band);
+    material.current.color.set(accent.primary);
+    material.current.emissive.set(accent.primary);
+    material.current.emissiveIntensity = accent.intensity;
+  });
 
   return (
     <mesh
@@ -92,6 +104,7 @@ function SignProp({ item }) {
 
 function ServerRackProp({ item }) {
   const [width, height, depth] = item.size;
+  const ledRefs = useRef([]);
   const leds = useMemo(() => {
     const cells = [];
 
@@ -99,6 +112,8 @@ function ServerRackProp({ item }) {
       for (let column = 0; column < 3; column += 1) {
         cells.push({
           id: `${item.id}_led_${row}_${column}`,
+          row,
+          column,
           position: [
             -width * 0.24 + column * width * 0.24,
             height * 0.16 + row * (height * 0.13),
@@ -111,6 +126,19 @@ function ServerRackProp({ item }) {
 
     return cells;
   }, [item.id, width, height, depth]);
+
+  useFrame((state) => {
+    const time = state.clock.elapsedTime;
+
+    for (let index = 0; index < leds.length; index += 1) {
+      const mat = ledRefs.current[index];
+      if (!mat) {
+        continue;
+      }
+      const { row, column } = leds[index];
+      mat.emissiveIntensity = serverLedIntensity(time, row, column);
+    }
+  });
 
   return (
     <group
@@ -126,10 +154,13 @@ function ServerRackProp({ item }) {
         <planeGeometry args={[width * 0.86, height * 0.12]} />
         <meshStandardMaterial color="#39424e" roughness={0.6} />
       </mesh>
-      {leds.map((led) => (
+      {leds.map((led, index) => (
         <mesh key={led.id} position={led.position} name={led.id}>
           <boxGeometry args={[0.05, 0.05, 0.02]} />
           <meshStandardMaterial
+            ref={(el) => {
+              ledRefs.current[index] = el;
+            }}
             color={led.color}
             emissive={led.color}
             emissiveIntensity={1.6}
@@ -172,7 +203,7 @@ function CoolingUnitProp({ item }) {
   );
 }
 
-function DecorProp({ item }) {
+function DecorProp({ item, band }) {
   if (item.type === 'sign') {
     return <SignProp item={item} />;
   }
@@ -202,7 +233,7 @@ function DecorProp({ item }) {
     );
   }
 
-  return <BoxProp item={item} />;
+  return <BoxProp item={item} band={band} />;
 }
 
 function StationFurniture({ station, showHelpers }) {
@@ -324,14 +355,14 @@ function ScreenFlicker() {
   return null;
 }
 
-export default function Decor() {
+export default function Decor({ band = 'day' }) {
   const showHelpers = useQueryFlag('debug');
 
   return (
     <group name="decor">
       <ScreenFlicker />
       {DECOR_ITEMS.map((item) => (
-        <DecorProp key={item.id} item={item} />
+        <DecorProp key={item.id} item={item} band={band} />
       ))}
       {stations.map((station) => (
         <StationFurniture key={station.id} station={station} showHelpers={showHelpers} />
@@ -342,6 +373,7 @@ export default function Decor() {
 
 BoxProp.propTypes = {
   item: PropTypes.object.isRequired,
+  band: PropTypes.string,
 };
 
 SignProp.propTypes = {
@@ -358,9 +390,14 @@ CoolingUnitProp.propTypes = {
 
 DecorProp.propTypes = {
   item: PropTypes.object.isRequired,
+  band: PropTypes.string,
 };
 
 StationFurniture.propTypes = {
   station: PropTypes.object.isRequired,
   showHelpers: PropTypes.bool,
+};
+
+Decor.propTypes = {
+  band: PropTypes.string,
 };

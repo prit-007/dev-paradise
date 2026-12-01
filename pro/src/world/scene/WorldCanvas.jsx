@@ -110,7 +110,7 @@ export default function WorldCanvas() {
       <Suspense fallback={null}>
         <Office showCeiling={showDebug} lightMode={lightMode} day={params} />
         <Campus day={params} />
-        <Decor />
+        <Decor band={band} />
         <group name="characters">
           {stations
             .filter((station) => station.occupant)
