@@ -2,10 +2,45 @@ import { ACCENT_COLORS } from '../data/palette';
 
 export const MAX_SIMULTANEOUS_WALKERS = 3;
 
-const PANTRY_TARGET = { x: -1.0, z: 4.0 };
-const CAMPFIRE_TARGET = { x: 8.6, z: -11.5 };
-const CORRIDOR_Y = 0;
-const DECK_PASSAGE_X = 10.55;
+const NAV_NODES = {
+  leadership_bay: { x: -9.4, z: -2.4 },
+  creative_corner: { x: -4.5, z: -2.4 },
+  engineering_row: { x: 0.4, z: -2.4 },
+  server_bay: { x: 6.9, z: -2.4 },
+  research_lab: { x: -9.4, z: 2.4 },
+  entrance: { x: -5.2, z: 2.4 },
+  pantry: { x: -1.0, z: 3.6 },
+  cofounder_station: { x: 4.0, z: 2.4 },
+  communications_desk: { x: 9.6, z: 2.4 },
+  corridor_west: { x: -9.4, z: 0 },
+  corridor_mid_west: { x: -4.5, z: 0 },
+  corridor_center: { x: 0.0, z: 0 },
+  corridor_mid_east: { x: 4.5, z: 0 },
+  corridor_east: { x: 10.55, z: 0 },
+  deck_door: { x: 10.55, z: -8.0 },
+  campfire_lounge: { x: 8.6, z: -11.5 },
+};
+
+const NAV_EDGES = {
+  leadership_bay: ['corridor_west'],
+  creative_corner: ['corridor_mid_west'],
+  engineering_row: ['corridor_center'],
+  server_bay: ['corridor_mid_east'],
+  research_lab: ['corridor_west'],
+  entrance: ['corridor_mid_west'],
+  pantry: ['corridor_center'],
+  cofounder_station: ['corridor_mid_east'],
+  communications_desk: ['corridor_east'],
+  corridor_west: ['leadership_bay', 'research_lab', 'corridor_mid_west'],
+  corridor_mid_west: ['creative_corner', 'entrance', 'corridor_west', 'corridor_center'],
+  corridor_center: ['engineering_row', 'pantry', 'corridor_mid_west', 'corridor_mid_east'],
+  corridor_mid_east: ['server_bay', 'cofounder_station', 'corridor_center', 'corridor_east'],
+  corridor_east: ['communications_desk', 'corridor_mid_east', 'deck_door'],
+  deck_door: ['corridor_east', 'campfire_lounge'],
+  campfire_lounge: ['deck_door'],
+};
+
+const DESTINATIONS = ['pantry', 'campfire_lounge', 'entrance', 'communications_desk', 'leadership_bay'];
 
 const activeWalkers = new Set();
 
@@ -34,38 +69,49 @@ export function clearWalkSlots() {
   activeWalkers.clear();
 }
 
-export function buildCorridorBreakPath(station, origin) {
-  const toDeck =
-    station.zone === 'server_bay' ||
-    station.zone === 'communications_desk' ||
-    station.zone === 'cofounder_station';
-
-  if (toDeck) {
-    return {
-      points: [
-        { x: origin.x, z: origin.z },
-        { x: origin.x, z: CORRIDOR_Y },
-        { x: DECK_PASSAGE_X, z: CORRIDOR_Y },
-        { x: DECK_PASSAGE_X, z: -8.0 },
-        CAMPFIRE_TARGET,
-        { x: DECK_PASSAGE_X, z: -8.0 },
-        { x: DECK_PASSAGE_X, z: CORRIDOR_Y },
-        { x: origin.x, z: CORRIDOR_Y },
-        { x: origin.x, z: origin.z },
-      ],
-      speed: 1.35,
-      arrivalState: station.posture === 'seated' ? 'idle_sit' : 'idle_stand',
-    };
+export function findNavPath(fromZone, toZone) {
+  if (fromZone === toZone || !NAV_NODES[fromZone] || !NAV_NODES[toZone]) {
+    return [];
   }
+
+  const queue = [[fromZone]];
+  const visited = new Set([fromZone]);
+
+  while (queue.length > 0) {
+    const chain = queue.shift();
+    const current = chain[chain.length - 1];
+
+    if (current === toZone) {
+      return chain.map((id) => NAV_NODES[id]);
+    }
+
+    for (const neighbor of NAV_EDGES[current] ?? []) {
+      if (!visited.has(neighbor)) {
+        visited.add(neighbor);
+        queue.push([...chain, neighbor]);
+      }
+    }
+  }
+
+  return [];
+}
+
+export function buildCorridorBreakPath(station, origin, seed = 0) {
+  const fromZone = NAV_NODES[station.zone] ? station.zone : 'corridor_center';
+  const candidates = DESTINATIONS.filter((zone) => zone !== fromZone);
+  const targetZone =
+    station.zone === 'server_bay' || station.zone === 'communications_desk'
+      ? 'campfire_lounge'
+      : candidates[Math.abs(Math.floor(seed)) % candidates.length] ?? 'pantry';
+
+  const outbound = findNavPath(fromZone, targetZone);
+  const inbound = [...outbound].reverse().slice(1);
 
   return {
     points: [
       { x: origin.x, z: origin.z },
-      { x: origin.x, z: CORRIDOR_Y },
-      { x: PANTRY_TARGET.x, z: CORRIDOR_Y },
-      PANTRY_TARGET,
-      { x: PANTRY_TARGET.x, z: CORRIDOR_Y },
-      { x: origin.x, z: CORRIDOR_Y },
+      ...outbound,
+      ...inbound,
       { x: origin.x, z: origin.z },
     ],
     speed: 1.35,

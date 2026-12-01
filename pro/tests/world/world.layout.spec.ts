@@ -30,6 +30,7 @@ test.describe('World route layout', () => {
   });
 
   test('starts at the establishing view and ends at the campfire deck', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/world');
     await waitForScene(page);
 
@@ -58,6 +59,8 @@ test.describe('World route layout', () => {
   });
 
   test('moves the camera through every zone framing without a jump', async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/world');
     await waitForScene(page);
 

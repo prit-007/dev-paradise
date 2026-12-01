@@ -16,38 +16,39 @@ const item = (id, zone, type, position, options = {}) => ({
 
 export const DECOR_ITEMS = [
   // Entrance and reception -------------------------------------------------
-  item('entrance_counter', 'entrance', 'reception_counter', [-5.2, 0, 6.2], {
-    size: [3.2, 1.05, 0.75],
+  item('entrance_counter', 'entrance', 'reception_counter', [-5.2, 0, 4.9], {
+    size: [2.8, 1.05, 0.72],
     color: '#8a6642',
   }),
-  item('entrance_counter_top', 'entrance', 'counter_top', [-5.2, 1.05, 6.2], {
-    size: [3.4, 0.08, 0.9],
+  item('entrance_counter_top', 'entrance', 'counter_top', [-5.2, 1.05, 4.9], {
+    size: [3.0, 0.08, 0.88],
     color: '#cfc0a8',
   }),
-  item('entrance_backwall', 'entrance', 'back_wall', [-6.82, 0, 6.1], {
+  item('entrance_backwall', 'entrance', 'back_wall', [-6.82, 0, 5.1], {
     rotation: Math.PI / 2,
-    size: [2.9, 1.35, 0.16],
+    size: [2.4, 1.1, 0.16],
     color: NEUTRAL_COLORS.wall,
   }),
-  item('entrance_sign', 'entrance', 'sign', [-3.9, 0, 5.1], {
-    size: [1.4, 1.3, 0.12],
+  item('entrance_sign', 'entrance', 'sign', [-5.2, 1.15, 4.0], {
+    size: [2.2, 0.75, 0.1],
     color: '#39424e',
     emissive: ACCENT_COLORS.teal,
     text: 'DEVELOPERS PARADISE',
   }),
-  item('entrance_visitor_bench', 'entrance', 'visitor_bench', [-6.5, 0, 2.6], {
-    size: [1.7, 0.45, 0.55],
+  item('entrance_visitor_bench', 'entrance', 'visitor_bench', [-6.4, 0, 2.5], {
+    size: [1.6, 0.45, 0.55],
     color: NEUTRAL_COLORS.timber,
   }),
-  item('entrance_planter', 'entrance', 'planter', [-3.4, 0, 2.6], {
+  item('entrance_planter', 'entrance', 'planter', [-3.4, 0, 2.5], {
     asset: 'potted_plant',
     size: [0.6, 1.2, 0.6],
     color: '#4f7a5b',
   }),
-  item('entrance_mat', 'entrance', 'rug', [-5.2, 0.012, 4.5], {
-    asset: 'rug',
-    size: [3.4, 0.02, 2.4],
-    color: '#7d6a55',
+  item('entrance_mat', 'entrance', 'welcome_mat', [-5.2, 0.015, 6.95], {
+    size: [1.65, 0.02, 0.95],
+    color: '#39424e',
+    emissive: ACCENT_COLORS.teal,
+    text: 'WELCOME',
   }),
 
   // Leadership bay ----------------------------------------------------------
@@ -91,6 +92,7 @@ export const DECOR_ITEMS = [
   }),
   item('leadership_chair_b', 'leadership_bay', 'chair', [-9.4, 0, -3.45], {
     asset: 'chair',
+    rotation: Math.PI,
     size: [0.44, 1.03, 0.44],
     color: '#8d949c',
   }),
@@ -193,6 +195,7 @@ export const DECOR_ITEMS = [
   }),
   item('creative_chair_b', 'creative_corner', 'chair', [-3.9, 0, -5.2], {
     asset: 'chair',
+    rotation: Math.PI / 2,
     size: [0.44, 1.03, 0.44],
     color: '#8d949c',
   }),
@@ -240,13 +243,13 @@ export const DECOR_ITEMS = [
   }),
 
   // Research lab ------------------------------------------------------------
-  item('research_bench', 'research_lab', 'lab_bench', [-9.4, 0, 6.9], {
+  item('research_bench', 'research_lab', 'lab_bench', [-11.1, 0, 4.6], {
+    rotation: Math.PI / 2,
     size: [3.2, 0.9, 0.7],
     color: '#6c727a',
   }),
-  item('research_bench_b', 'research_lab', 'lab_bench', [-11.3, 0, 4.6], {
-    rotation: Math.PI / 2,
-    size: [3.4, 0.9, 0.7],
+  item('research_bench_b', 'research_lab', 'lab_bench', [-9.4, 0, 7.15], {
+    size: [3.0, 0.9, 0.65],
     color: '#6c727a',
   }),
   item('research_shelf', 'research_lab', 'shelf', [-11.4, 0, 6.9], {
@@ -258,7 +261,7 @@ export const DECOR_ITEMS = [
     size: [1.1, 1.3, 0.6],
     color: '#6c727a',
   }),
-  item('research_flask', 'research_lab', 'flask', [-8.6, 0.92, 6.8], {
+  item('research_flask', 'research_lab', 'flask', [-11.0, 0.92, 4.1], {
     size: [0.22, 0.34, 0.22],
     color: ACCENT_COLORS.teal,
     emissive: ACCENT_COLORS.teal,
@@ -281,13 +284,15 @@ export const DECOR_ITEMS = [
   }),
 
   // Co-founder tech bay -----------------------------------------------------
-  item('cofounder_monitor_wall', 'cofounder_station', 'monitor_wall', [4.5, 0.2, 7.4], {
-    size: [2.8, 0.95, 0.08],
+  item('cofounder_monitor_wall', 'cofounder_station', 'monitor_wall', [1.22, 0.2, 4.6], {
+    rotation: Math.PI / 2,
+    size: [2.6, 1.05, 0.08],
     color: '#111820',
     emissive: ACCENT_COLORS.teal,
   }),
-  item('cofounder_rgb_strip', 'cofounder_station', 'rgb_strip', [4.5, 1.18, 7.32], {
-    size: [2.8, 0.08, 0.06],
+  item('cofounder_rgb_strip', 'cofounder_station', 'rgb_strip', [1.28, 1.3, 4.6], {
+    rotation: Math.PI / 2,
+    size: [2.6, 0.08, 0.06],
     color: ACCENT_COLORS.teal,
     emissive: ACCENT_COLORS.teal,
   }),
@@ -295,8 +300,8 @@ export const DECOR_ITEMS = [
     size: [1.2, 1.3, 0.08],
     color: '#4b5058',
   }),
-  item('cofounder_home_rack', 'cofounder_station', 'home_lab_rack', [3.35, 0, 6.4], {
-    size: [0.7, 1.5, 0.8],
+  item('cofounder_home_rack', 'cofounder_station', 'home_lab_rack', [1.55, 0, 2.7], {
+    size: [0.7, 1.45, 0.8],
     color: '#333a42',
   }),
   item('cofounder_rug', 'cofounder_station', 'rug', [4.5, 0.012, 4.6], {
@@ -350,30 +355,46 @@ export const DECOR_ITEMS = [
   }),
 
   // Central circulation -----------------------------------------------------
-  item('central_table', 'circulation', 'meeting_table', [0, 0, 0], {
-    size: [3.8, 0.12, 1.9],
+  item('central_table', 'circulation', 'meeting_table', [0, 0.72, 0], {
+    size: [3.8, 0.1, 1.9],
     color: NEUTRAL_COLORS.timber,
   }),
-  item('central_table_leg_a', 'circulation', 'table_leg', [-1.5, 0, 0], {
-    size: [0.14, 0.74, 0.14],
+  item('central_table_leg_a', 'circulation', 'table_leg', [-1.5, 0, -0.65], {
+    size: [0.14, 0.72, 0.14],
     color: NEUTRAL_COLORS.metal,
   }),
-  item('central_table_leg_b', 'circulation', 'table_leg', [1.5, 0, 0], {
-    size: [0.14, 0.74, 0.14],
+  item('central_table_leg_b', 'circulation', 'table_leg', [1.5, 0, -0.65], {
+    size: [0.14, 0.72, 0.14],
     color: NEUTRAL_COLORS.metal,
+  }),
+  item('central_table_leg_c', 'circulation', 'table_leg', [-1.5, 0, 0.65], {
+    size: [0.14, 0.72, 0.14],
+    color: NEUTRAL_COLORS.metal,
+  }),
+  item('central_table_leg_d', 'circulation', 'table_leg', [1.5, 0, 0.65], {
+    size: [0.14, 0.72, 0.14],
+    color: NEUTRAL_COLORS.metal,
+  }),
+  item('central_table_laptop', 'circulation', 'laptop', [-0.6, 0.82, 0.15], {
+    size: [0.42, 0.04, 0.28],
+    color: '#39424e',
+    emissive: ACCENT_COLORS.teal,
   }),
   item('central_chair_a', 'circulation', 'chair', [-1.2, 0, 1.35], {
     asset: 'chair',
+    rotation: Math.PI,
     size: [0.44, 1.03, 0.44],
     color: '#8d949c',
   }),
   item('central_chair_b', 'circulation', 'chair', [0, 0, 1.35], {
     asset: 'chair',
+    rotation: Math.PI,
     size: [0.44, 1.03, 0.44],
     color: '#8d949c',
   }),
   item('central_chair_c', 'circulation', 'chair', [1.2, 0, 1.35], {
     asset: 'chair',
+    rotation: Math.PI,
     size: [0.44, 1.03, 0.44],
     color: '#8d949c',
   }),
@@ -403,17 +424,28 @@ export const DECOR_ITEMS = [
     size: [0.7, 0.15, 0.7],
     color: NEUTRAL_COLORS.timberDark,
   }),
-  item('campfire_log_a', 'campfire_lounge', 'log_seat', [6.2, 0, -14.9], {
-    size: [2.4, 0.42, 0.5],
+  item('campfire_log_a', 'campfire_lounge', 'log_seat', [10.5, 0, -14.3], {
+    size: [2.2, 0.42, 0.5],
     color: NEUTRAL_COLORS.timber,
   }),
-  item('campfire_log_b', 'campfire_lounge', 'log_seat', [9, 0, -14.9], {
-    size: [2.4, 0.42, 0.5],
+  item('campfire_log_b', 'campfire_lounge', 'log_seat', [8.2, 0, -12.0], {
+    rotation: Math.PI / 2,
+    size: [2.2, 0.42, 0.5],
     color: NEUTRAL_COLORS.timber,
   }),
-  item('campfire_log_c', 'campfire_lounge', 'log_seat', [11.8, 0, -14.9], {
-    size: [2.4, 0.42, 0.5],
+  item('campfire_log_c', 'campfire_lounge', 'log_seat', [12.8, 0, -12.0], {
+    rotation: Math.PI / 2,
+    size: [2.2, 0.42, 0.5],
     color: NEUTRAL_COLORS.timber,
+  }),
+  item('campfire_log_d', 'campfire_lounge', 'log_seat', [10.5, 0, -9.7], {
+    size: [2.2, 0.42, 0.5],
+    color: NEUTRAL_COLORS.timber,
+  }),
+  item('campfire_guitar', 'campfire_lounge', 'guitar', [13.5, 0, -10.8], {
+    rotation: -0.4,
+    size: [0.45, 1.05, 0.16],
+    color: '#8a5a3c',
   }),
   item('campfire_lantern_a', 'campfire_lounge', 'lantern', [6.4, 0, -10], {
     size: [0.28, 0.5, 0.28],

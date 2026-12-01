@@ -514,6 +514,32 @@ function Campfire({ day }) {
             opacity={0.85}
           />
         </mesh>
+        <mesh position={[0, CAMPFIRE.flameHeight * 0.35, 0]} name="campfire_flame_core">
+          <coneGeometry
+            args={[
+              (CAMPFIRE.flameRadius ?? CAMPFIRE.pitRadius * 0.38) * 0.52,
+              CAMPFIRE.flameHeight * 0.65,
+              8,
+            ]}
+          />
+          <meshStandardMaterial
+            color="#ffe082"
+            emissive="#ffd54f"
+            emissiveIntensity={2.1 + glow * 1.8}
+            roughness={0.4}
+            transparent
+            opacity={0.92}
+          />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]} name="campfire_embers">
+          <circleGeometry args={[CAMPFIRE.pitRadius * 0.72, 16]} />
+          <meshStandardMaterial
+            color="#d97706"
+            emissive="#f0a44a"
+            emissiveIntensity={1.1 + glow * 1.2}
+            roughness={0.85}
+          />
+        </mesh>
       </group>
     </group>
   );
@@ -556,6 +582,14 @@ function Deck({ textures, day }) {
   return (
     <group name="campfire_deck">
       <Campfire day={day} />
+      <mesh
+        position={[10.55, CAMPFIRE_DECK.floorLevel + 0.015, -8.18]}
+        receiveShadow
+        name="deck_entry_threshold"
+      >
+        <boxGeometry args={[2.5, 0.03, 0.55]} />
+        <meshStandardMaterial color="#8d8b84" roughness={0.85} />
+      </mesh>
       <mesh
         position={[centerX, CAMPFIRE_DECK.floorLevel - CAMPFIRE_DECK.deckHeight / 2, centerZ]}
         receiveShadow

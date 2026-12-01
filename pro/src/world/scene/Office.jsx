@@ -452,19 +452,11 @@ function RoofBand() {
 
   return (
     <group name="roof_elements">
-      <mesh position={[0, y, BUILDING.depth / 2 - band / 2]} castShadow name="roof_band_south">
-        <boxGeometry args={[BUILDING.width, ROOF_ELEMENTS.height, band]} />
-        <meshStandardMaterial color="#6d7480" roughness={0.85} />
-      </mesh>
       <mesh position={[0, y, -BUILDING.depth / 2 + band / 2]} castShadow name="roof_band_north">
         <boxGeometry args={[BUILDING.width, ROOF_ELEMENTS.height, band]} />
         <meshStandardMaterial color="#6d7480" roughness={0.85} />
       </mesh>
       <mesh position={[-BUILDING.width / 2 + band / 2, y, 0]} castShadow name="roof_band_west">
-        <boxGeometry args={[band, ROOF_ELEMENTS.height, BUILDING.depth]} />
-        <meshStandardMaterial color="#6d7480" roughness={0.85} />
-      </mesh>
-      <mesh position={[BUILDING.width / 2 - band / 2, y, 0]} castShadow name="roof_band_east">
         <boxGeometry args={[band, ROOF_ELEMENTS.height, BUILDING.depth]} />
         <meshStandardMaterial color="#6d7480" roughness={0.85} />
       </mesh>

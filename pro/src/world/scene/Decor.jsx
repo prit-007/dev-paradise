@@ -33,6 +33,46 @@ const makeSignTexture = (text) => {
   return texture;
 };
 
+const makeWelcomeMatTexture = (text) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const context = canvas.getContext('2d');
+
+  context.fillStyle = '#3c434d';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.strokeStyle = ACCENT_COLORS.amber;
+  context.lineWidth = 12;
+  context.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+  context.font = '700 64px system-ui, -apple-system, Segoe UI, sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillStyle = ACCENT_COLORS.teal;
+  context.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+
+  return texture;
+};
+
+function WelcomeMatProp({ item }) {
+  const texture = useMemo(() => makeWelcomeMatTexture(item.text ?? 'WELCOME'), [item.text]);
+
+  return (
+    <mesh
+      position={[item.position.x, item.position.y, item.position.z]}
+      rotation={[-Math.PI / 2, 0, item.rotation]}
+      receiveShadow
+      name={`prop_${item.id}`}
+    >
+      <planeGeometry args={[item.size[0], item.size[2]]} />
+      <meshStandardMaterial map={texture} roughness={0.92} />
+    </mesh>
+  );
+}
+
 function BoxProp({ item, band = 'day' }) {
   const material = useRef(null);
 
@@ -208,6 +248,10 @@ function DecorProp({ item, band }) {
     return <SignProp item={item} />;
   }
 
+  if (item.type === 'welcome_mat') {
+    return <WelcomeMatProp item={item} />;
+  }
+
   if (item.type === 'server_rack') {
     return <ServerRackProp item={item} />;
   }
@@ -377,6 +421,10 @@ BoxProp.propTypes = {
 };
 
 SignProp.propTypes = {
+  item: PropTypes.object.isRequired,
+};
+
+WelcomeMatProp.propTypes = {
   item: PropTypes.object.isRequired,
 };
 

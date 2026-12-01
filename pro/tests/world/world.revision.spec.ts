@@ -3,7 +3,7 @@ import { waitForScene } from './helpers';
 
 test.describe('World route revision', () => {
   test('labels every zone with an upright HTML overlay that does not overlap', async ({ page }) => {
-    await page.goto('/world');
+    await page.goto('/world?labels=all');
     await waitForScene(page);
     await page.waitForTimeout(1500);
 

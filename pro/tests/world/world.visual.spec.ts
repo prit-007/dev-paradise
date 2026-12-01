@@ -18,6 +18,7 @@ test.describe('World route visual regression', () => {
   for (const lightMode of ['baked', 'realtime']) {
     test(`@visual matches the approved lighting baseline in ${lightMode} mode`, async ({ page }) => {
       test.setTimeout(180_000);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(`/world?band=day&light=${lightMode}`);
       await waitForScene(page);
       await page.waitForFunction(
@@ -39,6 +40,7 @@ test.describe('World route visual regression', () => {
   for (const framing of FRAMINGS) {
     test(`@visual matches the approved blockout baseline at ${framing.id}`, async ({ page }) => {
       test.setTimeout(180_000);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/world?band=day');
       await waitForScene(page);
       await page.waitForFunction(

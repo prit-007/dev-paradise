@@ -340,7 +340,11 @@ export default function Character({ station }) {
       node.castShadow = true;
       node.receiveShadow = true;
 
-      if (node.isSkinnedMesh && (node.name.includes('Sphere') || node.name.includes('Superhero'))) {
+      if (
+        node.isSkinnedMesh &&
+        (node.name.toLowerCase().includes('superhero') ||
+          node.material?.name?.toLowerCase().includes('superhero'))
+      ) {
         applyOutfitMaterials(node, character);
       } else if (node.material?.color) {
         node.material = node.material.clone();
@@ -561,7 +565,7 @@ export default function Character({ station }) {
       const pose = seatedNow ? SIT_POSE : STAND_POSE;
 
       if (hasMixerClip) {
-        body.current.position.y = (seatedNow ? -0.05 : 0) + breathing;
+        body.current.position.set(0, (seatedNow ? -0.05 : 0) + breathing, seatedNow ? 0.24 : 0);
         if (bones.Head) {
           bones.Head.rotation.x += targets.head[0] * 0.6;
           bones.Head.rotation.y += targets.head[1] * 0.6;
@@ -575,7 +579,7 @@ export default function Character({ station }) {
         setBoneDelta(bones.calf_l, pose.calf, 0, 0);
         setBoneDelta(bones.calf_r, pose.calf, 0, 0);
 
-        body.current.position.y = -pose.drop + breathing;
+        body.current.position.set(0, -pose.drop + breathing, 0);
         setBoneDelta(bones.Head, targets.head[0], targets.head[1], 0);
 
         if (currentState === 'work_sit') {
