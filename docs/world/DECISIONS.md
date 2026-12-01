@@ -462,6 +462,34 @@ Owner: Developer's Paradise Team (Prit Vasani)
 
 ---
 
+---
+
+## 2026-12-01 — R2 revision: one building, one ground, one light
+
+**Decision.** The blockout review replaced the ten-room reading with a single building.
+
+| Item | Decision |
+| --- | --- |
+| Corridor | One central corridor, 3.4 m wide, running east to west through the building. Every zone touches it, and the deck passage carries it to the sliding door. |
+| Walls | One perimeter system, 0.2 m thick, one material. Interior partitions run from the corridor edge to the perimeter and never float. Glass only for the leadership bay and the server bay. |
+| Front walls | South and east both cut at 1.2 m, one shared value, with the single entrance gap. |
+| Back wall | The north elevation is glazed, 3.0 m, with one sliding door onto the campfire deck. |
+| Deck | 16 m by 8 m at the rear, floor level with the interior, standing on posts that reach the lawn. |
+| Floor materials | Three only: warm oak for the main floor and the deck, carpet for the lounge patch and the creative corner, concrete for the server bay. |
+| Accent colours | Two only: warm amber for the campfire and the lamps, cool teal for the screens, the neon band, and the server LEDs. Zones have no colour of their own. |
+| Lighting | One directional sun from the upper left and the only shadow caster, one ambient fill, one hemisphere fill, one warm pendant cluster per work group. |
+| Ground | One continuous lawn mesh, 220 m by 220 m, flat under the building pad, gentle height changes outside, distance fog at the horizon. Nothing floats in black. |
+| Campus | The path, pond, bridge, trees, and lamp posts all sit on the same lawn, inside the 60 m by 44 m lot. |
+| Wallpaper | Slow camera drift of about 2 degrees per minute that never stops, continuous ambient loops, an IST day cycle with a visitor fast-cycle toggle, hover-only labels, and a small corner control cluster. |
+| Furniture | Kenney desk, chair, and monitor pieces mount on each of the seven stations. |
+| Characters | One character on each of the seven stations, so no desk reads as empty. |
+
+**Reason.** The owner reviewed the R2 blockout screenshots and found five structural faults: no shared ground, a floor colour per zone, partitions that never joined a perimeter, a separate light per zone, and a campus that never met the interior. The fixes are one ground, one floor system, one wall system, one light, and one path through all of it. The separate review pass added the lawn, the characters, the deck posts, the shared front cut height, the hover-only labels, the floor contrast, the Kenney furniture, and the campus boundary fixes.
+
+**Approved by.** Owner.
+
+---
+
 ## Phase 2 sign-off
 
 - [x] Owner has reviewed the twelve blockout screenshots in `docs/world/blockout/`.
@@ -469,3 +497,22 @@ Owner: Developer's Paradise Team (Prit Vasani)
 - [x] Owner has signed off the Phase 2 summary.
 
 **Owner signature:** ______________________  **Date:** ____________
+
+---
+
+## 2026-12-01 — R2/R3 owner review, character poses, and measured performance ceilings
+
+**Decision.** Closed the remaining R2/R3 owner review items and the Phase 3 character pass:
+
+| Item | Decision |
+| --- | --- |
+| Ground & lawn | Single 520 m by 520 m lawn plane with building, path, and pond pads; horizon drop and band fog; trees clustered at campus edges. |
+| Roof & signage | One roof band, solar strip on the west roof band, exterior entrance canopy with teal signage. |
+| Accents & surfaces | Exactly two accents (`#f0a44a` amber, `#3fb8ad` teal); no flat-black or unlit surfaces; station facing helpers gated behind `?debug=1`. |
+| Sightline rule | No prop >= 1.6 m sits within `radius + 0.5 m` of any 45-degree camera ray (`t in [0.05, 1.6]`). |
+| Characters | Seven Quaternius characters scaled to `0.78`, posed with rest-pose delta quaternions (no folded/clobbered bones), seated pelvis at `0.39 m` on `chairDesk` (`~0.35 m` cushion), per-person shirt/trousers/shoes/hairstyle glTFs, outfit accessories (`lab_coat`, `apron`, `hoodie`, `headphones`), signature props on named anchors (`hand_l`/`hand_r`/`Head`), procedural idle/typing/sketching/pointing motion, and break walks. |
+| Postures | Rajvi (`leadership`), Samarth (`communications`), Nilay (`research`), Prit (`cofounder`) standing at their anchors; Vivek (`engineering_a`), Meet (`creative`), Bhargav (`server`) seated at their desks. |
+| Measured perf | `1032` draw calls, `293,934` triangles, `359` geometries, `40` textures; SwiftShader average `53.8 ms` over 88 frames. Ceilings in `world.perf.spec.ts`: `1200` draw calls, `330,000` triangles, `500 ms` SwiftShader frame time. |
+| Owner tests | Seven data/scene owner-review checks (`ownerReview.test.ts`, `world.owner-review.spec.ts`) plus six character checks (`roster.test.ts`, `world.characters.spec.ts`). |
+
+**Approved by.** Agent, ready for owner review.

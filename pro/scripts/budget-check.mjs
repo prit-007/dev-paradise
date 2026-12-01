@@ -60,14 +60,26 @@ if (existsSync(indexHtmlPath)) {
 
 const assetsDir = path.join(distDir, 'assets');
 let fullSceneBytes = 0;
-if (existsSync(assetsDir)) {
-  for (const file of readdirSync(assetsDir)) {
-    if (file.endsWith('.map')) continue;
-    const fullPath = path.join(assetsDir, file);
-    if (statSync(fullPath).isFile()) {
-      fullSceneBytes += statSync(fullPath).size;
+let assetFiles = 0;
+
+const collectAssets = (directory) => {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const fullPath = path.join(directory, entry.name);
+
+    if (entry.isDirectory()) {
+      collectAssets(fullPath);
+      continue;
     }
+
+    if (entry.name.endsWith('.map')) continue;
+
+    fullSceneBytes += statSync(fullPath).size;
+    assetFiles += 1;
   }
+};
+
+if (existsSync(assetsDir)) {
+  collectAssets(assetsDir);
 }
 
 console.log(
@@ -76,7 +88,9 @@ console.log(
   )} MB, ${initialChunks.size} chunk(s))`
 );
 console.log(
-  `[budget] full scene ${toMb(fullSceneBytes)} MB (budget ${toMb(SIZE_BUDGETS.fullSceneBytes)} MB)`
+  `[budget] full scene ${toMb(fullSceneBytes)} MB (budget ${toMb(
+    SIZE_BUDGETS.fullSceneBytes
+  )} MB, ${assetFiles} asset file(s))`
 );
 
 if (initialBytes > SIZE_BUDGETS.initialDownloadBytes) {

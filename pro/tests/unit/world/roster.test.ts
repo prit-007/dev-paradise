@@ -85,4 +85,20 @@ describe('character roster', () => {
 
     expect(new Set(accents).size).toBe(accents.length);
   });
+
+  it('gives every character a unique shirt, trouser, and hair combination', () => {
+    const outfits = roster.map(
+      (character) =>
+        `${character.palette.shirt}|${character.palette.trousers}|${character.hair}:${character.palette.hair}`
+    );
+
+    expect(new Set(outfits).size).toBe(outfits.length);
+  });
+
+  it('assigns every character a named signature prop anchor', () => {
+    for (const character of roster) {
+      const anchor = character.heldProp?.anchor ?? character.prop.anchor;
+      expect(anchor, `${character.id} has no prop anchor`).toBeTruthy();
+    }
+  });
 });

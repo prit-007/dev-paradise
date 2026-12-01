@@ -23,7 +23,7 @@ These rules apply to every agent session that touches `pro/src/world/`, the `/wo
 | `pro/src/world/assets/` | Manifest, manifest loader, attribution output. |
 | `pro/scripts/` | Build-time scripts such as `budget-check.mjs`. |
 | `docs/world/` | This file, `DECISIONS.md`, `SKILLS.md`, and the approved screenshots. |
-| `docs/world/blockout/` | The approved Phase 2 blockout screenshots: ten framings plus the two lighting modes. |
+| `docs/world/blockout/` | The approved Phase 2 blockout screenshots: thirteen framings (establishing, ten zones, and two lighting modes). |
 
 ## Coding rules for the world route
 

@@ -1,17 +1,20 @@
 export const PROCEDURAL_MOTIONS = {
   typing: {
+    frequency: 1.6,
     headAmplitude: 0.045,
     headFrequency: 1.6,
     armAmplitude: 0.09,
     armFrequency: 3.4,
   },
   sketching: {
+    frequency: 1.1,
     headAmplitude: 0.06,
     headFrequency: 1.1,
     armAmplitude: 0.13,
     armFrequency: 2.1,
   },
   reading: {
+    frequency: 0.8,
     headAmplitude: 0.03,
     headFrequency: 0.8,
     armAmplitude: 0.04,
@@ -32,6 +35,7 @@ export function createProceduralMotion(kind, { seed = 0 } = {}) {
     seed,
     phase: hash(seed) * Math.PI * 2,
     amplitudeScale: 0.7 + hash(seed + 17) * 0.6,
+    frequency: base.headFrequency,
     headAmplitude: base.headAmplitude,
     headFrequency: base.headFrequency,
     armAmplitude: base.armAmplitude,

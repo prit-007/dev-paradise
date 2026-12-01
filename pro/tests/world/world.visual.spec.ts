@@ -17,8 +17,16 @@ test.describe('World route visual regression', () => {
 
   for (const lightMode of ['baked', 'realtime']) {
     test(`@visual matches the approved lighting baseline in ${lightMode} mode`, async ({ page }) => {
-      await page.goto(`/world?light=${lightMode}`);
+      test.setTimeout(180_000);
+      await page.goto(`/world?band=day&light=${lightMode}`);
       await waitForScene(page);
+      await page.waitForFunction(
+        () =>
+          (window.__world?.characters?.length ?? 0) === 7 &&
+          (window.__world?.render?.calls ?? 0) > 100,
+        undefined,
+        { timeout: 120_000 }
+      );
 
       await expect(page.locator('canvas')).toHaveScreenshot(`world-light-${lightMode}.png`, {
         maxDiffPixelRatio: 0.05,
@@ -30,8 +38,16 @@ test.describe('World route visual regression', () => {
 
   for (const framing of FRAMINGS) {
     test(`@visual matches the approved blockout baseline at ${framing.id}`, async ({ page }) => {
-      await page.goto('/world');
+      test.setTimeout(180_000);
+      await page.goto('/world?band=day');
       await waitForScene(page);
+      await page.waitForFunction(
+        () =>
+          (window.__world?.characters?.length ?? 0) === 7 &&
+          (window.__world?.render?.calls ?? 0) > 100,
+        undefined,
+        { timeout: 120_000 }
+      );
       await scrollToProgress(page, framing.progress);
 
       await expect(page.locator('canvas')).toHaveScreenshot(`world-${framing.id}.png`, {

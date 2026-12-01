@@ -1,59 +1,70 @@
 import { describe, it, expect } from 'vitest';
 import { zones } from '@/world/data/zones';
+import { ACCENT_COLORS, FLOOR_FINISHES, FLOOR_MATERIALS } from '@/world/data/palette';
 import { LIGHT_RIG, WARM_LIGHTS } from '@/world/data/lighting';
 
-const hexToRgb = (hex: string) => {
-  const value = hex.replace('#', '');
-  return {
-    r: parseInt(value.slice(0, 2), 16) / 255,
-    g: parseInt(value.slice(2, 4), 16) / 255,
-    b: parseInt(value.slice(4, 6), 16) / 255,
-  };
-};
+describe('phase 2 revision R2 palette', () => {
+  it('uses exactly three floor materials', () => {
+    expect(Object.keys(FLOOR_MATERIALS).sort()).toEqual(['carpet', 'concrete', 'oak']);
+  });
 
-const saturation = (hex: string) => {
-  const { r, g, b } = hexToRgb(hex);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  return max === 0 ? 0 : (max - min) / max;
-};
-
-describe('phase 2 revision palette and lighting', () => {
-  it('gives every zone exactly one accent colour', () => {
+  it('gives every zone a floor material from the three', () => {
     for (const zone of zones) {
-      expect(zone.accent, `${zone.id} has no accent`).toMatch(/^#[0-9a-f]{6}$/i);
-      expect(zone.accents, `${zone.id} has more than one accent`).toHaveLength(1);
+      expect(FLOOR_MATERIALS[zone.floorMaterial], `${zone.id} has no floor material`).toBeTruthy();
     }
   });
 
-  it('keeps every accent low saturation', () => {
+  it('maps every zone to exactly one floor material family', () => {
+    for (const [material, zoneIds] of Object.entries(FLOOR_FINISHES)) {
+      expect(FLOOR_MATERIALS[material], `${material} is not a floor material`).toBeTruthy();
+      expect(zoneIds.length, `${material} is unused`).toBeGreaterThan(0);
+    }
+
+    const assigned = Object.values(FLOOR_FINISHES).flat();
+    expect(new Set(assigned).size).toBe(assigned.length);
+    expect(assigned.sort()).toEqual(zones.map((zone) => zone.id).sort());
+  });
+
+  it('gives no zone a colour of its own', () => {
     for (const zone of zones) {
-      expect(saturation(zone.accent), `${zone.id} accent is too saturated`).toBeLessThan(0.45);
+      expect(zone.accent, `${zone.id} still owns an accent colour`).toBeUndefined();
+      expect(zone.accents ?? []).toHaveLength(0);
+      expect(zone.fill, `${zone.id} still owns a fill colour`).toBeUndefined();
     }
   });
 
-  it('never fills a zone with a saturated colour', () => {
-    for (const zone of zones) {
-      expect(saturation(zone.fill), `${zone.id} fill is too saturated`).toBeLessThan(0.25);
+  it('uses exactly two accent colours', () => {
+    expect(Object.keys(ACCENT_COLORS).sort()).toEqual(['amber', 'teal']);
+
+    for (const color of Object.values(ACCENT_COLORS)) {
+      expect(color).toMatch(/^#[0-9a-f]{6}$/i);
     }
   });
 
-  it('lights the room with one key light and one ambient fill', () => {
-    expect(LIGHT_RIG.key).toBeTruthy();
+  it('lights the room with one sun, one ambient fill, and warm pendants', () => {
+    expect(LIGHT_RIG.sun).toBeTruthy();
+    expect(LIGHT_RIG.sun.castShadow).toBe(true);
     expect(LIGHT_RIG.ambient).toBeTruthy();
-    expect(LIGHT_RIG.zoneLights).toEqual([]);
-
-    const keys = Object.keys(LIGHT_RIG);
-    expect(keys).toContain('key');
-    expect(keys).toContain('ambient');
+    expect(LIGHT_RIG.hemisphere).toBeTruthy();
+    expect(LIGHT_RIG.zoneLights ?? []).toHaveLength(0);
   });
 
-  it('points the key light from the back-left', () => {
-    expect(LIGHT_RIG.key.position[0]).toBeLessThan(0);
-    expect(LIGHT_RIG.key.position[2]).toBeLessThan(0);
+  it('points the single sun from the upper left', () => {
+    expect(LIGHT_RIG.sun.position[0]).toBeLessThan(0);
+    expect(LIGHT_RIG.sun.position[1]).toBeGreaterThan(0);
+    expect(LIGHT_RIG.sun.position[2]).toBeLessThan(0);
   });
 
-  it('keeps the campfire as the only warm light', () => {
+  it('hangs one warm pendant over every work cluster', () => {
+    expect(LIGHT_RIG.pendants.length).toBeGreaterThanOrEqual(7);
+
+    for (const pendant of LIGHT_RIG.pendants) {
+      expect(pendant.color).toBe(ACCENT_COLORS.amber);
+      expect(pendant.position[1]).toBeGreaterThan(1.5);
+    }
+  });
+
+  it('keeps the campfire as the only strong warm light', () => {
     const warm = WARM_LIGHTS.filter((light) => light.warm);
 
     expect(warm).toHaveLength(1);

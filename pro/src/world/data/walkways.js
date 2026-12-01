@@ -1,33 +1,33 @@
-export const MIN_WALKWAY_WIDTH = 1.6;
+export const MIN_WALKWAY_WIDTH = 1.8;
 
 export const walkways = [
   {
-    id: 'north_spine',
-    label: 'North spine',
-    from: { x: -16, z: -4.5 },
-    to: { x: 16, z: -4.5 },
+    id: 'corridor_spine',
+    label: 'Central corridor',
+    from: { x: -11.6, z: 0 },
+    to: { x: 11.6, z: 0 },
+    width: 3.4,
+  },
+  {
+    id: 'deck_passage',
+    label: 'Deck passage',
+    from: { x: 10.55, z: -1.7 },
+    to: { x: 10.55, z: -7.8 },
+    width: 2.4,
+  },
+  {
+    id: 'entrance_link',
+    label: 'Entrance link',
+    from: { x: -5.2, z: 1.7 },
+    to: { x: -5.2, z: 7.8 },
     width: 2,
   },
   {
-    id: 'south_spine',
-    label: 'South spine',
-    from: { x: -16, z: 4.5 },
-    to: { x: 16, z: 4.5 },
-    width: 2,
-  },
-  {
-    id: 'west_link',
-    label: 'West link',
-    from: { x: -6, z: -11 },
-    to: { x: -6, z: 11 },
-    width: 2,
-  },
-  {
-    id: 'east_link',
-    label: 'East link',
-    from: { x: 2, z: -11 },
-    to: { x: 2, z: 11 },
-    width: 2,
+    id: 'campfire_link',
+    label: 'Campfire link',
+    from: { x: 10.55, z: -8 },
+    to: { x: 10.55, z: -12 },
+    width: 2.4,
   },
 ];
 

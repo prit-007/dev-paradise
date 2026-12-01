@@ -26,7 +26,7 @@ export const STATE_TABLE = {
     next: ['idle_sit', 'break_sit'],
   },
   walk: {
-    minDuration: 0,
+    minDuration: 0.5,
     next: ['idle_stand', 'idle_sit', 'work_stand', 'work_sit', 'break_sit', 'break_stand'],
   },
   break_sit: {
@@ -82,7 +82,6 @@ export function createStateMachine({
       pathProgress = 0;
     } else {
       activePath = null;
-      pathProgress = 0;
     }
   };
 

@@ -1,0 +1,34 @@
+import { useSyncExternalStore } from 'react';
+
+const listeners = new Set();
+
+let state = {
+  fastCycle: false,
+  paused: false,
+  reducedMotion: false,
+};
+
+const emit = () => {
+  for (const listener of listeners) {
+    listener(state);
+  }
+};
+
+export const getSceneState = () => state;
+
+export const subscribeScene = (listener) => {
+  listeners.add(listener);
+  listener(state);
+
+  return () => {
+    listeners.delete(listener);
+  };
+};
+
+export const updateScene = (patch) => {
+  state = { ...state, ...patch };
+  emit();
+};
+
+export const useSceneState = () =>
+  useSyncExternalStore(subscribeScene, getSceneState, getSceneState);

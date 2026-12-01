@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { ESTABLISHING_VIEW, cameraPath, sampleCameraPath } from '../../src/world/scene/cameraPath';
+import { scrollToProgress, waitForScene } from './helpers';
 
 const segmentLength = (from: number[], to: number[]) =>
   Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
@@ -10,29 +11,27 @@ const longestSegment = cameraPath.slice(1).reduce(
   0
 );
 
-const world = async (page: import('@playwright/test').Page) => {
-  await page.goto('/world');
-  await page.waitForFunction(() => Boolean(window.__world?.path?.length));
-  await expect(page.locator('canvas')).toBeVisible();
-};
-
 test.describe('World route layout', () => {
-  test('renders all ten zones and seven stations', async ({ page }) => {
-    await world(page);
+  test('renders all eleven zones and eight stations', async ({ page }) => {
+    await page.goto('/world');
+    await waitForScene(page);
 
     const counts = await page.evaluate(() => ({
       zones: window.__world.zones.length,
       stations: window.__world.stations.filter((id: string) => id !== 'campfire').length,
       total: window.__world.stations.length,
+      decor: window.__world.decor.length,
     }));
 
-    expect(counts.zones).toBe(10);
+    expect(counts.zones).toBe(11);
     expect(counts.stations).toBe(7);
     expect(counts.total).toBe(8);
+    expect(counts.decor).toBeGreaterThanOrEqual(44);
   });
 
-  test('starts at the establishing view and ends at the campfire framing', async ({ page }) => {
-    await world(page);
+  test('starts at the establishing view and ends at the campfire deck', async ({ page }) => {
+    await page.goto('/world');
+    await waitForScene(page);
 
     const path = await page.evaluate(() => window.__world.path);
     expect(path[0]).toBe('establishing');
@@ -59,7 +58,8 @@ test.describe('World route layout', () => {
   });
 
   test('moves the camera through every zone framing without a jump', async ({ page }) => {
-    await world(page);
+    await page.goto('/world');
+    await waitForScene(page);
 
     const max = await page.evaluate(
       () => document.documentElement.scrollHeight - window.innerHeight
@@ -95,7 +95,8 @@ test.describe('World route layout', () => {
   });
 
   test('drives the camera path with the wheel, touch, and keyboard', async ({ page }) => {
-    await world(page);
+    await page.goto('/world');
+    await waitForScene(page);
 
     await page.mouse.move(640, 360);
     await page.mouse.wheel(0, 900);

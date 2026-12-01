@@ -3,37 +3,33 @@ import { zoneById } from '../data/zones';
 
 export const CAMERA_TOUR = [
   'entrance',
-  'leadership_bay',
-  'engineering_row',
-  'creative_corner',
-  'communications_desk',
-  'research_lab',
-  'cofounder_station',
   'pantry',
+  'research_lab',
+  'leadership_bay',
+  'creative_corner',
+  'engineering_row',
+  'server_bay',
+  'communications_desk',
+  'cofounder_station',
   'campfire_lounge',
 ];
+
+const REVERSALS = {
+  pantry: 'right',
+  research_lab: 'left',
+};
 
 export const ESTABLISHING_VIEW = {
   id: 'establishing',
   zoneId: null,
-  ...frameAt([0, 0, 0], { viewHeight: 30, distance: ESTABLISHING_DISTANCE }),
+  ...frameAt([2.5, 0, -3], { viewHeight: 30, distance: ESTABLISHING_DISTANCE }),
 };
 
 export const cameraPath = [
   ESTABLISHING_VIEW,
   ...CAMERA_TOUR.map((zoneId, index) => {
     const zone = zoneById.get(zoneId);
-    const turn = {
-      entrance: null,
-      leadership_bay: null,
-      engineering_row: 'right',
-      creative_corner: null,
-      communications_desk: 'left',
-      research_lab: null,
-      cofounder_station: 'right',
-      pantry: null,
-      campfire_lounge: 'left',
-    }[zoneId];
+    const turn = REVERSALS[zoneId] ?? null;
 
     return {
       id: zoneId,

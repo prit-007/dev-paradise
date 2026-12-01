@@ -15,31 +15,32 @@ const overlaps = (a, b) =>
   a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ;
 
 describe('world layout', () => {
-  it('defines the ten planned zones', () => {
+  it('defines the eleven planned zones', () => {
     expect(ZONE_IDS).toEqual([
       'entrance',
-      'leadership_bay',
-      'engineering_row',
-      'creative_corner',
-      'communications_desk',
+      'pantry',
       'research_lab',
       'cofounder_station',
-      'pantry',
-      'campfire_lounge',
+      'communications_desk',
+      'leadership_bay',
+      'creative_corner',
+      'engineering_row',
+      'server_bay',
       'circulation',
+      'campfire_lounge',
     ]);
-    expect(zones).toHaveLength(10);
+    expect(zones).toHaveLength(11);
   });
 
   it('defines seven stations plus the campfire pit', () => {
     expect(STATION_IDS).toEqual([
       'leadership',
       'engineering_a',
-      'engineering_b',
       'creative',
       'communications',
       'research',
       'cofounder',
+      'server',
       'campfire',
     ]);
     expect(stations).toHaveLength(8);
@@ -106,7 +107,7 @@ describe('world layout', () => {
     expect(cameraPath[0].id).toBe(ESTABLISHING_VIEW.id);
     expect(cameraPath[0].position).toEqual(ESTABLISHING_VIEW.position);
     expect(cameraPath[cameraPath.length - 1].id).toBe('campfire_lounge');
-    expect(cameraPath).toHaveLength(10);
+    expect(cameraPath).toHaveLength(11);
   });
 
   it('moves the camera forward between waypoints unless a reversal is declared', () => {

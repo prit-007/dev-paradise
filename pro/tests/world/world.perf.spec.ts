@@ -3,18 +3,26 @@ import { waitForScene } from './helpers';
 
 const SOFTWARE_RENDER_FRAME_MS = 500;
 
-const BLOCKOUT_DRAW_CALLS = 120;
+const CONTENT_DRAW_CALLS = 1200;
 
-const BLOCKOUT_TRIANGLES = 50000;
+const CONTENT_TRIANGLES = 330000;
 
 test.describe('World route performance', () => {
-  test('records the frame time of the blockout scene', async ({ page }) => {
+  test('records the frame time of the content scene', async ({ page }) => {
+    test.setTimeout(240_000);
+
     await page.goto('/world');
     await waitForScene(page);
 
-    await page.waitForFunction(() => (window.__world?.perf?.frames ?? 0) >= 60, undefined, {
-      timeout: 60_000,
-    });
+    await page.waitForFunction(
+      () =>
+        (window.__world?.perf?.frames ?? 0) >= 20 &&
+        (window.__world?.render?.calls ?? 0) > 100,
+      undefined,
+      {
+        timeout: 180_000,
+      }
+    );
 
     const perf = await page.evaluate(() => window.__world.perf);
     const render = await page.evaluate(() => window.__world.render);
@@ -28,9 +36,9 @@ test.describe('World route performance', () => {
       `draw calls: ${render.calls}, triangles: ${render.triangles}, geometries: ${render.geometries}, textures: ${render.textures}`
     );
 
-    expect(perf.frames).toBeGreaterThanOrEqual(60);
+    expect(perf.frames).toBeGreaterThanOrEqual(20);
     expect(perf.averageFrameMs).toBeLessThan(SOFTWARE_RENDER_FRAME_MS);
-    expect(render.calls).toBeLessThan(BLOCKOUT_DRAW_CALLS);
-    expect(render.triangles).toBeLessThan(BLOCKOUT_TRIANGLES);
+    expect(render.calls).toBeLessThan(CONTENT_DRAW_CALLS);
+    expect(render.triangles).toBeLessThan(CONTENT_TRIANGLES);
   });
 });

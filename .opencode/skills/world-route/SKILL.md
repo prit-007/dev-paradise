@@ -19,36 +19,37 @@ Read `docs/world/AGENT_RULES.md` for the operating rules and `docs/world/DECISIO
 
 ## Zones
 
-Ten zones. The layout is data-driven; it lives in `src/world/data/zones.js` and is never hard-coded in a component. The world route is written in JavaScript, not TypeScript, because the repository ESLint setup has no TypeScript parser. Record that choice once in `DECISIONS.md`; do not migrate the route on your own.
+Eleven zones (`server_bay` added in R2). The layout is data-driven; it lives in `src/world/data/zones.js` and is never hard-coded in a component. The world route is written in JavaScript, not TypeScript, because the repository ESLint setup has no TypeScript parser. Record that choice once in `DECISIONS.md`; do not migrate the route on your own.
 
 | Zone | Purpose |
 | --- | --- |
-| `entrance` | Entry point, reception, the radio anchor, the noticeboard anchor. |
-| `leadership_bay` | Rajvi's desk. |
-| `engineering_row` | Vivek's and Bhargav's desks. |
-| `creative_corner` | Meet's desk and drawing tablet. |
-| `communications_desk` | Samarth's desk and acoustic guitar. |
-| `research_lab` | Nilay's desk and lab flask. |
-| `cofounder_station` | Prit's desk, TV, and RGB backlight strip. |
-| `pantry` | Coffee machine, break area. |
-| `campfire_lounge` | Campfire pit, guitar set-down spot, reading nook. |
-| `circulation` | The walkway network. Overlaps other zones by design. |
+| `entrance` | Entry point, reception, exterior canopy signage. |
+| `leadership_bay` | Rajvi's standing whiteboard bay. |
+| `engineering_row` | Vivek's dual-monitor workstation. |
+| `server_bay` | Bhargav's architect terminal, server racks, and cooling unit. |
+| `creative_corner` | Meet's drawing desk and sketch table. |
+| `communications_desk` | Samarth's stage, lectern, presentation screen, and guitar. |
+| `research_lab` | Nilay's lab bench, flask, and reading nook. |
+| `cofounder_station` | Prit's standing desk, home-lab rack, and RGB backlight strip. |
+| `pantry` | Coffee machine, fridge, break area. |
+| `campfire_lounge` | Rear deck, campfire pit, string lights, log seats. |
+| `circulation` | The central corridor and table. Overlaps other zones by design. |
 
 Zone bounds must not overlap, except the circulation zone, which is allowed to overlap by design.
 
 ## Stations
 
-Seven stations, one per team member, plus the campfire pit. Positions, facing, and occupant live in `src/world/data/stations.js`.
+Seven stations, one per team member, plus the campfire pit. Positions, facing, posture, and occupant live in `src/world/data/stations.js`.
 
-| Station | Occupant | Signature prop |
-| --- | --- | --- |
-| `leadership` | Rajvi Adesara | Marker |
-| `engineering_a` | Vivek Khunt | Tablet |
-| `engineering_b` | Bhargav Bhagiya | Server rack with blinking status LEDs |
-| `creative` | Meet Parekh | Drawing tablet, dual monitors |
-| `communications` | Samarth Mehta | Acoustic guitar, replaces the presentation remote |
-| `research` | Nilay Dhandhukiya | Lab flask |
-| `cofounder` | Prit Vasani | Addressable RGB backlight strip behind his TV and desk |
+| Station | Occupant | Posture | Signature prop |
+| --- | --- | --- | --- |
+| `leadership` | Rajvi Adesara | standing | Tablet (pointing at whiteboard) |
+| `engineering_a` | Vivek Khunt | seated | Headphones (dual-monitor desk) |
+| `server` | Bhargav Bhagiya | seated | Server rack with status LEDs & marker |
+| `creative` | Meet Parekh | seated | Drawing tablet & pen (paint-stained apron) |
+| `communications` | Samarth Mehta | standing | Presentation remote & acoustic guitar |
+| `research` | Nilay Dhandhukiya | standing | Lab flask (lab coat) |
+| `cofounder` | Prit Vasani | standing | RGB backlight strip & rack panel |
 
 A character at a seated station is in `work_sit` or `idle_sit`, never `work_stand`.
 

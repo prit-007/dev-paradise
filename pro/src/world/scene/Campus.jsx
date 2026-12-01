@@ -1,0 +1,650 @@
+import PropTypes from 'prop-types';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { BackSide, BufferAttribute, BufferGeometry, Color, DoubleSide, Vector3 } from 'three';
+import KenneyModel from './KenneyModel';
+import {
+  BRIDGE,
+  CAMPFIRE,
+  DECK_RAILING,
+  POND_EDGE,
+  CAMPFIRE_DECK,
+  ENTRANCE_PATH,
+  HILLS,
+  LAWN,
+  LAMP_POSTS,
+  LANDSCAPING,
+  PATH_STONES,
+  POND,
+  POND_PAD,
+  STRING_LIGHT_POLES,
+  campusHeight,
+} from '../data/campus';
+import { ACCENT_COLORS, FLOOR_MATERIALS, NEUTRAL_COLORS } from '../data/palette';
+import { makeGrassTexture, useFloorTextures } from './FloorTexture';
+
+const WATER_VERTEX = `
+  varying vec2 vUv;
+  varying float vWave;
+  uniform float uTime;
+
+  void main() {
+    vUv = uv;
+    vec3 transformed = position;
+    float wave = sin(position.x * 2.4 + uTime * 0.9) * 0.03 + cos(position.y * 2.1 - uTime * 0.7) * 0.03;
+    transformed.z += wave;
+    vWave = wave;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
+  }
+`;
+
+const WATER_FRAGMENT = `
+  varying vec2 vUv;
+  varying float vWave;
+  uniform float uTime;
+  uniform vec3 uColor;
+
+  void main() {
+    float shimmer = sin(vUv.x * 40.0 + uTime * 1.6) * 0.5 + 0.5;
+    float shimmer2 = cos(vUv.y * 32.0 - uTime * 1.1) * 0.5 + 0.5;
+    float mixValue = clamp(vWave * 8.0 + 0.5, 0.0, 1.0);
+    vec3 color = mix(uColor, uColor * 1.35, mixValue * 0.4 + shimmer * shimmer2 * 0.12);
+    gl_FragColor = vec4(color, 0.88);
+  }
+`;
+
+const DECK_FINISH = {
+  id: 'deck_planks',
+  color: '#ffffff',
+};
+
+const FOLIAGE_OVERRIDES = {
+  leafsGreen: '#5f8f52',
+  grass: '#4f7048',
+  woodBark: '#6f5138',
+};
+
+function Terrain() {
+  const grass = useMemo(() => makeGrassTexture(), []);
+
+  const geometry = useMemo(() => {
+    const segments = LAWN.segments;
+    const half = LAWN.width / 2;
+    const positions = [];
+    const uvs = [];
+    const indices = [];
+
+    const axis = (index) => {
+      const u = (index / segments) * 2 - 1;
+      return Math.sign(u) * u * u * half;
+    };
+
+    for (let ix = 0; ix <= segments; ix += 1) {
+      const x = axis(ix);
+
+      for (let iz = 0; iz <= segments; iz += 1) {
+        const z = axis(iz);
+        positions.push(x, campusHeight(x, z), z);
+        uvs.push(x / 9, z / 9);
+      }
+    }
+
+    for (let ix = 0; ix < segments; ix += 1) {
+      for (let iz = 0; iz < segments; iz += 1) {
+        const a = ix * (segments + 1) + iz;
+        const b = a + segments + 1;
+        indices.push(a, a + 1, b, b, a + 1, b + 1);
+      }
+    }
+
+    const buffer = new BufferGeometry();
+    buffer.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+    buffer.setAttribute('uv', new BufferAttribute(new Float32Array(uvs), 2));
+    buffer.setIndex(indices);
+    buffer.computeVertexNormals();
+
+    return buffer;
+  }, []);
+
+  return (
+    <mesh name="lawn" geometry={geometry} receiveShadow>
+      <meshStandardMaterial map={grass} roughness={0.98} />
+    </mesh>
+  );
+}
+
+function Hills() {
+  return (
+    <group name="hills">
+      {HILLS.map((hill) => (
+        <mesh
+          key={hill.id}
+          position={[hill.position.x, -hill.height * 0.35, hill.position.z]}
+          scale={[1, hill.height / hill.radius, 1]}
+          name={`hill_${hill.id}`}
+        >
+          <sphereGeometry args={[hill.radius, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshStandardMaterial color="#6c7f74" roughness={1} flatShading />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Sky({ day }) {
+  const material = useRef(null);
+  const top = new Color(day?.sky?.top ?? '#8fb8e8');
+  const bottom = new Color(day?.sky?.bottom ?? '#dfe8ee');
+
+  useFrame(() => {
+    if (!material.current) {
+      return;
+    }
+
+    material.current.uniforms.topColor.value.copy(top);
+    material.current.uniforms.bottomColor.value.copy(bottom);
+  });
+
+  return (
+    <mesh name="sky" scale={[-1, 1, 1]} frustumCulled={false}>
+      <sphereGeometry args={[260, 24, 16]} />
+      <shaderMaterial
+        ref={material}
+        side={BackSide}
+        depthWrite={false}
+        fog={false}
+        uniforms={{
+          topColor: { value: top.clone() },
+          bottomColor: { value: bottom.clone() },
+        }}
+        vertexShader={`
+          varying float vHeight;
+          void main() {
+            vHeight = normalize(position).y;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `}
+        fragmentShader={`
+          varying float vHeight;
+          uniform vec3 topColor;
+          uniform vec3 bottomColor;
+          void main() {
+            float blend = smoothstep(-0.1, 0.65, vHeight);
+            gl_FragColor = vec4(mix(bottomColor, topColor, blend), 1.0);
+          }
+        `}
+      />
+    </mesh>
+  );
+}
+
+function Pond() {
+  const material = useRef(null);
+
+  useFrame((state) => {
+    if (material.current) {
+      material.current.uniforms.uTime.value = state.clock.elapsedTime;
+    }
+  });
+
+  return (
+    <group position={[POND.center.x, 0, POND.center.z]} name="pond">
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.18, 0]} name="pond_basin">
+        <circleGeometry args={[POND.radius + 0.6, 40]} />
+        <meshStandardMaterial color="#4d5a44" roughness={0.98} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]} name="pond_water">
+        <circleGeometry args={[POND.radius, 48]} />
+        <shaderMaterial
+          ref={material}
+          transparent
+          side={DoubleSide}
+          uniforms={{
+            uTime: { value: 0 },
+            uColor: { value: new Color(NEUTRAL_COLORS.water) },
+          }}
+          vertexShader={WATER_VERTEX}
+          fragmentShader={WATER_FRAGMENT}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+function PondEdge() {
+  const stones = useMemo(() => {
+    const ring = [];
+    for (let index = 0; index < POND_EDGE.stones; index += 1) {
+      const angle = (index / POND_EDGE.stones) * Math.PI * 2;
+      ring.push({
+        id: `pond_edge_stone_${index}`,
+        position: [
+          POND.center.x + Math.cos(angle) * POND_EDGE.radius,
+          POND_PAD.height + 0.16,
+          POND.center.z + Math.sin(angle) * POND_EDGE.radius,
+        ],
+        rotation: angle,
+        scale: 0.8 + ((index % 3) * 0.16),
+      });
+    }
+    return ring;
+  }, []);
+
+  return (
+    <group name="pond_edge">
+      {stones.map((stone) => (
+        <mesh
+          key={stone.id}
+          position={stone.position}
+          rotation={[0, stone.rotation, 0]}
+          scale={stone.scale}
+          castShadow
+          receiveShadow
+          name={stone.id}
+        >
+          <dodecahedronGeometry args={[0.42, 0]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.stone} roughness={0.96} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function DeckRailing() {
+  const rails = useMemo(() => {
+    const built = [];
+
+    for (const edge of DECK_RAILING.edges) {
+      const dx = edge.to.x - edge.from.x;
+      const dz = edge.to.z - edge.from.z;
+      const length = Math.hypot(dx, dz);
+      const posts = Math.max(2, Math.round(length / DECK_RAILING.postSpacing) + 1);
+
+      for (let index = 0; index < posts; index += 1) {
+        const t = index / (posts - 1);
+        built.push({
+          id: `${edge.id}_post_${index}`,
+          position: [edge.from.x + dx * t, 0, edge.from.z + dz * t],
+        });
+      }
+
+      built.push({
+        id: `${edge.id}_rail`,
+        position: [(edge.from.x + edge.to.x) / 2, DECK_RAILING.height, (edge.from.z + edge.to.z) / 2],
+        rotation: Math.atan2(dx, dz),
+        length,
+      });
+    }
+
+    return built;
+  }, []);
+
+  return (
+    <group name="deck_railing">
+      {rails.map((rail) =>
+        rail.id.endsWith('_rail') ? (
+          <mesh
+            key={rail.id}
+            position={rail.position}
+            rotation={[0, rail.rotation, 0]}
+            castShadow
+            name={rail.id}
+          >
+            <boxGeometry args={[0.08, 0.08, rail.length]} />
+            <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
+          </mesh>
+        ) : (
+          <mesh
+            key={rail.id}
+            position={[rail.position[0], DECK_RAILING.height / 2, rail.position[2]]}
+            castShadow
+            name={rail.id}
+          >
+            <boxGeometry args={[0.1, DECK_RAILING.height, 0.1]} />
+            <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
+          </mesh>
+        )
+      )}
+    </group>
+  );
+}
+
+function Bridge() {
+  return (
+    <group
+      position={[BRIDGE.position.x, BRIDGE.deckLevel, BRIDGE.position.z]}
+      rotation={[0, BRIDGE.rotation, 0]}
+      name="bridge"
+    >
+      <mesh castShadow receiveShadow name="bridge_deck">
+        <boxGeometry args={[BRIDGE.width, 0.12, BRIDGE.length]} />
+        <meshStandardMaterial color={NEUTRAL_COLORS.timber} roughness={0.9} />
+      </mesh>
+      <mesh position={[BRIDGE.width / 2, 0.42, 0]} castShadow name="bridge_rail_a">
+        <boxGeometry args={[0.07, 0.6, BRIDGE.length]} />
+        <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
+      </mesh>
+      <mesh position={[-BRIDGE.width / 2, 0.42, 0]} castShadow name="bridge_rail_b">
+        <boxGeometry args={[0.07, 0.6, BRIDGE.length]} />
+        <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
+      </mesh>
+    </group>
+  );
+}
+
+function EntrancePath() {
+  const length = ENTRANCE_PATH.from.z - ENTRANCE_PATH.to.z;
+  const centerZ = (ENTRANCE_PATH.from.z + ENTRANCE_PATH.to.z) / 2;
+
+  return (
+    <group name="entrance_path">
+      <mesh
+        position={[ENTRANCE_PATH.to.x, 0.035, centerZ]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
+        name="path_strip"
+      >
+        <planeGeometry args={[ENTRANCE_PATH.width, length]} />
+        <meshStandardMaterial color="#9a9384" roughness={0.97} />
+      </mesh>
+      <mesh
+        position={[ENTRANCE_PATH.to.x, 0.028, centerZ]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
+        name="path_gravel_edge"
+      >
+        <planeGeometry args={[ENTRANCE_PATH.width + 0.7, length]} />
+        <meshStandardMaterial color="#8b8377" roughness={1} />
+      </mesh>
+      {PATH_STONES.map((stone) => (
+        <KenneyModel
+          key={stone.id}
+          asset="stone_path"
+          group="nature"
+          position={[stone.position.x, campusHeight(stone.position.x, stone.position.z), stone.position.z]}
+          rotation={stone.rotation}
+          name={stone.id}
+        />
+      ))}
+    </group>
+  );
+}
+
+function Landscaping() {
+  const refs = useRef([]);
+
+  useFrame((state) => {
+    const time = state.clock.elapsedTime;
+
+    refs.current.forEach((group, index) => {
+      if (!group) {
+        return;
+      }
+
+      const phase = index * 0.7;
+      group.rotation.z = Math.sin(time * 0.55 + phase) * 0.014;
+      group.rotation.x = Math.cos(time * 0.41 + phase) * 0.01;
+    });
+  });
+
+  return (
+    <group name="landscaping">
+      {LANDSCAPING.map((item, index) => (
+        <group
+          key={item.id}
+          position={[item.position.x, item.position.y, item.position.z]}
+          ref={(node) => {
+            refs.current[index] = node;
+          }}
+        >
+          <KenneyModel
+            asset={item.asset}
+            group="nature"
+            rotation={item.rotation}
+            scale={item.scale}
+            overrides={FOLIAGE_OVERRIDES}
+            name={item.id}
+          />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function LampPosts({ day }) {
+  const level = day?.lamps ?? 0;
+
+  return (
+    <group name="lamp_posts">
+      {LAMP_POSTS.map((lamp) => (
+        <group
+          key={lamp.id}
+          position={[lamp.position.x, lamp.baseY, lamp.position.z]}
+          name={lamp.id}
+        >
+          <mesh position={[0, 1.6, 0]} castShadow name={`${lamp.id}_pole`}>
+            <cylinderGeometry args={[0.055, 0.085, 3.2, 8]} />
+            <meshStandardMaterial color={NEUTRAL_COLORS.frame} roughness={0.65} metalness={0.25} />
+          </mesh>
+          <mesh position={[0, 3.32, 0]} name={`${lamp.id}_lamp`}>
+            <sphereGeometry args={[0.16, 12, 10]} />
+            <meshStandardMaterial
+              color={ACCENT_COLORS.amber}
+              emissive={ACCENT_COLORS.amber}
+              emissiveIntensity={0.15 + level * 1.1}
+            />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function Campfire({ day }) {
+  const flame = useRef(null);
+  const glow = day?.campfire ?? 0.3;
+
+  useFrame((state) => {
+    if (!flame.current) {
+      return;
+    }
+
+    const time = state.clock.elapsedTime;
+    const flicker = 1 + Math.sin(time * 9.1) * 0.08 + Math.sin(time * 3.7) * 0.05;
+    flame.current.scale.set(0.92 + flicker * 0.08, flicker, 0.92 + flicker * 0.08);
+  });
+
+  const stones = useMemo(() => {
+    const ring = [];
+    for (let index = 0; index < 9; index += 1) {
+      const angle = (index / 9) * Math.PI * 2;
+      ring.push({
+        id: `campfire_stone_${index}`,
+        position: [
+          CAMPFIRE.position.x + Math.cos(angle) * CAMPFIRE.pitRadius,
+          CAMPFIRE.pitHeight * 0.35,
+          CAMPFIRE.position.z + Math.sin(angle) * CAMPFIRE.pitRadius,
+        ],
+        rotation: angle,
+      });
+    }
+    return ring;
+  }, []);
+
+  return (
+    <group name="campfire" position={[CAMPFIRE.position.x, 0, CAMPFIRE.position.z]}>
+      {stones.map((stone) => (
+        <mesh
+          key={stone.id}
+          position={stone.position}
+          rotation={[0, stone.rotation, 0]}
+          castShadow
+          receiveShadow
+          name={stone.id}
+        >
+          <dodecahedronGeometry args={[0.19, 0]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.stone} roughness={0.95} />
+        </mesh>
+      ))}
+      <mesh position={[0, CAMPFIRE.pitHeight * 0.28, 0]} receiveShadow name="campfire_pit">
+        <cylinderGeometry args={[CAMPFIRE.pitRadius * 0.78, CAMPFIRE.pitRadius * 0.92, CAMPFIRE.pitHeight * 0.5, 20]} />
+        <meshStandardMaterial color="#4a4138" roughness={1} />
+      </mesh>
+      <KenneyModel asset="campfire_logs" group="nature" position={[0, 0.12, 0]} name="campfire_logs" />
+      <group ref={flame} position={[0, 0.22, 0]} name="campfire_flame">
+        <mesh name="campfire_flame_core">
+          <coneGeometry args={[0.24, CAMPFIRE.flameHeight, 12]} />
+          <meshStandardMaterial
+            color="#ffb347"
+            emissive="#ff7a1f"
+            emissiveIntensity={1.6 + glow * 1.8}
+            roughness={0.6}
+            transparent
+            opacity={0.92}
+          />
+        </mesh>
+        <mesh position={[0, -0.1, 0]} name="campfire_flame_base">
+          <sphereGeometry args={[0.26, 12, 10]} />
+          <meshStandardMaterial
+            color="#ffd27a"
+            emissive="#ff9d2f"
+            emissiveIntensity={1.4 + glow * 1.6}
+            roughness={0.6}
+            transparent
+            opacity={0.85}
+          />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+function Deck({ textures, day }) {
+  const width = CAMPFIRE_DECK.bounds.maxX - CAMPFIRE_DECK.bounds.minX;
+  const depth = CAMPFIRE_DECK.bounds.maxZ - CAMPFIRE_DECK.bounds.minZ;
+  const centerX = (CAMPFIRE_DECK.bounds.minX + CAMPFIRE_DECK.bounds.maxX) / 2;
+  const centerZ = (CAMPFIRE_DECK.bounds.minZ + CAMPFIRE_DECK.bounds.maxZ) / 2;
+
+  const oakMap = useMemo(() => {
+    const clone = textures.get('oak').clone();
+    clone.repeat.set(width / 2, depth / 2);
+    clone.needsUpdate = true;
+    return clone;
+  }, [textures, width, depth]);
+
+  const bulbs = useMemo(() => {
+    const points = [];
+    const a = new Vector3(STRING_LIGHT_POLES[0].position.x, STRING_LIGHT_POLES[0].height, STRING_LIGHT_POLES[0].position.z);
+    const b = new Vector3(STRING_LIGHT_POLES[1].position.x, STRING_LIGHT_POLES[1].height, STRING_LIGHT_POLES[1].position.z);
+    const c = new Vector3(STRING_LIGHT_POLES[2].position.x, STRING_LIGHT_POLES[2].height, STRING_LIGHT_POLES[2].position.z);
+
+    for (const [from, to] of [
+      [a, b],
+      [a, c],
+    ]) {
+      for (let step = 1; step < 12; step += 1) {
+        const t = step / 12;
+        const point = from.clone().lerp(to, t);
+        point.y -= Math.sin(t * Math.PI) * 0.35;
+        points.push(point);
+      }
+    }
+
+    return points;
+  }, []);
+
+  return (
+    <group name="campfire_deck">
+      <Campfire day={day} />
+      <mesh
+        position={[centerX, CAMPFIRE_DECK.floorLevel - CAMPFIRE_DECK.deckHeight / 2, centerZ]}
+        receiveShadow
+        name="deck_slab"
+      >
+        <boxGeometry args={[width, CAMPFIRE_DECK.deckHeight, depth]} />
+        <meshStandardMaterial
+          map={oakMap}
+          color={DECK_FINISH.color}
+          roughness={FLOOR_MATERIALS.oak.roughness}
+        />
+      </mesh>
+      {CAMPFIRE_DECK.supports.map((support) => (
+        <mesh
+          key={support.id}
+          position={[
+            support.position.x,
+            (support.bottom + support.top) / 2,
+            support.position.z,
+          ]}
+          castShadow
+          name={support.id}
+        >
+          <boxGeometry args={[0.16, support.top - support.bottom, 0.16]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.92} />
+        </mesh>
+      ))}
+      {STRING_LIGHT_POLES.map((pole) => (
+        <mesh
+          key={pole.id}
+          position={[pole.position.x, pole.height / 2, pole.position.z]}
+          castShadow
+          name={pole.id}
+        >
+          <cylinderGeometry args={[0.05, 0.07, pole.height, 8]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
+        </mesh>
+      ))}
+      {bulbs.map((point, index) => (
+        <mesh key={index} position={[point.x, point.y, point.z]} name={`string_light_bulb_${index}`}>
+          <sphereGeometry args={[0.06, 8, 6]} />
+          <meshStandardMaterial
+            color={ACCENT_COLORS.amber}
+            emissive={ACCENT_COLORS.amber}
+            emissiveIntensity={0.9}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+export default function Campus({ day = null }) {
+  const textures = useFloorTextures(FLOOR_MATERIALS);
+
+  return (
+    <group name="campus">
+      <Sky day={day} />
+      <Terrain />
+      <Hills />
+      <EntrancePath />
+      <Pond />
+      <Bridge />
+      <Landscaping />
+      <LampPosts day={day} />
+      <Deck textures={textures} day={day} />
+      <DeckRailing />
+      <PondEdge />
+    </group>
+  );
+}
+
+Campus.propTypes = {
+  day: PropTypes.object,
+};
+
+Sky.propTypes = {
+  day: PropTypes.object,
+};
+
+LampPosts.propTypes = {
+  day: PropTypes.object,
+};
+
+Campfire.propTypes = {
+  day: PropTypes.object,
+};
+
+Deck.propTypes = {
+  textures: PropTypes.object.isRequired,
+  day: PropTypes.object,
+};

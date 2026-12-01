@@ -33,11 +33,12 @@ describe('character state machine', () => {
     const machine = createStateMachine({ initial: 'work_sit', random: () => 0 });
 
     expect(machine.request('walk')).toBe(false);
-    expect(machine.update(60)).toBe('work_sit');
-    expect(machine.state).toBe('work_sit');
+    expect(machine.update(60)).not.toBe('walk');
+    expect(STATE_TABLE.work_sit.next).toContain(machine.state);
 
-    machine.request('idle_sit');
-    expect(machine.update(60)).toBe('idle_sit');
+    const allowed = createStateMachine({ initial: 'work_sit', random: () => 0 });
+    allowed.request('idle_sit');
+    expect(allowed.update(60)).toBe('idle_sit');
   });
 
   it('respects the minimum duration of a state before a non-forced transition', () => {

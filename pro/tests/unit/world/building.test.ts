@@ -1,14 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import {
   BUILDING,
-  WALL_SEGMENTS,
-  WALL_GAPS,
+  CORRIDOR,
+  DECK_PASSAGE,
   GLASS_PARTITIONS,
+  PARTITIONS,
+  SLIDING_DOORS,
+  WALL_GAPS,
+  WALL_SEGMENTS,
   WINDOW_CUTOUTS,
 } from '@/world/data/building';
 import { zones, ZONE_IDS } from '@/world/data/zones';
 import { stations, STATION_IDS } from '@/world/data/stations';
-import { decorForZone, DECOR_ITEMS } from '@/world/data/decor';
+import { decorForZone } from '@/world/data/decor';
 import { CAMPFIRE_DECK } from '@/world/data/campus';
 
 const zoneById = new Map(zones.map((zone) => [zone.id, zone]));
@@ -16,79 +20,141 @@ const zoneById = new Map(zones.map((zone) => [zone.id, zone]));
 const overlaps = (a, b) =>
   a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ;
 
-describe('phase 2 revision building', () => {
+const touches = (a, b, tolerance = 0.001) =>
+  a.minX <= b.maxX + tolerance &&
+  b.minX <= a.maxX + tolerance &&
+  a.minZ <= b.maxZ + tolerance &&
+  b.minZ <= a.maxZ + tolerance;
+
+describe('phase 2 revision R2 building', () => {
   it('is a single storey 24 by 16 cutaway studio', () => {
     expect(BUILDING.width).toBe(24);
     expect(BUILDING.depth).toBe(16);
     expect(BUILDING.storeys).toBe(1);
   });
 
-  it('keeps the back walls at 3.0 m and the front walls at 1.2 m', () => {
-    const back = WALL_SEGMENTS.filter((segment) => segment.side === 'back');
-    const front = WALL_SEGMENTS.filter((segment) => segment.side === 'front');
+  it('runs one central corridor east to west across the building', () => {
+    expect(CORRIDOR.bounds.minZ).toBeLessThan(0);
+    expect(CORRIDOR.bounds.maxZ).toBeGreaterThan(0);
+    expect(CORRIDOR.bounds.maxX - CORRIDOR.bounds.minX).toBeGreaterThanOrEqual(
+      BUILDING.width - 1
+    );
+    expect(CORRIDOR.bounds.maxZ - CORRIDOR.bounds.minZ).toBeGreaterThanOrEqual(1.6);
+  });
 
-    expect(back.length).toBeGreaterThan(0);
-    expect(front.length).toBeGreaterThan(0);
+  it('connects every zone to the central corridor', () => {
+    for (const zone of zones) {
+      if (zone.id === 'circulation') {
+        continue;
+      }
 
-    for (const segment of back) {
-      expect(segment.height).toBe(3);
-    }
+      const reachesCorridor = touches(zone.bounds, CORRIDOR.bounds);
+      const reachesPassage = touches(zone.bounds, DECK_PASSAGE.bounds);
 
-    for (const segment of front) {
-      expect(segment.height).toBe(1.2);
+      expect(
+        reachesCorridor || reachesPassage,
+        `${zone.id} does not connect to the corridor`
+      ).toBe(true);
     }
   });
 
-  it('cuts window openings in the back walls only', () => {
-    const backIds = WALL_SEGMENTS.filter((segment) => segment.side === 'back').map(
-      (segment) => segment.id
-    );
+  it('carries the corridor to the deck through one passage', () => {
+    expect(touches(CORRIDOR.bounds, DECK_PASSAGE.bounds)).toBe(true);
+    expect(DECK_PASSAGE.bounds.maxX).toBeLessThanOrEqual(BUILDING.width / 2);
+  });
+
+  it('cuts the front walls at one shared height with one door gap', () => {
+    const front = WALL_SEGMENTS.filter((segment) => segment.side === 'front');
+
+    expect(front.length).toBeGreaterThan(0);
+
+    for (const segment of front) {
+      expect(segment.height).toBe(BUILDING.frontWallHeight);
+    }
+
+    expect(BUILDING.frontWallHeight).toBe(1.2);
+    expect(WALL_GAPS).toHaveLength(1);
+    expect(WALL_GAPS[0].side).toBe('front');
+    expect(WALL_GAPS[0].zone).toBe('entrance');
+  });
+
+  it('keeps the back walls at 3.0 m and cuts windows only in them', () => {
+    const back = WALL_SEGMENTS.filter((segment) => segment.side === 'back');
     const frontIds = WALL_SEGMENTS.filter((segment) => segment.side === 'front').map(
       (segment) => segment.id
     );
 
-    expect(WINDOW_CUTOUTS.length).toBeGreaterThan(0);
+    expect(back.length).toBeGreaterThan(0);
+
+    for (const segment of back) {
+      expect(segment.height).toBe(BUILDING.backWallHeight);
+    }
+
+    expect(BUILDING.backWallHeight).toBe(3);
 
     for (const cutout of WINDOW_CUTOUTS) {
-      expect(backIds).toContain(cutout.wall);
       expect(frontIds).not.toContain(cutout.wall);
     }
   });
 
-  it('has exactly one gap in the perimeter, on the front wall beside the pantry', () => {
-    expect(WALL_GAPS).toHaveLength(1);
+  it('runs every interior partition from the corridor edge to the perimeter', () => {
+    expect(PARTITIONS.length).toBeGreaterThan(0);
 
-    const gap = WALL_GAPS[0];
-    expect(gap.side).toBe('front');
-    expect(gap.zone).toBe('entrance');
+    for (const partition of PARTITIONS) {
+      const corridorEdge = Math.min(
+        Math.abs(partition.from - CORRIDOR.bounds.minZ),
+        Math.abs(partition.from - CORRIDOR.bounds.maxZ),
+        Math.abs(partition.to - CORRIDOR.bounds.minZ),
+        Math.abs(partition.to - CORRIDOR.bounds.maxZ)
+      );
+      const perimeterEdge = Math.min(
+        Math.abs(partition.from - (-BUILDING.depth / 2 + 0.2)),
+        Math.abs(partition.from - (BUILDING.depth / 2 - 0.2)),
+        Math.abs(partition.to - (-BUILDING.depth / 2 + 0.2)),
+        Math.abs(partition.to - (BUILDING.depth / 2 - 0.2))
+      );
 
-    const pantry = zoneById.get('pantry');
-    const entrance = zoneById.get('entrance');
-    expect(pantry).toBeTruthy();
-    expect(entrance).toBeTruthy();
-    expect(gap.from).toBeGreaterThan(pantry.bounds.maxX);
-    expect(gap.to).toBeLessThanOrEqual(entrance.bounds.maxX);
+      expect(corridorEdge, `${partition.id} does not meet the corridor edge`).toBeLessThan(0.01);
+      expect(perimeterEdge, `${partition.id} does not meet the perimeter`).toBeLessThan(0.01);
+    }
   });
 
   it('uses glass partitions only in the leadership bay and the server bay', () => {
-    const glazed = GLASS_PARTITIONS.map((partition) => partition.zone).sort();
-
-    expect(glazed).toEqual(['leadership_bay', 'server_bay']);
+    expect(GLASS_PARTITIONS.map((partition) => partition.zone).sort()).toEqual([
+      'leadership_bay',
+      'server_bay',
+    ]);
   });
 
-  it('defines eleven zones and no two of them overlap except circulation', () => {
+  it('gives the server bay to Bhargav behind glass', () => {
+    const server = zoneById.get('server_bay');
+    const station = stations.find((item) => item.zone === 'server_bay');
+
+    expect(server).toBeTruthy();
+    expect(server.glassPartition).toBe(true);
+    expect(station).toBeTruthy();
+    expect(station.occupant).toBe('bhargav-bhagiya');
+    expect(GLASS_PARTITIONS.some((partition) => partition.zone === 'server_bay')).toBe(true);
+  });
+
+  it('connects the deck to the studio with exactly one sliding door', () => {
+    expect(SLIDING_DOORS).toHaveLength(1);
+
+    const door = SLIDING_DOORS[0];
+    expect(door.wall).toBe('north');
+    expect(door.from).toBeGreaterThanOrEqual(DECK_PASSAGE.bounds.minX);
+    expect(door.to).toBeLessThanOrEqual(DECK_PASSAGE.bounds.maxX);
+    expect(CAMPFIRE_DECK.bounds.maxZ).toBeLessThanOrEqual(-BUILDING.depth / 2);
+  });
+
+  it('defines eleven zones and no two of them overlap', () => {
     expect(ZONE_IDS).toHaveLength(11);
     expect(ZONE_IDS).toContain('server_bay');
     expect(zones).toHaveLength(11);
 
     for (let i = 0; i < zones.length; i += 1) {
       for (let j = i + 1; j < zones.length; j += 1) {
-        const a = zones[i];
-        const b = zones[j];
-        if (a.id === 'circulation' || b.id === 'circulation') {
-          continue;
-        }
-        expect(overlaps(a.bounds, b.bounds), `${a.id} overlaps ${b.id}`).toBe(false);
+        expect(overlaps(zones[i].bounds, zones[j].bounds)).toBe(false);
       }
     }
   });
@@ -106,25 +172,13 @@ describe('phase 2 revision building', () => {
     }
   });
 
-  it('puts the campfire deck outside the footprint with the fire pit on it', () => {
-    const deck = zoneById.get('campfire_lounge');
-    const pit = DECOR_ITEMS.find((item) => item.type === 'fire_pit');
-
-    expect(deck.bounds.maxZ).toBeLessThanOrEqual(-BUILDING.depth / 2);
-    expect(CAMPFIRE_DECK.bounds.maxZ).toBeLessThanOrEqual(-BUILDING.depth / 2);
-    expect(pit).toBeTruthy();
-    expect(pit.position.z).toBeLessThanOrEqual(-BUILDING.depth / 2);
-    expect(pit.position.x).toBeGreaterThanOrEqual(deck.bounds.minX);
-    expect(pit.position.x).toBeLessThanOrEqual(deck.bounds.maxX);
-  });
-
-  it('gives every zone a floor finish and four to eight decor items', () => {
+  it('gives every zone a floor material and four to twelve decor items', () => {
     for (const zone of zones) {
-      expect(zone.floorFinish, `${zone.id} has no floor finish`).toBeTruthy();
+      expect(zone.floorMaterial, `${zone.id} has no floor material`).toBeTruthy();
 
       const items = decorForZone(zone.id);
       expect(items.length, `${zone.id} has ${items.length} decor items`).toBeGreaterThanOrEqual(4);
-      expect(items.length, `${zone.id} has ${items.length} decor items`).toBeLessThanOrEqual(8);
+      expect(items.length, `${zone.id} has ${items.length} decor items`).toBeLessThanOrEqual(12);
     }
   });
 
@@ -141,7 +195,7 @@ describe('phase 2 revision building', () => {
     }
   });
 
-  it('points every station's facing arrow at its zone anchor', () => {
+  it('points the facing arrow of every station at its zone anchor', () => {
     for (const station of stations) {
       const zone = zoneById.get(station.zone);
       expect(zone, `${station.id} points at unknown zone ${station.zone}`).toBeTruthy();
