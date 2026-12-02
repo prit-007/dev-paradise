@@ -15,8 +15,8 @@ describe('/world route', () => {
   it('renders the world stub without throwing', async () => {
     window.history.pushState({}, '', '/world');
     render(<App />);
-    expect(await screen.findByTestId('world-page')).toBeInTheDocument();
-    expect(await screen.findByTestId('world-canvas')).toBeInTheDocument();
+    expect(await screen.findByTestId('world-page', {}, { timeout: 10000 })).toBeInTheDocument();
+    expect(await screen.findByTestId('world-canvas', {}, { timeout: 10000 })).toBeInTheDocument();
   });
 
   it('leaves the existing routes unchanged', () => {

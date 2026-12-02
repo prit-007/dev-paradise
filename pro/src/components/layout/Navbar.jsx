@@ -28,6 +28,7 @@ const Navbar = ({ onOpenSearch }) => {
     { name: 'Services', path: '/services' },
     { name: 'Our Team', path: '/team' },
     { name: 'Portfolio', path: '/portfolio' },
+    { name: '3D Office', path: '/world' },
     { name: 'Contact Us', path: '/contact' },
     { name: 'Testimonials', path: '/testimonials' }
   ];

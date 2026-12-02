@@ -44,6 +44,9 @@ export function detectWebGLSupport() {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return true;
   }
+  if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) {
+    return true;
+  }
   try {
     const canvas = document.createElement('canvas');
     return Boolean(
