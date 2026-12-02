@@ -1,5 +1,5 @@
 // App.jsx
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import About from './pages/About';
@@ -13,6 +13,17 @@ import Testimonials from './pages/Testimonials';
 import Home from './pages/Home';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import ScrollToTop from './components/common/ScrollToTop';
+
+const WorldPage = lazy(() => import('@/world/WorldPage'));
+const WorldCreditsPage = lazy(() => import('@/world/WorldCreditsPage'));
+
+function WorldFallback() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-100">
+      <p className="text-sm font-medium">Loading the world scene...</p>
+    </div>
+  );
+}
 
 function PathHandler({ children }) {
   const navigate = useNavigate();
@@ -37,6 +48,22 @@ function App() {
         <ScrollToTop />
         <PathHandler>
           <Routes>
+            <Route
+              path="/world"
+              element={
+                <Suspense fallback={<WorldFallback />}>
+                  <WorldPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/world/credits"
+              element={
+                <Suspense fallback={<WorldFallback />}>
+                  <WorldCreditsPage />
+                </Suspense>
+              }
+            />
             <Route path="/" element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="about" element={<About />} />

@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "pack": "quaternius-universal-base-characters",
+      "title": "Universal Base Characters",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://quaternius.itch.io/universal-base-characters",
+      "pack_version": "2025-12-16",
+      "category": "CHR",
+      "resolver": {
+        "type": "itch",
+        "slug": "universal-base-characters"
+      },
+      "archive": "Universal Base Characters[Standard].zip",
+      "sha256": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
+      "license_file": "assets/raw/quaternius-universal-base-characters/extracted/Universal Base Characters[Standard]/License_Standard.txt",
+      "notes": "Free Standard edition. Two rigged base bodies, hairstyles, and shared skin, hair, and eye textures."
+    },
+    {
+      "pack": "quaternius-universal-animation-library",
+      "title": "Universal Animation Library",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://quaternius.itch.io/universal-animation-library",
+      "pack_version": "2026-06-16",
+      "category": "ANM",
+      "resolver": {
+        "type": "itch",
+        "slug": "universal-animation-library"
+      },
+      "archive": "Universal Animation Library[Standard].zip",
+      "sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724",
+      "license_file": "assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/License.txt",
+      "notes": "43 clips in one glTF. The _RM file has root motion baked into every clip."
+    },
+    {
+      "pack": "quaternius-universal-animation-library-2",
+      "title": "Universal Animation Library 2",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://quaternius.itch.io/universal-animation-library-2",
+      "pack_version": "2026-11-08",
+      "category": "ANM",
+      "resolver": {
+        "type": "itch",
+        "slug": "universal-animation-library-2"
+      },
+      "archive": "Universal Animation Library 2[Standard].zip",
+      "sha256": "4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68",
+      "license_file": "assets/raw/quaternius-universal-animation-library-2/extracted/Universal Animation Library 2[Standard]/License.txt",
+      "notes": "43 clips in one glTF, complementary to the first library."
+    },
+    {
+      "pack": "kenney-furniture-kit",
+      "title": "Furniture Kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "pack_version": "2.0",
+      "category": "FRN",
+      "resolver": {
+        "type": "kenney",
+        "slug": "furniture-kit"
+      },
+      "archive": "kenney_furniture-kit.zip",
+      "sha256": "e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0",
+      "license_file": "assets/raw/kenney-furniture-kit/extracted/License.txt",
+      "notes": "140 models. Pack creation date 20-10-2018."
+    },
+    {
+      "pack": "kenney-prototype-kit",
+      "title": "Prototype Kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://kenney.nl/assets/prototype-kit",
+      "pack_version": "1.0",
+      "category": "PRP",
+      "resolver": {
+        "type": "kenney",
+        "slug": "prototype-kit"
+      },
+      "archive": "kenney_prototype-kit.zip",
+      "sha256": "213b522fb12bcc9b9ac66c4f7581f7c74623293272212e40a70c39936ad3da95",
+      "license_file": "assets/raw/kenney-prototype-kit/extracted/License.txt",
+      "notes": "145 models. Pack creation date 28-08-2024. The plan called this pack Prototype Bits; the current Kenney name is Prototype Kit."
+    },
+    {
+      "pack": "kenney-nature-kit",
+      "title": "Nature Kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://kenney.nl/assets/nature-kit",
+      "pack_version": "2.1",
+      "category": "NAT",
+      "resolver": {
+        "type": "kenney",
+        "slug": "nature-kit"
+      },
+      "archive": "kenney_nature-kit.zip",
+      "sha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+      "license_file": "assets/raw/kenney-nature-kit/extracted/License.txt",
+      "notes": "330 models including the campfire pieces. Pack creation date 29-04-2020."
+    },
+    {
+      "pack": "polyhaven-hdr-brown-photostudio-02",
+      "title": "Brown Photostudio 02",
+      "author": "Poly Haven",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_url": "https://polyhaven.com/a/brown_photostudio_02",
+      "pack_version": "2026-11-30",
+      "category": "ENV",
+      "resolver": {
+        "type": "direct",
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/brown_photostudio_02_1k.hdr"
+      },
+      "archive": "brown_photostudio_02_1k.hdr",
+      "sha256": "469abc5e6035b6c450bae8adbb448f8d1fa7c51d9e384e501516c28352c91b58",
+      "license_file": null,
+      "notes": "1k HDR. Daytime interior ambience for the office zones.",
+      "license_text": "All assets on polyhaven.com are the original work of Poly Haven staff, or artists who willingly and directly donate or sell their work to Poly Haven. Our assets are all licensed as CC0, which is effectively Public Domain even in jurisdictions that do not support the Public Domain."
+    },
+    {
+      "pack": "polyhaven-hdr-moonless-golf",
+      "title": "Moonless Golf",
+      "author": "Poly Haven",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_url": "https://polyhaven.com/a/moonless_golf",
+      "pack_version": "2026-11-30",
+      "category": "ENV",
+      "resolver": {
+        "type": "direct",
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/moonless_golf_1k.hdr"
+      },
+      "archive": "moonless_golf_1k.hdr",
+      "sha256": "4f597078024bd81429431e872d466d8808653ad62a8bc8c61d8052af7466c3aa",
+      "license_file": null,
+      "notes": "1k HDR. Night sky for the campfire zone.",
+      "license_text": "All assets on polyhaven.com are the original work of Poly Haven staff, or artists who willingly and directly donate or sell their work to Poly Haven. Our assets are all licensed as CC0, which is effectively Public Domain even in jurisdictions that do not support the Public Domain."
+    },
+    {
+      "pack": "polyhaven-tex-wood-floor-deck",
+      "title": "Wood Floor Deck",
+      "author": "Poly Haven",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_url": "https://polyhaven.com/t/wood_floor_deck",
+      "pack_version": "2026-11-30",
+      "category": "ENV",
+      "resolver": {
+        "type": "direct",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_deck/wood_floor_deck_diff_1k.jpg"
+      },
+      "archive": "wood_floor_deck_diff_1k.jpg",
+      "sha256": "1f2c623e87b0ee905f6f4ec8664dd19b4b135207c96e86198ff2919770b47166",
+      "license_file": null,
+      "notes": "1k diffuse JPG only. Colour map for the office floor.",
+      "license_text": "All assets on polyhaven.com are the original work of Poly Haven staff, or artists who willingly and directly donate or sell their work to Poly Haven. Our assets are all licensed as CC0, which is effectively Public Domain even in jurisdictions that do not support the Public Domain."
+    },
+    {
+      "pack": "polyhaven-tex-painted-plaster-wall",
+      "title": "Painted Plaster Wall",
+      "author": "Poly Haven",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_url": "https://polyhaven.com/t/painted_plaster_wall",
+      "pack_version": "2026-11-30",
+      "category": "ENV",
+      "resolver": {
+        "type": "direct",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg"
+      },
+      "archive": "painted_plaster_wall_diff_1k.jpg",
+      "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c",
+      "license_file": null,
+      "notes": "1k diffuse JPG only. Colour map for the office walls.",
+      "license_text": "All assets on polyhaven.com are the original work of Poly Haven staff, or artists who willingly and directly donate or sell their work to Poly Haven. Our assets are all licensed as CC0, which is effectively Public Domain even in jurisdictions that do not support the Public Domain."
+    }
+  ]
+}

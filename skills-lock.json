@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "skills": {
+    "react-three-fiber": {
+      "source": "freshtechbro/claudedesignskills",
+      "commit": "1da73febff0c3e1dfefc07f8a5ef8f7d1dfdb6cd",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/react-three-fiber/SKILL.md",
+      "computedHash": "b459a2f891d1d93032e6c69a11f9bced82a27044ee89122f540fdb9de39d900e",
+      "installMode": "copy"
+    },
+    "web-3d-asset-pipeline": {
+      "source": "openai/plugins",
+      "commit": "981b02c0c44058b595f3b4180002c3ae3c806d40",
+      "sourceType": "github",
+      "skillPath": "plugins/game-studio/skills/web-3d-asset-pipeline/SKILL.md",
+      "computedHash": "62267f7f1140ea17b9bb50c7cca9cb1289588c512b758b67a0cf6077de0e5da0",
+      "installMode": "copy"
+    }
+  }
+}

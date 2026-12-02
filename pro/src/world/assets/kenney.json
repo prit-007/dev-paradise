@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "generated_by": "scripts/build-scene-assets.mjs",
+  "furniture": {
+    "desk": {
+      "url": "/assets/kenney/furniture/desk.glb",
+      "scale": 2,
+      "center": [
+        0.3572,
+        0.1922,
+        -0.1019
+      ],
+      "base": 0,
+      "size": [
+        0.7345,
+        0.3844,
+        0.5563
+      ]
+    },
+    "chair_desk": {
+      "url": "/assets/kenney/furniture/chairDesk.glb",
+      "scale": 2.2,
+      "center": [
+        0.0719,
+        0.2088,
+        -0.0616
+      ],
+      "base": 0,
+      "size": [
+        0.4787,
+        0.4176,
+        0.4432
+      ]
+    },
+    "chair": {
+      "url": "/assets/kenney/furniture/chair.glb",
+      "scale": 2.2,
+      "center": [
+        0.1,
+        0.235,
+        -0.1
+      ],
+      "base": 0,
+      "size": [
+        0.2,
+        0.47,
+        0.2
+      ]
+    },
+    "monitor": {
+      "url": "/assets/kenney/furniture/computerScreen.glb",
+      "scale": 2.2,
+      "center": [
+        0.1963,
+        0.1471,
+        -0.052
+      ],
+      "base": 0,
+      "size": [
+        0.3927,
+        0.2943,
+        0.104
+      ]
+    },
+    "rug": {
+      "url": "/assets/kenney/furniture/rugRectangle.glb",
+      "scale": 2.2,
+      "center": [
+        0.785,
+        0.005,
+        -0.46
+      ],
+      "base": 0,
+      "size": [
+        1.57,
+        0.01,
+        0.92
+      ]
+    },
+    "potted_plant": {
+      "url": "/assets/kenney/furniture/pottedPlant.glb",
+      "scale": 2.2,
+      "center": [
+        0.0846,
+        0.2679,
+        -0.096
+      ],
+      "base": 0,
+      "size": [
+        0.255,
+        0.5358,
+        0.291
+      ]
+    },
+    "lounge_chair": {
+      "url": "/assets/kenney/furniture/loungeChair.glb",
+      "scale": 2.4,
+      "center": [
+        0.245,
+        0.23,
+        -0.205
+      ],
+      "base": 0,
+      "size": [
+        0.49,
+        0.46,
+        0.41
+      ]
+    },
+    "coffee_table": {
+      "url": "/assets/kenney/furniture/sideTable.glb",
+      "scale": 2.2,
+      "center": [
+        0.2572,
+        0.1922,
+        -0.1
+      ],
+      "base": 0,
+      "size": [
+        0.5345,
+        0.3844,
+        0.22
+      ]
+    },
+    "coffee_machine": {
+      "url": "/assets/kenney/furniture/kitchenCoffeeMachine.glb",
+      "scale": 2.2,
+      "center": [
+        0.1031,
+        0.1517,
+        -0.1391
+      ],
+      "base": 0,
+      "size": [
+        0.2738,
+        0.3034,
+        0.3301
+      ]
+    },
+    "floor_lamp": {
+      "url": "/assets/kenney/furniture/lampRoundFloor.glb",
+      "scale": 1.8,
+      "center": [
+        0.06,
+        0.43,
+        -0.06
+      ],
+      "base": 0,
+      "size": [
+        0.152,
+        0.86,
+        0.1756
+      ]
+    },
+    "bookcase": {
+      "url": "/assets/kenney/furniture/bookcaseClosed.glb",
+      "scale": 2.2,
+      "center": [
+        0.2,
+        0.425,
+        -0.125
+      ],
+      "base": 0,
+      "size": [
+        0.4,
+        0.85,
+        0.25
+      ]
+    },
+    "side_table": {
+      "url": "/assets/kenney/furniture/sideTable.glb",
+      "scale": 2.2,
+      "center": [
+        0.2572,
+        0.1922,
+        -0.1
+      ],
+      "base": 0,
+      "size": [
+        0.5345,
+        0.3844,
+        0.22
+      ]
+    },
+    "stool": {
+      "url": "/assets/kenney/furniture/stoolBar.glb",
+      "scale": 2,
+      "center": [
+        0.1327,
+        0.2175,
+        -0.1149
+      ],
+      "base": 0,
+      "size": [
+        0.2654,
+        0.435,
+        0.2299
+      ]
+    }
+  },
+  "nature": {
+    "tree_oak": {
+      "url": "/assets/kenney/nature/tree_oak.glb",
+      "scale": 3.4,
+      "center": [
+        0,
+        0.6131,
+        0
+      ],
+      "base": 0,
+      "size": [
+        0.6406,
+        1.2262,
+        0.7396
+      ]
+    },
+    "tree_default": {
+      "url": "/assets/kenney/nature/tree_default.glb",
+      "scale": 3,
+      "center": [
+        0,
+        0.8539,
+        0
+      ],
+      "base": 0,
+      "size": [
+        0.755,
+        1.7079,
+        0.6538
+      ]
+    },
+    "tree_pine": {
+      "url": "/assets/kenney/nature/tree_cone.glb",
+      "scale": 3.4,
+      "center": [
+        0,
+        0.7152,
+        0
+      ],
+      "base": 0,
+      "size": [
+        0.5297,
+        1.4303,
+        0.5297
+      ]
+    },
+    "bush": {
+      "url": "/assets/kenney/nature/plant_bush.glb",
+      "scale": 3,
+      "center": [
+        0,
+        0.1222,
+        0
+      ],
+      "base": 0,
+      "size": [
+        0.396,
+        0.2444,
+        0.396
+      ]
+    },
+    "bush_small": {
+      "url": "/assets/kenney/nature/plant_bushSmall.glb",
+      "scale": 2.6,
+      "center": [
+        0,
+        0.1036,
+        0
+      ],
+      "base": 0,
+      "size": [
+        0.383,
+        0.2073,
+        0.3363
+      ]
+    },
+    "rock_small": {
+      "url": "/assets/kenney/nature/rock_smallA.glb",
+      "scale": 2.6,
+      "center": [
+        0,
+        0.0956,
+        0
+      ],
+      "base": 0,
+      "size": [
+        0.3608,
+        0.1912,
+        0.3608
+      ]
+    },
+    "rock_large": {
+      "url": "/assets/kenney/nature/rock_largeA.glb",
+      "scale": 1.5,
+      "center": [
+        0,
+        0.1299,
+        0
+      ],
+      "base": 0,
+      "size": [
+        0.7849,
+        0.2598,
+        1.0155
+      ]
+    },
+    "stone_path": {
+      "url": "/assets/kenney/nature/path_stone.glb",
+      "scale": 1.2,
+      "center": [
+        0,
+        0.025,
+        -0.0102
+      ],
+      "base": 0,
+      "size": [
+        1,
+        0.05,
+        0.5766
+      ]
+    },
+    "campfire_logs": {
+      "url": "/assets/kenney/nature/campfire_logs.glb",
+      "scale": 2.4,
+      "center": [
+        0,
+        0.0313,
+        0
+      ],
+      "base": 0,
+      "size": [
+        0.2919,
+        0.0626,
+        0.2919
+      ]
+    }
+  }
+}

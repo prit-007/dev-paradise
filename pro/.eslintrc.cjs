@@ -32,4 +32,12 @@ module.exports = {
     'no-unused-vars': 'warn',
   },
   ignorePatterns: ['dist/', 'build/', 'node_modules/', '*.config.*'],
+  overrides: [
+    {
+      files: ['src/world/**/*.jsx'],
+      rules: {
+        'react/no-unknown-property': 'off',
+      },
+    },
+  ],
 };

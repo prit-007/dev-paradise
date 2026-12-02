@@ -14,6 +14,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true,
+    manifest: true,
     rollupOptions: {
       output: {
         manualChunks: {
@@ -28,10 +29,22 @@ export default defineConfig({
     port: 3000,
     open: true,
   },
+  optimizeDeps: {
+    include: [
+      'three',
+      '@react-three/fiber',
+      '@react-three/drei',
+      '@react-three/postprocessing',
+      'postprocessing',
+    ],
+  },
   test: {
     environment: 'jsdom',
     globals: true,
     setupFiles: './tests/unit/setup.ts',
-    include: ['tests/unit/**/*.{test,spec}.{ts,tsx,js,jsx}'],
+    include: [
+      'tests/unit/**/*.{test,spec}.{ts,tsx,js,jsx}',
+      'tests/component/**/*.{test,spec}.{ts,tsx,js,jsx}',
+    ],
   },
 });

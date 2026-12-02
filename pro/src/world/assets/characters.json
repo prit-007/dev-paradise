@@ -1,0 +1,41 @@
+{
+  "male": {
+    "id": "male",
+    "url": "/assets/characters/male/Superhero_Male_FullBody.gltf",
+    "height": 1.8100767135620117,
+    "textureBytes": 1417869
+  },
+  "female": {
+    "id": "female",
+    "url": "/assets/characters/female/Superhero_Female_FullBody.gltf",
+    "height": 1.8,
+    "textureBytes": 1461702
+  },
+  "hairstyles": {
+    "long": {
+      "id": "long",
+      "url": "/assets/characters/hair/Hair_Long.gltf"
+    },
+    "simple_parted": {
+      "id": "simple_parted",
+      "url": "/assets/characters/hair/Hair_SimpleParted.gltf"
+    },
+    "buzzed": {
+      "id": "buzzed",
+      "url": "/assets/characters/hair/Hair_Buzzed.gltf"
+    },
+    "buzzed_female": {
+      "id": "buzzed_female",
+      "url": "/assets/characters/hair/Hair_BuzzedFemale.gltf"
+    },
+    "buns": {
+      "id": "buns",
+      "url": "/assets/characters/hair/Hair_Buns.gltf"
+    },
+    "beard": {
+      "id": "beard",
+      "url": "/assets/characters/hair/Hair_Beard.gltf"
+    }
+  },
+  "animations": "/assets/characters/animations/clips.gltf"
+}
