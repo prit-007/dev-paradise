@@ -374,13 +374,15 @@ function StationFurniture({ station, showHelpers }) {
 
   return (
     <group name={`station_${station.id}`}>
-      <KenneyModel
-        asset={desk.asset}
-        position={deskPosition}
-        rotation={angle}
-        color={desk.color}
-        name={`desk_${station.id}`}
-      />
+      {station.occupant ? (
+        <KenneyModel
+          asset={desk.asset}
+          position={deskPosition}
+          rotation={angle}
+          color={desk.color}
+          name={`desk_${station.id}`}
+        />
+      ) : null}
       {station.posture === 'seated' ? (
         <KenneyModel
           asset={chair.asset}
@@ -390,7 +392,8 @@ function StationFurniture({ station, showHelpers }) {
           name={`chair_${station.id}`}
         />
       ) : null}
-      {monitorOffsets.map((offset, index) => {
+      {station.occupant
+        ? monitorOffsets.map((offset, index) => {
         const perpX = station.facing.z * offset;
         const perpZ = -station.facing.x * offset;
         const pos = [monitorPosition[0] + perpX, monitorPosition[1], monitorPosition[2] + perpZ];
@@ -428,7 +431,8 @@ function StationFurniture({ station, showHelpers }) {
             </mesh>
           </group>
         );
-      })}
+        })
+        : null}
       {showHelpers ? (
         <mesh
           position={[

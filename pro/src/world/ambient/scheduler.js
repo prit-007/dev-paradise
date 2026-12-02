@@ -97,6 +97,21 @@ export const WEEKDAY_SCHEDULE = [
   { id: 'early_arrival', startMin: 390, durationMin: 5, zone: 'entrance', who: ['rajvi-adesara', 'prit-vasani'] },
   { id: 'coffee_huddle_am', startMin: 630, durationMin: 6, zone: 'pantry', who: ['vivek-khunt', 'bhargav-bhagiya', 'meet-parekh'] },
   { id: 'reading_break', startMin: 690, durationMin: 15, zone: 'research_lab', who: ['nilay-dhandhukiya'] },
+  {
+    id: 'campfire_jam_noon',
+    startMin: 720,
+    durationMin: 15,
+    zone: 'campfire_lounge',
+    who: [
+      'rajvi-adesara',
+      'vivek-khunt',
+      'bhargav-bhagiya',
+      'meet-parekh',
+      'samarth-mehta',
+      'nilay-dhandhukiya',
+      'prit-vasani',
+    ],
+  },
   { id: 'lunch', startMin: 780, durationMin: 20, zone: 'corridor_aisle_south', who: ['samarth-mehta', 'prit-vasani'] },
   {
     id: 'all_hands_table',
@@ -114,6 +129,21 @@ export const WEEKDAY_SCHEDULE = [
     ],
   },
   { id: 'coffee_huddle_pm', startMin: 930, durationMin: 5, zone: 'pantry', who: ['rajvi-adesara', 'samarth-mehta', 'vivek-khunt'] },
+  {
+    id: 'campfire_jam_afternoon',
+    startMin: 960,
+    durationMin: 15,
+    zone: 'campfire_lounge',
+    who: [
+      'rajvi-adesara',
+      'vivek-khunt',
+      'bhargav-bhagiya',
+      'meet-parekh',
+      'samarth-mehta',
+      'nilay-dhandhukiya',
+      'prit-vasani',
+    ],
+  },
   { id: 'standup', startMin: 990, durationMin: 10, zone: 'corridor_aisle_south', who: ['rajvi-adesara', 'meet-parekh', 'nilay-dhandhukiya', 'prit-vasani'] },
   {
     id: 'campfire_jam',
@@ -337,13 +367,13 @@ export function isMeetupActive(date = new Date()) {
   return (
     event?.id === 'standup' ||
     event?.id === 'all_hands_table' ||
-    event?.id === 'campfire_jam'
+    event?.zone === 'campfire_lounge'
   );
 }
 
 export function meetupPathFor(characterId, station, origin, date = new Date()) {
   const event = getScheduledEvent(date);
-  const isJam = event?.id === 'campfire_jam';
+  const isJam = event?.zone === 'campfire_lounge';
   const fromZone = NAV_NODES[station.zone] ? station.zone : 'corridor_aisle_south';
   const targetNode = isJam ? 'campfire_lounge' : 'corridor_aisle_south';
   const spot = isJam

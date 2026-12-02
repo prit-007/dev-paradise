@@ -319,6 +319,35 @@ function buildSignatureProp(propType, color, anchorName) {
     );
     neck.position.set(0, 0.3, 0);
     anchor.add(body, neck);
+  } else if (propType === 'electric_guitar') {
+    const body = new Mesh(
+      new BoxGeometry(0.24, 0.3, 0.06),
+      new MeshStandardMaterial({ color: '#0284c7', roughness: 0.35, metalness: 0.25 })
+    );
+    const neck = new Mesh(
+      new BoxGeometry(0.042, 0.44, 0.025),
+      new MeshStandardMaterial({ color: '#d4a359', roughness: 0.55 })
+    );
+    neck.position.set(0, 0.32, 0);
+    anchor.add(body, neck);
+  } else if (propType === 'flute') {
+    const tube = new Mesh(
+      new CylinderGeometry(0.016, 0.016, 0.46, 10),
+      new MeshStandardMaterial({ color: '#dfb064', roughness: 0.5 })
+    );
+    tube.rotation.z = Math.PI / 2;
+    anchor.add(tube);
+  } else if (propType === 'phone') {
+    const body = new Mesh(
+      new BoxGeometry(0.07, 0.13, 0.014),
+      new MeshStandardMaterial({ color: '#39424e', roughness: 0.4 })
+    );
+    const screen = new Mesh(
+      new BoxGeometry(0.058, 0.105, 0.006),
+      new MeshStandardMaterial({ color: '#3fb8ad', emissive: '#3fb8ad', emissiveIntensity: 0.6 })
+    );
+    screen.position.z = 0.008;
+    anchor.add(body, screen);
   }
 
   return anchor;
@@ -359,7 +388,7 @@ export default function Character({ station }) {
 
   const baseAngle = Math.atan2(baseFacing.x, baseFacing.z);
 
-  const { object, bones, anchorName, coffeeCupObj, guitarObj } = useMemo(() => {
+  const { object, bones, anchorName, coffeeCupObj, guitarObj, jamPropObj } = useMemo(() => {
     const clone = cloneWithSkeleton(gltf.scene);
     const boneMap = {};
 
@@ -474,7 +503,35 @@ export default function Character({ station }) {
       }
     }
 
-    return { object: clone, bones: boneMap, anchorName: targetAnchorName, coffeeCupObj, guitarObj };
+    let jamPropObj = null;
+    const jamKind =
+      character.id === 'rajvi-adesara'
+        ? 'flute'
+        : character.id === 'meet-parekh'
+        ? 'electric_guitar'
+        : character.id === 'vivek-khunt' ||
+          character.id === 'prit-vasani' ||
+          character.id === 'nilay-dhandhukiya'
+        ? 'phone'
+        : null;
+    if (jamKind) {
+      const jBone = boneMap.hand_r ?? findBone(clone, 'hand_r');
+      if (jBone) {
+        jamPropObj = buildSignatureProp(jamKind, '#dfb064', `anchor_${character.id}_${jamKind}`);
+        jamPropObj.position.set(0.04, 0.08, 0.1);
+        jamPropObj.visible = false;
+        jBone.add(jamPropObj);
+      }
+    }
+
+    return {
+      object: clone,
+      bones: boneMap,
+      anchorName: targetAnchorName,
+      coffeeCupObj,
+      guitarObj,
+      jamPropObj,
+    };
   }, [gltf, hairGltf, character]);
 
   const machine = useMemo(() => {
@@ -630,6 +687,11 @@ export default function Character({ station }) {
       guitarObj.visible = atJam || currentState === 'work_stand' || currentState === 'idle_stand';
     }
 
+    if (jamPropObj) {
+      jamPropObj.visible =
+        currentState === 'walk' && machine.path?.targetZone === 'campfire_lounge';
+    }
+
     const walkClip = character.body === 'female' ? 'Walk_Formal_Loop' : 'Walk_Loop';
     const baseStateClip =
       currentState === 'work_sit'
@@ -684,6 +746,20 @@ export default function Character({ station }) {
         const dz = machine.position.z - rootGroup.current.position.z;
         if (Math.hypot(dx, dz) > 0.0005) {
           rootGroup.current.rotation.set(0, Math.atan2(dx, dz), 0);
+        }
+      }
+      if (dwelling && machine.path?.targetZone === 'campfire_lounge') {
+        if (bones.Head) {
+          bones.Head.rotation.z += Math.sin(time * 6.5 + motion.phase) * 0.1;
+        }
+        if (bones.upperarm_r) {
+          bones.upperarm_r.rotation.x += Math.sin(time * 6.5 + motion.phase) * 0.22;
+        }
+        if (bones.upperarm_l && character.id === 'bhargav-bhagiya') {
+          bones.upperarm_l.rotation.x += Math.cos(time * 6.5 + motion.phase) * 0.22;
+        }
+        if (bones.lowerarm_r && (character.id === 'meet-parekh' || character.id === 'samarth-mehta')) {
+          bones.lowerarm_r.rotation.x += Math.sin(time * 9.0) * 0.28;
         }
       }
       rootGroup.current.position.set(machine.position.x, 0, machine.position.z);
@@ -787,7 +863,15 @@ export default function Character({ station }) {
             : character.id === 'bhargav-bhagiya'
             ? 'campfire_drum'
             : character.id === 'prit-vasani'
-            ? 'campfire_beat'
+            ? seededRandom(Math.floor(time / 8) + 7) > 0.5
+              ? 'campfire_beat'
+              : 'campfire_photo'
+            : character.id === 'nilay-dhandhukiya'
+            ? 'campfire_photo'
+            : character.id === 'vivek-khunt'
+            ? seededRandom(Math.floor(time / 8) + 3) > 0.5
+              ? 'campfire_photo'
+              : 'campfire_laugh'
             : 'campfire_sing';
         } else if (nearbyWalker) {
           activity = 'passing_heart';
