@@ -181,25 +181,25 @@ export const DECOR_ITEMS = [
     size: [0.9, 1.4, 0.6],
     color: '#7a7268',
   }),
-  item('creative_sketch_table', 'creative_corner', 'sketch_table', [-3, 0, -5.2], {
-    size: [1.7, 0.09, 0.95],
+  item('creative_sketch_table', 'creative_corner', 'sketch_table', [-2.85, 0, -4.4], {
+    size: [1.4, 0.09, 0.9],
     color: '#b8b2a6',
   }),
-  item('creative_sketch_leg_a', 'creative_corner', 'table_leg', [-3.7, 0, -5.2], {
+  item('creative_sketch_leg_a', 'creative_corner', 'table_leg', [-3.4, 0, -4.4], {
     size: [0.1, 0.78, 0.1],
     color: NEUTRAL_COLORS.metal,
   }),
-  item('creative_sketch_leg_b', 'creative_corner', 'table_leg', [-2.3, 0, -5.2], {
+  item('creative_sketch_leg_b', 'creative_corner', 'table_leg', [-2.3, 0, -4.4], {
     size: [0.1, 0.78, 0.1],
     color: NEUTRAL_COLORS.metal,
   }),
-  item('creative_chair_b', 'creative_corner', 'chair', [-3.9, 0, -5.2], {
+  item('creative_chair_b', 'creative_corner', 'chair', [-3.7, 0, -4.4], {
     asset: 'chair',
     rotation: Math.PI / 2,
     size: [0.44, 1.03, 0.44],
     color: '#8d949c',
   }),
-  item('creative_tablet', 'creative_corner', 'drawing_tablet', [-3, 0.8, -5.2], {
+  item('creative_tablet', 'creative_corner', 'drawing_tablet', [-2.85, 0.8, -4.4], {
     size: [0.6, 0.03, 0.4],
     color: '#4a525c',
   }),

@@ -96,16 +96,25 @@ function applyOutfitMaterials(mesh, character) {
   const shoeY = isFemale ? 0.12 : 0.13;
   const handX = isFemale ? 0.62 : 0.66;
 
-  const buckets = [[], [], [], []];
+  const buckets = [[], [], [], [], []];
 
   const classify = (a, b, c) => {
     const cx = (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3;
     const cy = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3;
+    const cz = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3;
 
     if (cy > headY || Math.abs(cx) > handX) {
       return 0;
     }
     if (cy > torsoY) {
+      if (character.outfit === 'lab_coat') {
+        const innerCollar = Math.abs(cx) < 0.085 && cz > 0.04 && cy > 1.24;
+        return innerCollar ? 1 : 4;
+      }
+      if (character.outfit === 'apron') {
+        const apronFront = cz > 0.03 && Math.abs(cx) < 0.16 && cy < 1.38;
+        return apronFront ? 4 : 1;
+      }
       return 1;
     }
     if (cy > shoeY) {
@@ -164,51 +173,13 @@ function applyOutfitMaterials(mesh, character) {
     metalness: 0.05,
   });
 
-  mesh.material = [skinMat, shirtMat, trouserMat, shoeMat];
-}
+  const overlayMat = new MeshStandardMaterial({
+    color: character.outfit === 'lab_coat' ? '#f1f5f9' : '#e7e5e4',
+    roughness: 0.8,
+    metalness: 0,
+  });
 
-function buildOutfitAccessory(character) {
-  const group = new Group();
-  group.name = `outfit_${character.outfit}`;
-
-  if (character.outfit === 'lab_coat') {
-    const coatMat = new MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.78 });
-    const coat = new Mesh(new BoxGeometry(0.36, 0.56, 0.24), coatMat);
-    coat.position.set(0, -0.02, 0.01);
-    coat.castShadow = true;
-    group.add(coat);
-  } else if (character.outfit === 'apron') {
-    const apronMat = new MeshStandardMaterial({ color: '#e7e5e4', roughness: 0.85 });
-    const apron = new Mesh(new BoxGeometry(0.3, 0.46, 0.04), apronMat);
-    apron.position.set(0, -0.06, 0.13);
-    apron.castShadow = true;
-    group.add(apron);
-
-    const splats = [
-      ['#f43f5e', -0.06, -0.04],
-      ['#3fb8ad', 0.05, -0.12],
-      ['#f0a44a', -0.02, -0.18],
-    ];
-    for (const [color, sx, sy] of splats) {
-      const splat = new Mesh(
-        new BoxGeometry(0.045, 0.045, 0.01),
-        new MeshStandardMaterial({ color, roughness: 0.7 })
-      );
-      splat.position.set(sx, sy, 0.155);
-      group.add(splat);
-    }
-  } else if (character.outfit === 'hoodie') {
-    const hoodMat = new MeshStandardMaterial({
-      color: character.palette.shirt,
-      roughness: 0.82,
-    });
-    const hood = new Mesh(new TorusGeometry(0.12, 0.04, 8, 16), hoodMat);
-    hood.rotation.x = Math.PI / 2 + 0.25;
-    hood.position.set(0, 0.16, -0.03);
-    group.add(hood);
-  }
-
-  return group;
+  mesh.material = [skinMat, shirtMat, trouserMat, shoeMat, overlayMat];
 }
 
 function buildEyewear(kind) {
@@ -417,11 +388,6 @@ export default function Character({ station }) {
       }
     }
 
-    const spineBone = boneMap.spine_03 ?? findBone(clone, 'spine_03');
-    if (spineBone && ['lab_coat', 'apron', 'hoodie'].includes(character.outfit)) {
-      spineBone.add(buildOutfitAccessory(character));
-    }
-
     const primaryProp = character.heldProp ?? character.prop;
     const targetAnchorName = `anchor_${character.id}_${primaryProp.type}`;
     const anchorBone =
@@ -556,10 +522,11 @@ export default function Character({ station }) {
     }
 
     const walkClip = character.body === 'female' ? 'Walk_Formal_Loop' : 'Walk_Loop';
-    const desiredClip =
-      currentState === 'walk'
-        ? walkClip
+    const baseStateClip =
+      currentState === 'work_sit'
+        ? 'Sitting_Idle_Loop'
         : character.loops[currentState] ?? Object.values(character.loops)[0];
+    const desiredClip = currentState === 'walk' ? walkClip : baseStateClip;
 
     if (desiredClip && desiredClip !== activeClipRef.current && actions[desiredClip]) {
       const prevAction = actions[activeClipRef.current];
@@ -605,7 +572,7 @@ export default function Character({ station }) {
       const pose = seatedNow ? SIT_POSE : STAND_POSE;
 
       if (hasMixerClip) {
-        body.current.position.set(0, (seatedNow ? -0.05 : 0) + breathing, seatedNow ? 0.24 : 0);
+        body.current.position.set(0, (seatedNow ? 0.045 : 0) + breathing, seatedNow ? 0.3 : 0);
         if (bones.Head) {
           bones.Head.rotation.x += targets.head[0] * 0.6;
           bones.Head.rotation.y += targets.head[1] * 0.6;

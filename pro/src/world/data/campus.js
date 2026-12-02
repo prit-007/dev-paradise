@@ -110,15 +110,15 @@ export function campusHeight(x, z) {
   let height = wave * smooth(0, 7, outsidePad);
 
   const deckDx = Math.max(
-    CAMPFIRE_DECK.bounds.minX - x,
-    x - CAMPFIRE_DECK.bounds.maxX
+    CAMPFIRE_DECK.bounds.minX - 0.5 - x,
+    x - (CAMPFIRE_DECK.bounds.maxX + 0.5)
   );
   const deckDz = Math.max(
-    CAMPFIRE_DECK.bounds.minZ - z,
-    z - CAMPFIRE_DECK.bounds.maxZ
+    CAMPFIRE_DECK.bounds.minZ - 0.5 - z,
+    z - (CAMPFIRE_DECK.bounds.maxZ + 1.5)
   );
   const deckDistance = Math.max(deckDx, deckDz);
-  const deckBlend = (1 - smooth(0, 3.5, deckDistance)) * (z <= -8 ? 1 : 0);
+  const deckBlend = (1 - smooth(0, 3.5, deckDistance)) * (z <= -6.0 ? 1 : 0);
   height = height * (1 - deckBlend) + DECK_TERRACE * deckBlend;
 
   const buildingDistance = Math.max(

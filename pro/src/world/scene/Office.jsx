@@ -255,17 +255,21 @@ function GlazedNorthWall({ door }) {
   const mullions = [];
   const spacing = NORTH_GLAZING.mullionSpacing;
 
-  for (let x = NORTH_GLAZING.from; x <= NORTH_GLAZING.to; x += spacing) {
+  for (let x = NORTH_GLAZING.from; x <= door.from; x += spacing) {
     mullions.push(x);
   }
+
+  const glassWidth = door.from - NORTH_GLAZING.from;
+  const glassCenterX = (NORTH_GLAZING.from + door.from) / 2;
+  const doorWidth = door.to - door.from;
 
   return (
     <group name="wall_north">
       <mesh
-        position={[(NORTH_GLAZING.from + NORTH_GLAZING.to) / 2, NORTH_GLAZING.height / 2, -7.9]}
+        position={[glassCenterX, NORTH_GLAZING.height / 2, -7.9]}
         name="north_glass"
       >
-        <boxGeometry args={[NORTH_GLAZING.to - NORTH_GLAZING.from, NORTH_GLAZING.height, 0.06]} />
+        <boxGeometry args={[glassWidth, NORTH_GLAZING.height, 0.06]} />
         <meshPhysicalMaterial
           color={NEUTRAL_COLORS.glass}
           transparent
@@ -282,17 +286,25 @@ function GlazedNorthWall({ door }) {
           <meshStandardMaterial color={NEUTRAL_COLORS.frame} roughness={0.6} metalness={0.2} />
         </mesh>
       ))}
-      <mesh position={[0, 0.05, -7.9]} name="north_rail">
-        <boxGeometry args={[NORTH_GLAZING.to - NORTH_GLAZING.from, 0.1, 0.16]} />
+      <mesh position={[glassCenterX, 0.05, -7.9]} name="north_rail">
+        <boxGeometry args={[glassWidth, 0.1, 0.16]} />
         <meshStandardMaterial color={NEUTRAL_COLORS.frame} roughness={0.6} metalness={0.2} />
       </mesh>
       <mesh position={[0, NORTH_GLAZING.height - 0.06, -7.9]} name="north_head">
         <boxGeometry args={[NORTH_GLAZING.to - NORTH_GLAZING.from, 0.12, 0.18]} />
         <meshStandardMaterial color={NEUTRAL_COLORS.frame} roughness={0.6} metalness={0.2} />
       </mesh>
-      <group name="sliding_door" position={[door.from, 0, -7.9]}>
-        <mesh position={[(door.to - door.from) / 2, door.height / 2, 0]} name="sliding_door_leaf">
-          <boxGeometry args={[door.to - door.from, door.height, 0.05]} />
+      <mesh position={[door.from, door.height / 2, -7.9]} name="deck_gate_jamb_left">
+        <boxGeometry args={[0.12, door.height, 0.16]} />
+        <meshStandardMaterial color={NEUTRAL_COLORS.frame} roughness={0.55} metalness={0.25} />
+      </mesh>
+      <mesh position={[door.to, door.height / 2, -7.9]} name="deck_gate_jamb_right">
+        <boxGeometry args={[0.12, door.height, 0.16]} />
+        <meshStandardMaterial color={NEUTRAL_COLORS.frame} roughness={0.55} metalness={0.25} />
+      </mesh>
+      <group name="sliding_door" position={[door.from - doorWidth * 0.85, 0, -7.82]}>
+        <mesh position={[doorWidth / 2, door.height / 2, 0]} name="sliding_door_leaf">
+          <boxGeometry args={[doorWidth, door.height, 0.05]} />
           <meshPhysicalMaterial
             color={NEUTRAL_COLORS.glass}
             transparent
@@ -304,14 +316,14 @@ function GlazedNorthWall({ door }) {
           />
         </mesh>
         <mesh
-          position={[(door.to - door.from) / 2, door.height / 2, 0.04]}
+          position={[doorWidth / 2, door.height / 2, 0.04]}
           name="sliding_door_frame"
         >
-          <boxGeometry args={[door.to - door.from + 0.1, 0.09, 0.1]} />
+          <boxGeometry args={[doorWidth + 0.1, 0.09, 0.1]} />
           <meshStandardMaterial color={NEUTRAL_COLORS.frame} roughness={0.55} metalness={0.25} />
         </mesh>
         <mesh
-          position={[door.to - door.from - 0.22, door.height * 0.45, 0.08]}
+          position={[doorWidth - 0.22, door.height * 0.45, 0.08]}
           name="sliding_door_handle"
         >
           <boxGeometry args={[0.05, 0.5, 0.05]} />
