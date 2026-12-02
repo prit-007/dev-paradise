@@ -1,18 +1,20 @@
 import { ACCENT_COLORS } from '../data/palette';
+import { toIst } from '../data/timeOfDay';
 
 export const MAX_SIMULTANEOUS_WALKERS = 3;
 
-const NAV_NODES = {
+export const NAV_NODES = {
   leadership_bay: { x: -8.3, z: -2.4 },
   creative_corner: { x: -4.5, z: -2.4 },
   engineering_row: { x: 0.4, z: -2.4 },
   server_bay: { x: 6.9, z: -2.4 },
-  research_lab: { x: -8.6, z: 2.2 },
-  entrance: { x: -5.2, z: 2.2 },
+  research_lab: { x: -8.0, z: 2.2 },
+  research_bench: { x: -8.0, z: 4.6 },
+  entrance: { x: -4.5, z: 2.2 },
   pantry: { x: -1.0, z: 3.6 },
-  cofounder_station: { x: 4.2, z: 2.2 },
+  cofounder_station: { x: 4.5, z: 2.2 },
   communications_desk: { x: 9.6, z: 2.2 },
-  corridor_west: { x: -8.6, z: 0 },
+  corridor_west: { x: -8.0, z: 0 },
   corridor_mid_west: { x: -4.5, z: 0 },
   corridor_table_west: { x: -2.8, z: 0 },
   corridor_aisle_south: { x: 0.0, z: 2.05 },
@@ -28,7 +30,8 @@ const NAV_EDGES = {
   creative_corner: ['corridor_mid_west'],
   engineering_row: ['corridor_table_west', 'corridor_table_east'],
   server_bay: ['corridor_mid_east'],
-  research_lab: ['corridor_west'],
+  research_lab: ['corridor_west', 'research_bench'],
+  research_bench: ['research_lab'],
   entrance: ['corridor_mid_west'],
   pantry: ['corridor_aisle_south'],
   cofounder_station: ['corridor_mid_east'],
@@ -44,9 +47,78 @@ const NAV_EDGES = {
   campfire_lounge: ['deck_door'],
 };
 
-const DESTINATIONS = ['pantry', 'campfire_lounge', 'entrance', 'communications_desk', 'leadership_bay'];
+export const GAIT_PROFILES = {
+  'rajvi-adesara': { armSwing: 0.35, strideLength: 0.42, headTilt: 0.02, speed: 1.25 },
+  'vivek-khunt': { armSwing: 0.52, strideLength: 0.5, headTilt: -0.06, speed: 1.55 },
+  'meet-parekh': { armSwing: 0.44, strideLength: 0.46, headTilt: 0.04, speed: 1.2 },
+  'samarth-mehta': { armSwing: 0.48, strideLength: 0.48, headTilt: 0.03, speed: 1.35 },
+  'nilay-dhandhukiya': { armSwing: 0.32, strideLength: 0.38, headTilt: -0.02, speed: 1.1 },
+  'bhargav-bhagiya': { armSwing: 0.5, strideLength: 0.48, headTilt: 0.0, speed: 1.48 },
+  'prit-vasani': { armSwing: 0.28, strideLength: 0.44, headTilt: 0.01, speed: 1.3 },
+};
+
+export const SIGNATURE_LOOP_TARGETS = {
+  'rajvi-adesara': 'entrance',
+  'vivek-khunt': 'pantry',
+  'meet-parekh': 'campfire_lounge',
+  'samarth-mehta': 'corridor_aisle_south',
+  'nilay-dhandhukiya': 'research_bench',
+  'bhargav-bhagiya': 'pantry',
+  'prit-vasani': 'campfire_lounge',
+};
+
+export const WEEKDAY_SCHEDULE = [
+  { id: 'early_arrival', startMin: 390, durationMin: 5, zone: 'entrance', who: ['rajvi-adesara', 'prit-vasani'] },
+  { id: 'coffee_huddle_am', startMin: 630, durationMin: 6, zone: 'pantry', who: ['vivek-khunt', 'bhargav-bhagiya', 'meet-parekh'] },
+  { id: 'reading_break', startMin: 690, durationMin: 15, zone: 'research_lab', who: ['nilay-dhandhukiya'] },
+  { id: 'lunch', startMin: 780, durationMin: 20, zone: 'corridor_aisle_south', who: ['samarth-mehta', 'prit-vasani'] },
+  { id: 'coffee_huddle_pm', startMin: 930, durationMin: 5, zone: 'pantry', who: ['rajvi-adesara', 'samarth-mehta', 'vivek-khunt'] },
+  { id: 'standup', startMin: 990, durationMin: 10, zone: 'corridor_aisle_south', who: ['rajvi-adesara', 'meet-parekh', 'nilay-dhandhukiya', 'prit-vasani'] },
+  {
+    id: 'campfire_jam',
+    startMin: 1110,
+    durationMin: 20,
+    zone: 'campfire_lounge',
+    who: [
+      'rajvi-adesara',
+      'vivek-khunt',
+      'bhargav-bhagiya',
+      'meet-parekh',
+      'samarth-mehta',
+      'nilay-dhandhukiya',
+      'prit-vasani',
+    ],
+  },
+  { id: 'walk_back', startMin: 1170, durationMin: 10, zone: 'campfire_lounge', who: ['samarth-mehta', 'nilay-dhandhukiya'] },
+  { id: 'night_shift', startMin: 1260, durationMin: 540, zone: 'station', who: ['vivek-khunt', 'prit-vasani'] },
+];
+
+export const CAMPFIRE_JAM_SPOTS = {
+  'rajvi-adesara': { x: 8.8, z: -10.8 },
+  'vivek-khunt': { x: 12.2, z: -10.8 },
+  'bhargav-bhagiya': { x: 12.6, z: -12.4 },
+  'meet-parekh': { x: 8.6, z: -12.4 },
+  'samarth-mehta': { x: 10.5, z: -13.9 },
+  'nilay-dhandhukiya': { x: 9.2, z: -13.7 },
+  'prit-vasani': { x: 11.8, z: -13.7 },
+};
+
+const MEETUP_SPOTS = {
+  'rajvi-adesara': { x: -2.2, z: 0 },
+  'vivek-khunt': { x: -1.2, z: -1.42 },
+  'meet-parekh': { x: 0.0, z: -1.42 },
+  'bhargav-bhagiya': { x: 1.2, z: -1.42 },
+  'samarth-mehta': { x: -1.2, z: 1.42 },
+  'nilay-dhandhukiya': { x: 0.0, z: 1.42 },
+  'prit-vasani': { x: 1.2, z: 1.42 },
+};
 
 const activeWalkers = new Set();
+
+export const seededRandom = (seed) => {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
 
 export function requestWalkSlot(characterId) {
   if (activeWalkers.has(characterId)) {
@@ -71,6 +143,34 @@ export function activeWalkerCount() {
 
 export function clearWalkSlots() {
   activeWalkers.clear();
+}
+
+export function getScheduledEvent(date = new Date()) {
+  const ist = toIst(date);
+  const day = ist.getDay();
+  const total = ist.getHours() * 60 + ist.getMinutes();
+
+  if (day === 0 || day === 6) {
+    if (total >= 1050) {
+      return { id: 'weekend_campfire', zone: 'campfire_lounge', who: ['vivek-khunt', 'bhargav-bhagiya'] };
+    }
+    if (total >= 540 && total < 1020) {
+      return { id: 'weekend_work', zone: 'station', who: ['vivek-khunt', 'bhargav-bhagiya'] };
+    }
+    return null;
+  }
+
+  if (total < 360 || total >= 1260) {
+    return { id: 'night_shift', zone: 'station', who: ['vivek-khunt', 'prit-vasani'] };
+  }
+
+  for (const event of WEEKDAY_SCHEDULE) {
+    if (total >= event.startMin && total < event.startMin + event.durationMin) {
+      return event;
+    }
+  }
+
+  return null;
 }
 
 export function findNavPath(fromZone, toZone) {
@@ -102,14 +202,13 @@ export function findNavPath(fromZone, toZone) {
 
 export function buildCorridorBreakPath(station, origin, seed = 0) {
   const fromZone = NAV_NODES[station.zone] ? station.zone : 'corridor_aisle_south';
-  const candidates = DESTINATIONS.filter((zone) => zone !== fromZone);
-  const targetZone =
-    station.zone === 'server_bay' || station.zone === 'communications_desk'
-      ? 'campfire_lounge'
-      : candidates[Math.abs(Math.floor(seed)) % candidates.length] ?? 'pantry';
+  const signatureTarget = SIGNATURE_LOOP_TARGETS[station.occupant] ?? 'pantry';
+  const targetZone = signatureTarget === fromZone ? 'pantry' : signatureTarget;
 
   const outbound = findNavPath(fromZone, targetZone);
   const inbound = [...outbound].reverse().slice(1);
+  const gait = GAIT_PROFILES[station.occupant] ?? { speed: 1.35 };
+  const jitter = 0.8 + seededRandom(seed) * 0.4;
 
   return {
     points: [
@@ -118,31 +217,27 @@ export function buildCorridorBreakPath(station, origin, seed = 0) {
       ...inbound,
       { x: origin.x, z: origin.z },
     ],
-    speed: 1.35,
+    speed: gait.speed * jitter,
     arrivalState: station.posture === 'seated' ? 'idle_sit' : 'idle_stand',
   };
 }
 
-const MEETUP_SPOTS = {
-  'rajvi-adesara': { x: -2.2, z: 0 },
-  'vivek-khunt': { x: -1.2, z: -1.35 },
-  'meet-parekh': { x: 0.0, z: -1.35 },
-  'bhargav-bhagiya': { x: 1.2, z: -1.35 },
-  'samarth-mehta': { x: -1.2, z: 1.35 },
-  'nilay-dhandhukiya': { x: 0.0, z: 1.35 },
-  'prit-vasani': { x: 1.2, z: 1.35 },
-};
-
 export function isMeetupActive(date = new Date()) {
-  const minutes = date.getMinutes();
-  return minutes < 3;
+  const event = getScheduledEvent(date);
+  return event?.id === 'standup' || event?.id === 'campfire_jam';
 }
 
-export function meetupPathFor(characterId, station, origin) {
+export function meetupPathFor(characterId, station, origin, date = new Date()) {
+  const event = getScheduledEvent(date);
+  const isJam = event?.id === 'campfire_jam';
   const fromZone = NAV_NODES[station.zone] ? station.zone : 'corridor_aisle_south';
-  const spot = MEETUP_SPOTS[characterId] ?? { x: -2.4, z: 0 };
-  const outbound = findNavPath(fromZone, 'corridor_aisle_south');
+  const targetNode = isJam ? 'campfire_lounge' : 'corridor_aisle_south';
+  const spot = isJam
+    ? CAMPFIRE_JAM_SPOTS[characterId] ?? { x: 10.5, z: -10.5 }
+    : MEETUP_SPOTS[characterId] ?? { x: -2.4, z: 0 };
+  const outbound = findNavPath(fromZone, targetNode);
   const inbound = [...outbound].reverse().slice(1);
+  const gait = GAIT_PROFILES[characterId] ?? { speed: 1.35 };
 
   return {
     points: [
@@ -152,7 +247,7 @@ export function meetupPathFor(characterId, station, origin) {
       ...inbound,
       { x: origin.x, z: origin.z },
     ],
-    speed: 1.35,
+    speed: gait.speed,
     arrivalState: station.posture === 'seated' ? 'idle_sit' : 'idle_stand',
   };
 }

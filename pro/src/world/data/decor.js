@@ -29,7 +29,7 @@ export const DECOR_ITEMS = [
     size: [2.4, 1.1, 0.16],
     color: NEUTRAL_COLORS.wall,
   }),
-  item('entrance_sign', 'entrance', 'sign', [-5.2, 1.15, 4.0], {
+  item('entrance_sign', 'entrance', 'sign', [-5.55, 1.48, 4.54], {
     size: [2.2, 0.75, 0.1],
     color: '#39424e',
     emissive: ACCENT_COLORS.teal,
@@ -44,7 +44,7 @@ export const DECOR_ITEMS = [
     size: [0.6, 1.2, 0.6],
     color: '#4f7a5b',
   }),
-  item('entrance_mat', 'entrance', 'welcome_mat', [-5.2, 0.015, 6.95], {
+  item('entrance_mat', 'entrance', 'welcome_mat', [-5.2, 0.015, 6.45], {
     size: [1.65, 0.02, 0.95],
     color: '#39424e',
     emissive: ACCENT_COLORS.teal,
@@ -158,7 +158,7 @@ export const DECOR_ITEMS = [
     size: [1, 1.2, 0.6],
     color: '#454c55',
   }),
-  item('server_plant', 'server_bay', 'plant', [4.9, 0, -2.3], {
+  item('server_plant', 'server_bay', 'plant', [5.15, 0, -2.3], {
     asset: 'potted_plant',
     size: [0.6, 1.2, 0.6],
     color: '#4f7a5b',
@@ -236,8 +236,8 @@ export const DECOR_ITEMS = [
     size: [0.7, 1.1, 0.5],
     color: NEUTRAL_COLORS.timber,
   }),
-  item('communications_screen', 'communications_desk', 'stage_screen', [10.4, 1.35, 1.85], {
-    size: [2.0, 1.2, 0.09],
+  item('communications_screen', 'communications_desk', 'stage_screen', [10.4, 1.45, 1.85], {
+    size: [2.6, 1.5, 0.1],
     color: '#111820',
     emissive: ACCENT_COLORS.teal,
   }),
@@ -286,13 +286,13 @@ export const DECOR_ITEMS = [
   // Co-founder tech bay -----------------------------------------------------
   item('cofounder_monitor_wall', 'cofounder_station', 'monitor_wall', [1.22, 0.2, 4.6], {
     rotation: Math.PI / 2,
-    size: [2.6, 1.05, 0.08],
+    size: [3.2, 1.35, 0.08],
     color: '#111820',
     emissive: ACCENT_COLORS.teal,
   }),
-  item('cofounder_rgb_strip', 'cofounder_station', 'rgb_strip', [1.28, 1.3, 4.6], {
+  item('cofounder_rgb_strip', 'cofounder_station', 'rgb_strip', [1.28, 1.58, 4.6], {
     rotation: Math.PI / 2,
-    size: [2.6, 0.08, 0.06],
+    size: [3.2, 0.08, 0.06],
     color: ACCENT_COLORS.teal,
     emissive: ACCENT_COLORS.teal,
   }),
@@ -353,6 +353,22 @@ export const DECOR_ITEMS = [
     size: [1.25, 0.45, 1.25],
     color: NEUTRAL_COLORS.timber,
   }),
+  item('pantry_fruit_bowl', 'pantry', 'fruit_bowl', [-1.22, 0.45, 4.55], {
+    size: [0.34, 0.14, 0.34],
+    color: '#e07a3f',
+  }),
+  item('pantry_snack_jar', 'pantry', 'snack_jar', [-0.82, 0.45, 4.88], {
+    size: [0.22, 0.26, 0.22],
+    color: '#d9a441',
+  }),
+  item('pantry_cup_a', 'pantry', 'coffee_cup', [-1.15, 0.45, 4.92], {
+    size: [0.13, 0.15, 0.13],
+    color: '#e2e8f0',
+  }),
+  item('pantry_cup_b', 'pantry', 'coffee_cup', [-0.8, 0.45, 4.52], {
+    size: [0.13, 0.15, 0.13],
+    color: '#cbd5e1',
+  }),
 
   // Central circulation -----------------------------------------------------
   item('central_table', 'circulation', 'meeting_table', [0, 0.72, 0], {
@@ -376,39 +392,39 @@ export const DECOR_ITEMS = [
     color: NEUTRAL_COLORS.metal,
   }),
   item('central_table_laptop', 'circulation', 'laptop', [-0.6, 0.82, 0.15], {
-    size: [0.42, 0.04, 0.28],
+    size: [0.58, 0.05, 0.38],
     color: '#39424e',
     emissive: ACCENT_COLORS.teal,
   }),
-  item('central_chair_a', 'circulation', 'chair', [-1.2, 0, 1.35], {
+  item('central_chair_a', 'circulation', 'chair', [-1.2, 0, 1.42], {
     asset: 'chair',
     rotation: Math.PI,
     size: [0.44, 1.03, 0.44],
     color: '#8d949c',
   }),
-  item('central_chair_b', 'circulation', 'chair', [0, 0, 1.35], {
+  item('central_chair_b', 'circulation', 'chair', [0, 0, 1.42], {
     asset: 'chair',
     rotation: Math.PI,
     size: [0.44, 1.03, 0.44],
     color: '#8d949c',
   }),
-  item('central_chair_c', 'circulation', 'chair', [1.2, 0, 1.35], {
+  item('central_chair_c', 'circulation', 'chair', [1.2, 0, 1.42], {
     asset: 'chair',
     rotation: Math.PI,
     size: [0.44, 1.03, 0.44],
     color: '#8d949c',
   }),
-  item('central_chair_d', 'circulation', 'chair', [-1.2, 0, -1.35], {
+  item('central_chair_d', 'circulation', 'chair', [-1.2, 0, -1.42], {
     asset: 'chair',
     size: [0.44, 1.03, 0.44],
     color: '#8d949c',
   }),
-  item('central_chair_e', 'circulation', 'chair', [0, 0, -1.35], {
+  item('central_chair_e', 'circulation', 'chair', [0, 0, -1.42], {
     asset: 'chair',
     size: [0.44, 1.03, 0.44],
     color: '#8d949c',
   }),
-  item('central_chair_f', 'circulation', 'chair', [1.2, 0, -1.35], {
+  item('central_chair_f', 'circulation', 'chair', [1.2, 0, -1.42], {
     asset: 'chair',
     size: [0.44, 1.03, 0.44],
     color: '#8d949c',

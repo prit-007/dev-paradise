@@ -24,10 +24,12 @@ import {
 } from '../characters/fallbacks/proceduralMotion';
 import {
   buildCorridorBreakPath,
+  GAIT_PROFILES,
   isMeetupActive,
   meetupPathFor,
   releaseWalkSlot,
   requestWalkSlot,
+  seededRandom,
 } from '../ambient/scheduler';
 import { useQueryFlag } from './useScrollProgress';
 
@@ -308,6 +310,7 @@ export default function Character({ station }) {
   const rootGroup = useRef(null);
   const body = useRef(null);
   const activeClipRef = useRef(null);
+  const transitionBounceRef = useRef(0);
 
   const isSeated = station.posture === 'seated';
   const basePos = useMemo(() => {
@@ -458,7 +461,11 @@ export default function Character({ station }) {
     const initialAction = actions[initialClip];
 
     if (initialAction) {
-      initialAction.reset().play();
+      const clipDuration = initialAction.getClip()?.duration ?? 1;
+      const startOffset = seededRandom(station.position.x * 13 + station.position.z * 7) * clipDuration;
+      initialAction.reset();
+      initialAction.time = startOffset;
+      initialAction.play();
       activeClipRef.current = initialClip;
       mixer.update(0.016);
     }
@@ -467,7 +474,7 @@ export default function Character({ station }) {
       mixer.stopAllAction();
       releaseWalkSlot(character?.id);
     };
-  }, [mixer, actions, character, machine]);
+  }, [mixer, actions, character, machine, station.position.x, station.position.z]);
 
   const motion = useMemo(
     () => createProceduralMotion(character?.procedural ?? 'typing', { seed: station.position.x * 7 + station.position.z }),
@@ -519,7 +526,24 @@ export default function Character({ station }) {
 
     if (prevState === 'walk' && currentState !== 'walk') {
       releaseWalkSlot(character.id);
+      transitionBounceRef.current = 0.25;
+    } else if (prevState !== currentState) {
+      transitionBounceRef.current = 0.2;
     }
+
+    if (transitionBounceRef.current > 0) {
+      transitionBounceRef.current = Math.max(0, transitionBounceRef.current - dt);
+      const bounce = Math.sin((transitionBounceRef.current / 0.25) * Math.PI) * 0.04;
+      body.current.scale.set(
+        CHARACTER_SCALE * (1 + bounce),
+        CHARACTER_SCALE * (1 - bounce * 0.8),
+        CHARACTER_SCALE * (1 + bounce)
+      );
+    } else {
+      body.current.scale.setScalar(CHARACTER_SCALE);
+    }
+
+    const gait = GAIT_PROFILES[character.id] ?? { armSwing: 0.45, strideLength: 0.45, headTilt: 0 };
 
     const walkClip = character.body === 'female' ? 'Walk_Formal_Loop' : 'Walk_Loop';
     const baseStateClip =
@@ -574,7 +598,7 @@ export default function Character({ station }) {
       if (hasMixerClip) {
         body.current.position.set(0, (seatedNow ? 0.045 : 0) + breathing, seatedNow ? 0.3 : 0);
         if (bones.Head) {
-          bones.Head.rotation.x += targets.head[0] * 0.6;
+          bones.Head.rotation.x += targets.head[0] * 0.6 + gait.headTilt;
           bones.Head.rotation.y += targets.head[1] * 0.6;
         }
         if (currentState === 'work_sit' && bones.lowerarm_r) {

@@ -131,11 +131,11 @@ export const GLASS_DOORS = [
 
 export const ENTRANCE_CANOPY = {
   id: 'entrance_canopy',
-  from: BUILDING.entranceGap.from,
-  to: BUILDING.entranceGap.to,
+  from: -6.7,
+  to: -3.7,
   depth: 1.5,
   height: 2.75,
-  postOffset: 0.16,
+  postOffset: 0.12,
 };
 
 export const ROOF_ELEMENTS = {

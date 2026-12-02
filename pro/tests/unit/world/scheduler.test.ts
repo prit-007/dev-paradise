@@ -1,16 +1,22 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  CAMPFIRE_JAM_SPOTS,
   MAX_SIMULTANEOUS_WALKERS,
+  WEEKDAY_SCHEDULE,
   activeWalkerCount,
   buildCorridorBreakPath,
   clearWalkSlots,
+  getScheduledEvent,
   releaseWalkSlot,
   requestWalkSlot,
   rgbStripAccent,
   serverLedIntensity,
 } from '@/world/ambient/scheduler';
 import { ACCENT_COLORS } from '@/world/data/palette';
-import { stationById } from '@/world/data/stations';
+import { stationById, stations } from '@/world/data/stations';
+import { CAMPFIRE_DECK } from '@/world/data/campus';
+
+const ist = (time: string) => new Date(`2026-11-30T${time}:00+05:30`);
 
 describe('ambient corridor scheduler and team quirks', () => {
   beforeEach(() => {
@@ -29,23 +35,51 @@ describe('ambient corridor scheduler and team quirks', () => {
     expect(requestWalkSlot('nilay-dhandhukiya')).toBe(true);
   });
 
-  it('routes break paths through the central corridor and deck passage', () => {
-    const server = stationById.get('server');
-    const deckPath = buildCorridorBreakPath(server, server.position);
-    expect(deckPath.points.some((point) => point.z === 0)).toBe(true);
-    expect(deckPath.points.some((point) => point.x === 10.55)).toBe(true);
-    expect(deckPath.points[deckPath.points.length - 1]).toEqual({
-      x: server.position.x,
-      z: server.position.z,
-    });
+  it('routes every walker path clear of the central table and lounge furniture', () => {
+    for (const station of stations.filter((s) => s.occupant)) {
+      const origin = station.standPosition ?? station.position;
+      const path = buildCorridorBreakPath(station, origin, 42);
+      expect(path.points.length).toBeGreaterThanOrEqual(2);
+      expect(path.points[path.points.length - 1]).toEqual({ x: origin.x, z: origin.z });
 
-    const creative = stationById.get('creative');
-    const pantryPath = buildCorridorBreakPath(creative, creative.position);
-    expect(pantryPath.points.some((point) => point.z === 0)).toBe(true);
-    expect(pantryPath.points[pantryPath.points.length - 1]).toEqual({
-      x: creative.position.x,
-      z: creative.position.z,
-    });
+      for (const point of path.points) {
+        const insideCentralTable =
+          Math.abs(point.x) < 1.9 && Math.abs(point.z) < 0.95;
+        expect(insideCentralTable, `${station.id} cuts through central table`).toBe(false);
+      }
+    }
+  });
+
+  it('reproduces schedules and break paths deterministically from a fixed seed', () => {
+    const server = stationById.get('server');
+    const first = buildCorridorBreakPath(server, server.position, 7);
+    const second = buildCorridorBreakPath(server, server.position, 7);
+    expect(first.speed).toBe(second.speed);
+    expect(first.points).toEqual(second.points);
+  });
+
+  it('enforces huddle size (2-3) and pantry cap, 18:35 campfire jam, and 21:00 night shift', () => {
+    for (const event of WEEKDAY_SCHEDULE) {
+      if (event.zone === 'pantry') {
+        expect(event.who.length).toBeGreaterThanOrEqual(2);
+        expect(event.who.length).toBeLessThanOrEqual(3);
+      }
+    }
+
+    const jam = getScheduledEvent(ist('18:35'));
+    expect(jam?.id).toBe('campfire_jam');
+    expect(jam?.who).toHaveLength(7);
+
+    for (const spot of Object.values(CAMPFIRE_JAM_SPOTS)) {
+      expect(spot.x).toBeGreaterThan(CAMPFIRE_DECK.bounds.minX);
+      expect(spot.x).toBeLessThan(CAMPFIRE_DECK.bounds.maxX);
+      expect(spot.z).toBeGreaterThan(CAMPFIRE_DECK.bounds.minZ);
+      expect(spot.z).toBeLessThan(CAMPFIRE_DECK.bounds.maxZ);
+    }
+
+    const night = getScheduledEvent(ist('21:00'));
+    expect(night?.id).toBe('night_shift');
+    expect(night?.who).toEqual(['vivek-khunt', 'prit-vasani']);
   });
 
   it('produces deterministic server LED intensities and two-accent RGB strip output', () => {

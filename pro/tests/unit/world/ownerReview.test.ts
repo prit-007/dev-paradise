@@ -9,9 +9,14 @@ import {
   LANDSCAPING,
   campusHeight,
 } from '@/world/data/campus';
-import { BUILDING } from '@/world/data/building';
+import { BUILDING, ENTRANCE_CANOPY } from '@/world/data/building';
 import { ACCENT_COLORS, FLOOR_FINISHES } from '@/world/data/palette';
 import { cameraPath } from '@/world/scene/cameraPath';
+import { LABEL_ANCHORS } from '@/world/data/labels';
+import { stations } from '@/world/data/stations';
+import { zoneById } from '@/world/data/zones';
+import { ENTRANCE_PATH } from '@/world/data/campus';
+import { decorById } from '@/world/data/decor';
 
 const STUDIO_LEVEL = 0;
 
@@ -178,5 +183,42 @@ describe('owner review of the world route', () => {
     }
 
     expect(blockers).toEqual([]);
+  });
+
+  it('anchors every occupied zone label within 1 m of its station and inside its zone', () => {
+    const stationByZone = new Map(
+      stations.filter((s) => s.occupant).map((s) => [s.zone, s])
+    );
+
+    for (const label of LABEL_ANCHORS) {
+      const zone = zoneById.get(label.zone);
+      expect(zone).toBeTruthy();
+      expect(label.anchor.x).toBeGreaterThanOrEqual(zone.bounds.minX);
+      expect(label.anchor.x).toBeLessThanOrEqual(zone.bounds.maxX);
+      expect(label.anchor.z).toBeGreaterThanOrEqual(zone.bounds.minZ);
+      expect(label.anchor.z).toBeLessThanOrEqual(zone.bounds.maxZ);
+
+      const station = stationByZone.get(label.zone);
+      if (station) {
+        const target = station.standPosition ?? station.position;
+        const dist = Math.hypot(label.anchor.x - target.x, label.anchor.z - target.z);
+        expect(dist, `${label.zone} label too far from station`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('keeps entrance canopy posts outside the entrance path and reception sign flush with counter', () => {
+    const pathMinX = ENTRANCE_PATH.to.x - ENTRANCE_PATH.width / 2;
+    const pathMaxX = ENTRANCE_PATH.to.x + ENTRANCE_PATH.width / 2;
+    const postLeft = ENTRANCE_CANOPY.from + ENTRANCE_CANOPY.postOffset;
+    const postRight = ENTRANCE_CANOPY.to - ENTRANCE_CANOPY.postOffset;
+
+    expect(postLeft).toBeLessThan(pathMinX);
+    expect(postRight).toBeGreaterThan(pathMaxX);
+
+    const counter = decorById.get('entrance_counter');
+    const sign = decorById.get('entrance_sign');
+    const counterBackZ = counter.position.z - counter.size[2] / 2;
+    expect(Math.abs(sign.position.z - counterBackZ)).toBeLessThanOrEqual(0.1);
   });
 });

@@ -516,3 +516,80 @@ Owner: Developer's Paradise Team (Prit Vasani)
 | Owner tests | Seven data/scene owner-review checks (`ownerReview.test.ts`, `world.owner-review.spec.ts`) plus six character checks (`roster.test.ts`, `world.characters.spec.ts`). |
 
 **Approved by.** Agent, ready for owner review.
+
+---
+
+## 2026-12-02 — Phase 3 R3 schedules, placement, campfire jam, and physical detail
+
+**Decision.** Added IST weekday/weekend schedules (`WEEKDAY_SCHEDULE`, `getScheduledEvent`, `seededRandom`, huddle cap of `2–3`, `18:30` campfire jam, `21:00` night shift), unique signature walk loops and gait profiles (`GAIT_PROFILES`, `SIGNATURE_LOOP_TARGETS`), rising musical notes and sparks over the campfire, flush reception sign/mat/canopy clearance, and larger TVs, station monitors, laptops, and pantry food/coffee props.
+
+| Item | Outcome |
+|---|---|
+| Schedules & gaits | `scheduler.js` drives weekday/weekend IST events, seeded randomized clip offsets, and gendered/role gait profiles (`Character.jsx`). |
+| Placement & clearance | `ENTRANCE_CANOPY` widened (`-6.7` to `-3.7`), `entrance_sign` flush on reception counter, `LABEL_ANCHORS` derived from station positions, `central_chair_a..f` aligned to `z = ±1.42`. |
+| Ambient physical detail | Enlarged `communications_screen`, `cofounder_monitor_wall`, `central_table_laptop`, and `StationFurniture` monitors (`scale={1.2}`); added `pantry_fruit_bowl`, `pantry_snack_jar`, and `pantry_cup_a/b` (respecting the `4–12` items/zone rule). |
+
+### Station & Home Positions (`src/world/data/stations.js`)
+
+| Character | Station ID | Zone | Home Position (`x, z`) | Stand Position (`x, y, z`) | Posture |
+|---|---|---|---|---|---|
+| Rajvi Adesara | `leadership` | `leadership_bay` | `(-9.4, -5.6)` | `(-10.9, 0, -6.9)` | `standing` |
+| Vivek Khunt | `engineering_a` | `engineering_row` | `(0.4, -5.6)` | — | `seated` |
+| Meet Parekh | `creative` | `creative_corner` | `(-4.5, -5.6)` | — | `seated` |
+| Samarth Mehta | `communications` | `communications_desk` | `(9.9, 5.6)` | `(9.6, 0.18, 2.55)` | `standing` |
+| Nilay Dhandhukiya | `research` | `research_lab` | `(-9.4, 5.6)` | `(-10.0, 0, 4.6)` | `standing` |
+| Prit Vasani | `cofounder` | `cofounder_station` | `(2.9, 4.6)` | `(3.15, 0, 4.35)` | `standing` |
+| Bhargav Bhagiya | `server` | `server_bay` | `(6.9, -5.5)` | — | `seated` |
+| — | `campfire` | `campfire_lounge` | `(10.5, -10.6)` | — | `standing` |
+
+### Navigation Graph (`NAV_NODES` & `NAV_EDGES` in `src/world/ambient/scheduler.js`)
+
+Walkers pathfind via BFS (`findNavPath`) across corridor-aligned waypoints so no character cuts through desks or partitions:
+
+- **Zone nodes:** `leadership_bay (-8.3, -2.4)`, `creative_corner (-4.5, -2.4)`, `engineering_row (0.4, -2.4)`, `server_bay (6.9, -2.4)`, `research_lab (-8.0, 2.2)`, `research_bench (-8.0, 4.6)`, `entrance (-4.5, 2.2)`, `pantry (-1.0, 3.6)`, `cofounder_station (4.5, 2.2)`, `communications_desk (9.6, 2.2)`.
+- **Corridor & Deck nodes:** `corridor_west (-8.0, 0)`, `corridor_mid_west (-4.5, 0)`, `corridor_table_west (-2.8, 0)`, `corridor_aisle_south (0.0, 2.05)`, `corridor_table_east (2.8, 0)`, `corridor_mid_east (4.5, 0)`, `corridor_east (10.55, 0)`, `deck_door (10.55, -8.2)`, `campfire_lounge (10.55, -10.2)`.
+
+### Individual Gait Profiles & Signature Walk Loops (`GAIT_PROFILES`, `SIGNATURE_LOOP_TARGETS`)
+
+Each break walk (`buildCorridorBreakPath`) travels from the character's home position through `NAV_NODES` to their signature target and back, with `±20%` seeded speed jitter (`0.8 + seededRandom(seed) * 0.4`), capped at `MAX_SIMULTANEOUS_WALKERS = 3`:
+
+| Character | Signature Target Node | Speed (`m/s`) | Arm Swing | Stride | Head Tilt |
+|---|---|---|---|---|---|
+| `rajvi-adesara` | `entrance` | `1.25` | `0.35` | `0.42` | `0.02` |
+| `vivek-khunt` | `pantry` | `1.55` | `0.52` | `0.50` | `-0.06` |
+| `meet-parekh` | `campfire_lounge` | `1.20` | `0.44` | `0.46` | `0.04` |
+| `samarth-mehta` | `corridor_aisle_south` | `1.35` | `0.48` | `0.48` | `0.03` |
+| `nilay-dhandhukiya` | `research_bench` | `1.10` | `0.32` | `0.38` | `-0.02` |
+| `bhargav-bhagiya` | `pantry` | `1.48` | `0.50` | `0.48` | `0.00` |
+| `prit-vasani` | `campfire_lounge` | `1.30` | `0.28` | `0.44` | `0.01` |
+
+### IST Schedule, Meetup Spots & Campfire Jam (`WEEKDAY_SCHEDULE`, `CAMPFIRE_JAM_SPOTS`, `MEETUP_SPOTS`)
+
+| IST Time | Event ID | Zone | Participants | Duration |
+|---|---|---|---|---|
+| `06:30` | `early_arrival` | `entrance` | `rajvi-adesara`, `prit-vasani` | `5 min` |
+| `10:30` | `coffee_huddle_am` | `pantry` | `vivek-khunt`, `bhargav-bhagiya`, `meet-parekh` | `6 min` |
+| `11:30` | `reading_break` | `research_lab` | `nilay-dhandhukiya` | `15 min` |
+| `13:00` | `lunch` | `corridor_aisle_south` | `samarth-mehta`, `prit-vasani` | `20 min` |
+| `15:30` | `coffee_huddle_pm` | `pantry` | `rajvi-adesara`, `samarth-mehta`, `vivek-khunt` | `5 min` |
+| `16:30` | `standup` | `corridor_aisle_south` | `rajvi-adesara`, `meet-parekh`, `nilay-dhandhukiya`, `prit-vasani` | `10 min` |
+| `18:30` | `campfire_jam` | `campfire_lounge` | All 7 (`rajvi`, `vivek`, `bhargav`, `meet`, `samarth`, `nilay`, `prit`) | `20 min` |
+| `19:30` | `walk_back` | `campfire_lounge` | `samarth-mehta`, `nilay-dhandhukiya` | `10 min` |
+| `21:00–05:59` | `night_shift` | `station` | `vivek-khunt`, `prit-vasani` | `540 min` |
+| Sat–Sun `09:00–16:59` | `weekend_work` | `station` | `vivek-khunt`, `bhargav-bhagiya` | — |
+| Sat–Sun `17:30+` | `weekend_campfire` | `campfire_lounge` | `vivek-khunt`, `bhargav-bhagiya` | — |
+
+- **Standup spots (`MEETUP_SPOTS` around central table):** `rajvi (-2.2, 0)`, `vivek (-1.2, -1.42)`, `meet (0, -1.42)`, `bhargav (1.2, -1.42)`, `samarth (-1.2, 1.42)`, `nilay (0, 1.42)`, `prit (1.2, 1.42)`.
+- **Campfire jam spots (`CAMPFIRE_JAM_SPOTS` around pit):** `rajvi (8.8, -10.8)`, `vivek (12.2, -10.8)`, `bhargav (12.6, -12.4)`, `meet (8.6, -12.4)`, `samarth (10.5, -13.9)`, `nilay (9.2, -13.7)`, `prit (11.8, -13.7)`.
+
+### Character State Machine & Animation Loops (`src/world/characters/stateMachine.js`, `Character.jsx`)
+
+- **Cross-fade:** `CROSS_FADE_SECONDS = 0.4 s` between clips; each character starts with a deterministic `seededRandom` clip phase offset so adjacent characters never move in lockstep.
+- **State loop table (`STATE_TABLE`):**
+  - `idle_stand` (`min 5 s`) → `work_stand` | `break_stand` | `walk`
+  - `work_stand` (`min 9 s`) → `idle_stand` | `break_stand` | `walk`
+  - `break_stand` (`min 9 s`) → `idle_stand` | `walk`
+  - `idle_sit` (`min 6 s`) → `work_sit` | `break_sit`
+  - `work_sit` (`min 11 s`) → `idle_sit` | `break_sit`
+  - `break_sit` (`min 14 s`) → `idle_sit` | `walk`
+  - `walk` (`min 0.5 s`) → `idle_stand` | `idle_sit` | `work_stand` | `work_sit` | `break_sit` | `break_stand`

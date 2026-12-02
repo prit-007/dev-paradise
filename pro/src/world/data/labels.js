@@ -18,21 +18,24 @@ const HEIGHTS = {
   campfire_lounge: 2.2,
 };
 
-const occupantByZone = new Map(
+const stationByZone = new Map(
   stations
     .filter((station) => station.occupant)
-    .map((station) => [station.zone, rosterByStation.get(station.id)?.name ?? null])
+    .map((station) => [station.zone, station])
 );
 
 export const LABEL_ANCHORS = zones.map((zone) => {
-  const occupant = occupantByZone.get(zone.id);
+  const station = stationByZone.get(zone.id);
+  const occupant = station ? rosterByStation.get(station.id)?.name ?? null : null;
+  const anchorPos = station ? station.standPosition ?? station.position : zone.anchor;
+
   return {
     id: `label_${zone.id}`,
     zone: zone.id,
     text: zone.name,
     hoverText: occupant ? `${zone.name} · ${occupant}` : zone.name,
-    anchor: { x: zone.anchor.x, z: zone.anchor.z },
-    position: [zone.anchor.x, HEIGHTS[zone.id] ?? 2, zone.anchor.z],
+    anchor: { x: anchorPos.x, z: anchorPos.z },
+    position: [anchorPos.x, HEIGHTS[zone.id] ?? 2, anchorPos.z],
     visibleByDefault: false,
   };
 });

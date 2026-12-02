@@ -356,19 +356,20 @@ function StationFurniture({ station, showHelpers }) {
               asset={monitor.asset}
               position={pos}
               rotation={angle + Math.PI}
+              scale={1.2}
               color={monitor.color}
               name={`monitor_${station.id}${suffix}`}
             />
             <mesh
               position={[
                 pos[0] + station.facing.x * 0.06,
-                pos[1] + 0.16,
+                pos[1] + 0.19,
                 pos[2] + station.facing.z * 0.06,
               ]}
               rotation={[0, angle, 0]}
               name={`screen_${station.id}${suffix}`}
             >
-              <planeGeometry args={[0.44, 0.26]} />
+              <planeGeometry args={[0.54, 0.32]} />
               <meshStandardMaterial
                 ref={index === 0 ? screenMaterial : undefined}
                 color="#0b1118"

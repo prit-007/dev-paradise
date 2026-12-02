@@ -503,6 +503,45 @@ function Campfire({ day }) {
     }
   });
 
+  const noteRefs = useRef([]);
+  const emberRefs = useRef([]);
+  const notes = useMemo(
+    () =>
+      Array.from({ length: 6 }, (_, index) => ({
+        phase: index * 1.15,
+        radius: 0.9 + (index % 3) * 0.45,
+        color: index % 2 === 0 ? ACCENT_COLORS.amber : ACCENT_COLORS.teal,
+      })),
+    []
+  );
+
+  useFrame((state) => {
+    const time = state.clock.elapsedTime;
+    notes.forEach((note, index) => {
+      const mesh = noteRefs.current[index];
+      if (!mesh) return;
+      const life = ((time * 0.5 + note.phase) % 2) / 2;
+      const angle = note.phase + time * 0.4;
+      mesh.position.set(
+        Math.cos(angle) * note.radius,
+        0.7 + life * 1.6,
+        Math.sin(angle) * note.radius
+      );
+      mesh.scale.setScalar((1 - life) * 0.9 + 0.15);
+      mesh.material.opacity = (1 - life) * (0.4 + glow * 0.5);
+    });
+    emberRefs.current.forEach((mesh, index) => {
+      if (!mesh) return;
+      const life = ((time * 0.7 + index * 0.37) % 2) / 2;
+      mesh.position.set(
+        Math.sin(time * 2 + index) * 0.28,
+        0.35 + life * 1.4,
+        Math.cos(time * 1.7 + index) * 0.28
+      );
+      mesh.scale.setScalar((1 - life) * 0.85 + 0.1);
+    });
+  });
+
   const stones = useMemo(() => {
     const ring = [];
     for (let index = 0; index < 9; index += 1) {
@@ -590,6 +629,40 @@ function Campfire({ day }) {
           />
         </mesh>
       </group>
+      {notes.map((note, index) => (
+        <mesh
+          key={`note_${index}`}
+          ref={(el) => {
+            noteRefs.current[index] = el;
+          }}
+          name={`campfire_note_${index}`}
+        >
+          <octahedronGeometry args={[0.075, 0]} />
+          <meshStandardMaterial
+            color={note.color}
+            emissive={note.color}
+            emissiveIntensity={1.4}
+            transparent
+            opacity={0.7}
+          />
+        </mesh>
+      ))}
+      {Array.from({ length: 6 }, (_, index) => (
+        <mesh
+          key={`ember_${index}`}
+          ref={(el) => {
+            emberRefs.current[index] = el;
+          }}
+          name={`campfire_spark_${index}`}
+        >
+          <sphereGeometry args={[0.035, 6, 6]} />
+          <meshStandardMaterial
+            color="#ffd54f"
+            emissive="#ff9d2f"
+            emissiveIntensity={1.8}
+          />
+        </mesh>
+      ))}
     </group>
   );
 }
