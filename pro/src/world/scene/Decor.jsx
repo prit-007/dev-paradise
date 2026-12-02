@@ -12,6 +12,46 @@ import { rgbStripAccent, serverLedIntensity } from '../ambient/scheduler';
 
 const facingAngle = (facing) => Math.atan2(facing.x, facing.z);
 
+const makeScreenTexture = (variant) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 80;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 128, 80);
+
+  if (variant === 0) {
+    // Code editor lines
+    const widths = [64, 88, 52, 96, 72, 44, 84, 60];
+    widths.forEach((w, i) => {
+      ctx.fillStyle = i % 3 === 0 ? ACCENT_COLORS.amber : ACCENT_COLORS.teal;
+      ctx.fillRect(10 + (i % 2) * 8, 10 + i * 8, w, 4);
+    });
+  } else if (variant === 1) {
+    // Dashboard bars
+    const heights = [26, 42, 34, 54, 46, 38];
+    heights.forEach((h, i) => {
+      ctx.fillStyle = i % 2 === 0 ? ACCENT_COLORS.teal : ACCENT_COLORS.amber;
+      ctx.fillRect(14 + i * 18, 68 - h, 10, h);
+    });
+  } else {
+    // Analytics cards + sparkline
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(10, 10, 50, 24);
+    ctx.fillRect(68, 10, 50, 24);
+    ctx.fillStyle = ACCENT_COLORS.teal;
+    ctx.fillRect(16, 18, 34, 6);
+    ctx.fillStyle = ACCENT_COLORS.amber;
+    ctx.fillRect(74, 18, 28, 6);
+    ctx.fillStyle = ACCENT_COLORS.teal;
+    ctx.fillRect(10, 44, 108, 24);
+  }
+
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+};
+
 const makeSignTexture = (text) => {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
@@ -315,6 +355,12 @@ function StationFurniture({ station, showHelpers }) {
   );
 
   const screenMaterial = useRef(null);
+  const screenTexture = useMemo(() => {
+    const hash = station.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    return makeScreenTexture(hash % 3);
+  }, [station.id]);
+
+  useEffect(() => () => screenTexture.dispose(), [screenTexture]);
 
   useEffect(() => {
     if (!screenMaterial.current) {
@@ -372,9 +418,11 @@ function StationFurniture({ station, showHelpers }) {
               <planeGeometry args={[0.54, 0.32]} />
               <meshStandardMaterial
                 ref={index === 0 ? screenMaterial : undefined}
-                color="#0b1118"
-                emissive={ACCENT_COLORS.teal}
-                emissiveIntensity={0.9}
+                color="#ffffff"
+                map={screenTexture}
+                emissiveMap={screenTexture}
+                emissive="#ffffff"
+                emissiveIntensity={0.85}
                 roughness={0.25}
               />
             </mesh>
@@ -412,12 +460,40 @@ function ScreenFlicker() {
   return null;
 }
 
+function CentralTableProps() {
+  return (
+    <group position={[0, 0.82, 0]} name="central_table_props">
+      <mesh position={[0.45, 0.06, 0.18]} castShadow name="central_mug_a">
+        <cylinderGeometry args={[0.055, 0.045, 0.12, 10]} />
+        <meshStandardMaterial color="#e2e8f0" roughness={0.45} />
+      </mesh>
+      <mesh position={[-0.15, 0.06, -0.22]} castShadow name="central_mug_b">
+        <cylinderGeometry args={[0.055, 0.045, 0.12, 10]} />
+        <meshStandardMaterial color={ACCENT_COLORS.teal} roughness={0.45} />
+      </mesh>
+      <mesh position={[0.85, 0.015, -0.14]} rotation={[0, 0.28, 0]} castShadow name="central_notebook">
+        <boxGeometry args={[0.28, 0.03, 0.2]} />
+        <meshStandardMaterial color="#334155" roughness={0.7} />
+      </mesh>
+      <mesh position={[0.85, 0.032, -0.14]} rotation={[0, 0.28, 0]} name="central_notebook_page">
+        <boxGeometry args={[0.24, 0.008, 0.17]} />
+        <meshStandardMaterial color="#f1f5f9" roughness={0.8} />
+      </mesh>
+      <mesh position={[-0.98, 0.11, -0.22]} castShadow name="central_bottle">
+        <cylinderGeometry args={[0.045, 0.05, 0.22, 10]} />
+        <meshStandardMaterial color="#64748b" roughness={0.35} metalness={0.3} />
+      </mesh>
+    </group>
+  );
+}
+
 export default function Decor({ band = 'day' }) {
   const showHelpers = useQueryFlag('debug');
 
   return (
     <group name="decor">
       <ScreenFlicker />
+      <CentralTableProps />
       {DECOR_ITEMS.map((item) => (
         <DecorProp key={item.id} item={item} band={band} />
       ))}

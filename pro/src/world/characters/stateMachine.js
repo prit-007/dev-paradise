@@ -110,11 +110,15 @@ export function createStateMachine({
   let pending = null;
   let activePath = null;
   let pathProgress = 0;
+  let dwellElapsed = 0;
+  let dwellDone = false;
 
   const enter = (next, config = {}) => {
     state = next;
     elapsed = 0;
     pending = null;
+    dwellElapsed = 0;
+    dwellDone = false;
 
     if (next === 'walk') {
       activePath = config.path ?? null;
@@ -159,6 +163,13 @@ export function createStateMachine({
     get pathProgress() {
       return pathProgress;
     },
+    get isDwelling() {
+      if (state !== 'walk' || !activePath?.dwellSeconds || dwellDone) {
+        return false;
+      }
+      const dwellAt = activePath.dwellAt ?? 0.5;
+      return pathProgress >= dwellAt && dwellElapsed < activePath.dwellSeconds;
+    },
     get position() {
       return state === 'walk' ? interpolatePath(activePath, pathProgress) : null;
     },
@@ -196,9 +207,23 @@ export function createStateMachine({
 
       if (state === 'walk') {
         if (activePath) {
+          const dwellSeconds = activePath.dwellSeconds ?? 0;
+          const dwellAt = activePath.dwellAt ?? 0.5;
           const total = pathLength(activePath);
           const speed = activePath.speed ?? 1.2;
-          pathProgress = total > 0 ? Math.min(1, pathProgress + (step * speed) / total) : 1;
+          const nextProgress =
+            total > 0 ? Math.min(1, pathProgress + (step * speed) / total) : 1;
+
+          if (dwellSeconds > 0 && !dwellDone && nextProgress >= dwellAt) {
+            pathProgress = dwellAt;
+            dwellElapsed += step;
+            if (dwellElapsed >= dwellSeconds) {
+              dwellDone = true;
+            }
+            return state;
+          }
+
+          pathProgress = nextProgress;
 
           if (pathProgress >= 1) {
             const arrival = activePath.arrivalState ?? 'idle_stand';

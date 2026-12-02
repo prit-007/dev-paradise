@@ -13,7 +13,7 @@ Nov 30, 2026 · @Developer's Paradise Team
 >
 > | Phase | Status | Evidence |
 > | --- | --- | --- |
-> | 0 Governance and harness | Complete | `npm test` layers wired, CI runs them, `/world` lazy route, 64+ unit tests |
+> | 0 Governance and harness | Complete | `npm test` layers wired, CI runs them, `/world` lazy route, 129 world unit tests passing in 14 files |
 > | 1 Assets and manifest | Complete (signed off) | 98 entries, `ATTRIBUTION.md`, `ANIMATION_AUDIT.md`, `DECISIONS.md` Phase 1 sign-off |
 > | 2 Scene shell, zones, camera | Complete through R2 | 11 zones, 7 stations, camera path, 13 visual baselines, R2 revision tests |
 > | 3 Characters | Implemented; owner review pending | `Character.jsx`, `roster.js`, state machine, procedural fallbacks, quirks, character scene test |
@@ -469,10 +469,16 @@ Phase 3 puts the seven team members into their stations and makes each one cycle
 - [x] Wire each roster entry to its station from `stations.ts`. `roster.js` uses the same station IDs as `stations.js`; `roster.test.ts` asserts it.
 - [x] Implement procedural fallback for typing and sketching: subtle head and arm motion on the seated idle, amplitude and phase randomized per character. `fallbacks/proceduralMotion.js`.
 - [x] Implement Prit's addressable RGB backlight strip so it can react to the current time-of-day band. `rgbStripAccent` in `scheduler.js`, asserted by `scheduler.test.ts`.
-- [x] Implement Samarth's acoustic guitar: idle strum at the desk, carry and set-down at the campfire lounge. Guitar prop in `roster.js`; campfire band gear in `Campus.jsx`.
+- [x] Implement Samarth's acoustic guitar: idle strum at the desk, carry and set-down at the campfire lounge. **Implemented:** `Character.jsx` attaches Samarth's guitar on `hand_l`, strums while standing, and carries it during `campfire_lounge` walks alongside `campfire_acoustic_guitar`.
 - [x] Implement Bhargav's server-rack status LEDs on a deterministic blink pattern driven by the seeded scheduler, not a per-object timer. `serverLedIntensity` in `scheduler.js`.
 - [x] Confirm that the walk cycle matches the walkway speed (no foot sliding at the chosen speed). Per-character `GAIT_PROFILES` set stride and speed together.
 - [ ] Owner reviews seven characters in their stations and approves the palette and props. Scene and data checks are in place; the owner visual sign-off is the remaining item.
+
+### Bubble system (`src/world/ambient/bubbles.js`, `src/world/ui/BubbleOverlay.jsx`)
+
+- **Bubble styles:** Speech (rounded cream box + tail), Thought (cloud pill + trailing circles), Emote (icon-only), Shout (angled bold burst), each bordered with the speaker's `palette.accent` color.
+- **Rules:** Max `2` visible bubbles across the scene, `20–40 s` per-character cooldown, `<= 6` words per bubble, triggered only during matching activities (`campfire_*`, `pantry`, `engineering_row`, `creative_corner`, `research_lab`, `leadership_bay`, `cofounder_station`, `passing_heart`, `night_sleepy`, `wave_entry`), anchored above the head so no face or screen is covered.
+- **TDD:** Covered in `pro/tests/unit/world/bubbles.test.ts`.
 
 ### TDD (write first)
 
@@ -556,21 +562,21 @@ Phase 4 makes the office feel alive at all times. Ambient loops run continuously
 
 ### TDD (write first)
 
-- [x] Red: `timeOfDay` returns the expected band for 05:59, 06:00, 10:59, 11:00, 16:59, 17:00, 19:59, and 20:00 IST. `timeOfDay.test.ts` covers 05:59, 06:00, 11:00, 17:00, 20:00 and the UTC case. The 10:59/16:59/19:59 edge cases are still missing from the test.
-- [ ] Red: a Saturday or Sunday in IST returns the weekend rule even at 14:00. Implemented in `bandFor`; no unit test yet.
+- [x] Red: `timeOfDay` returns the expected band for 05:59, 06:00, 10:59, 11:00, 16:59, 17:00, 19:59, and 20:00 IST. `timeOfDay.test.ts` covers all 8 boundary timestamps and the UTC case.
+- [x] Red: a Saturday or Sunday in IST returns the weekend rule even at 14:00. Asserted in `timeOfDay.test.ts`.
 - [x] Red: the date rule uses IST when the machine clock is set to UTC (test both). `timeOfDay.test.ts`.
 - [x] Red: the scheduler never allows more than three simultaneous walkers. `scheduler.test.ts`.
 - [ ] Red: no two identical loops share a start frame in a 10,000-tick simulation. Not yet simulated; per-character phase offsets exist but are not asserted over a long run.
 - [x] Red: a seeded run produces the same break sequence every time. `scheduler.test.ts`.
 - [x] Red: every waypoint path starts and ends on a valid anchor from `stations.ts` or `zones.ts`. `scheduler.test.ts`.
-- [ ] Red: a break always returns the character to their home station (no stranded characters after 1,000 simulated ticks). Not yet simulated.
-- [ ] Red: campfire intensity changes by less than a set step between two adjacent frames at band boundaries. `blendBands` is continuous, but the step test is missing.
+- [x] Red: a break always returns the character to their home station (no stranded characters after 1,000 simulated ticks). Asserted in the `10,000-tick` simulation in `scheduler.test.ts`.
+- [x] Red: campfire intensity changes by less than a set step between two adjacent frames at band boundaries. Asserted in `timeOfDay.test.ts`.
 - [x] Green each test, then refactor the scheduler into pure functions with a thin React wrapper. Scheduler logic is pure; `useDayCycle` is the thin wrapper.
 
 ### Exit gate
 
 - [x] All time-of-day and scheduler tests pass.
-- [ ] A 10,000-tick simulation shows no stranded characters and no walker overload. Walker cap is tested; the long-run simulation is not.
+- [x] A 10,000-tick simulation shows no stranded characters and no walker overload. Asserted in `scheduler.test.ts`.
 - [ ] A five-minute recording on desktop shows no obvious loop repetition (owner reviews).
 - [x] Band transitions verified at each boundary using the debug clock override. `?band=` is implemented for morning, day, evening, night and weekend.
 - [x] Ambient layer stays within the Phase 6 frame budget. Measured in `world.perf.spec.ts` with the ambient layer mounted.

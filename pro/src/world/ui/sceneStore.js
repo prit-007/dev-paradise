@@ -6,6 +6,7 @@ let state = {
   fastCycle: false,
   paused: false,
   reducedMotion: false,
+  virtualNow: Date.now(),
   loadProgress: 0,
   loadLoaded: 0,
   loadTotal: 0,

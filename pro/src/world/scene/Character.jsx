@@ -24,15 +24,19 @@ import {
 } from '../characters/fallbacks/proceduralMotion';
 import {
   buildCorridorBreakPath,
+  findPartnerInZone,
   GAIT_PROFILES,
+  getNearbyWalker,
   isMeetupActive,
   meetupPathFor,
   releaseWalkSlot,
   requestWalkSlot,
   seededRandom,
+  setCharacterPresence,
 } from '../ambient/scheduler';
 import { useQueryFlag } from './useScrollProgress';
-import { useSceneState } from '../ui/sceneStore';
+import { getSceneState, useSceneState } from '../ui/sceneStore';
+import { tickBubbles, tryShowBubble, updateCharacterHead } from '../ambient/bubbles';
 
 const CHARACTER_SCALE = 0.78;
 
@@ -292,6 +296,29 @@ function buildSignatureProp(propType, color, anchorName) {
     );
     neck.position.y = 0.11;
     anchor.add(base, neck);
+  } else if (propType === 'coffee_cup') {
+    const cup = new Mesh(
+      new CylinderGeometry(0.042, 0.034, 0.095, 10),
+      new MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.4 })
+    );
+    const coffee = new Mesh(
+      new CylinderGeometry(0.036, 0.036, 0.01, 10),
+      new MeshStandardMaterial({ color: '#6b4428', roughness: 0.35 })
+    );
+    coffee.position.y = 0.044;
+    anchor.add(cup, coffee);
+  } else if (propType === 'guitar') {
+    const body = new Mesh(
+      new CylinderGeometry(0.14, 0.16, 0.07, 12),
+      new MeshStandardMaterial({ color: '#b46936', roughness: 0.6 })
+    );
+    body.rotation.x = Math.PI / 2;
+    const neck = new Mesh(
+      new BoxGeometry(0.045, 0.42, 0.03),
+      new MeshStandardMaterial({ color: '#6b4428', roughness: 0.65 })
+    );
+    neck.position.set(0, 0.3, 0);
+    anchor.add(body, neck);
   }
 
   return anchor;
@@ -308,11 +335,12 @@ export default function Character({ station }) {
     characters.animations ?? '/assets/characters/animations/clips.gltf'
   );
   const meetupFlag = useQueryFlag('meetup');
-  const { paused } = useSceneState();
+  const { paused, fastCycle } = useSceneState();
   const rootGroup = useRef(null);
   const body = useRef(null);
   const activeClipRef = useRef(null);
   const transitionBounceRef = useRef(0);
+  const coffeeCarryRef = useRef(0);
 
   const isSeated = station.posture === 'seated';
   const basePos = useMemo(() => {
@@ -331,7 +359,7 @@ export default function Character({ station }) {
 
   const baseAngle = Math.atan2(baseFacing.x, baseFacing.z);
 
-  const { object, bones, anchorName } = useMemo(() => {
+  const { object, bones, anchorName, coffeeCupObj, guitarObj } = useMemo(() => {
     const clone = cloneWithSkeleton(gltf.scene);
     const boneMap = {};
 
@@ -424,7 +452,29 @@ export default function Character({ station }) {
       }
     }
 
-    return { object: clone, bones: boneMap, anchorName: targetAnchorName };
+    let coffeeCupObj = null;
+    const cupHandName = character.heldProp?.anchor === 'hand_l' ? 'hand_r' : 'hand_l';
+    const cupBone = boneMap[cupHandName] ?? findBone(clone, cupHandName);
+    if (cupBone) {
+      coffeeCupObj = buildSignatureProp('coffee_cup', '#e2e8f0', `anchor_${character.id}_coffee_cup`);
+      coffeeCupObj.position.set(0, 0.07, 0.04);
+      coffeeCupObj.visible = false;
+      cupBone.add(coffeeCupObj);
+    }
+
+    let guitarObj = null;
+    if (character.quirks?.includes('guitar')) {
+      const gBone = boneMap.hand_l ?? findBone(clone, 'hand_l');
+      if (gBone) {
+        guitarObj = buildSignatureProp('guitar', '#b46936', `anchor_${character.id}_guitar_hand`);
+        guitarObj.position.set(0.06, 0.12, 0.16);
+        guitarObj.rotation.set(0.15, 0.2, -0.8);
+        guitarObj.visible = true;
+        gBone.add(guitarObj);
+      }
+    }
+
+    return { object: clone, bones: boneMap, anchorName: targetAnchorName, coffeeCupObj, guitarObj };
   }, [gltf, hairGltf, character]);
 
   const machine = useMemo(() => {
@@ -432,8 +482,9 @@ export default function Character({ station }) {
     const nextMachine = createStateMachine({
       initial,
       pathProvider: (from) => {
-        if (meetupFlag || isMeetupActive()) {
-          return meetupPathFor(character?.id, station, basePos);
+        const virtualDate = new Date(getSceneState().virtualNow);
+        if (meetupFlag || isMeetupActive(virtualDate)) {
+          return meetupPathFor(character?.id, station, basePos, virtualDate);
         }
         if (from !== 'idle_stand' && from !== 'break_stand' && from !== 'break_sit') {
           return null;
@@ -524,8 +575,21 @@ export default function Character({ station }) {
       return;
     }
 
-    const dt = paused ? 0 : Math.min(delta, 0.1);
+    const speedMult = fastCycle ? 3 : 1;
+    let dt = paused ? 0 : Math.min(delta, 0.1) * speedMult;
     const prevState = machine.state;
+    if (
+      dt > 0 &&
+      prevState === 'walk' &&
+      !machine.isDwelling &&
+      machine.position &&
+      getNearbyWalker(character.id, machine.position.x, machine.position.z, 0.85)
+    ) {
+      const nearby = getNearbyWalker(character.id, machine.position.x, machine.position.z, 0.85);
+      if (nearby && character.id > nearby.id) {
+        dt = 0;
+      }
+    }
     machine.update(dt);
     const currentState = machine.state;
 
@@ -549,13 +613,30 @@ export default function Character({ station }) {
     }
 
     const gait = GAIT_PROFILES[character.id] ?? { armSwing: 0.45, strideLength: 0.45, headTilt: 0 };
+    const dwelling = Boolean(machine.isDwelling);
+
+    if (currentState === 'walk' && machine.path?.targetZone === 'pantry' && (dwelling || machine.pathProgress >= 0.5)) {
+      coffeeCarryRef.current = 14;
+    } else if (coffeeCarryRef.current > 0) {
+      coffeeCarryRef.current = Math.max(0, coffeeCarryRef.current - dt);
+    }
+
+    if (coffeeCupObj) {
+      coffeeCupObj.visible = coffeeCarryRef.current > 0;
+    }
+
+    if (guitarObj) {
+      const atJam = currentState === 'walk' && machine.path?.targetZone === 'campfire_lounge';
+      guitarObj.visible = atJam || currentState === 'work_stand' || currentState === 'idle_stand';
+    }
 
     const walkClip = character.body === 'female' ? 'Walk_Formal_Loop' : 'Walk_Loop';
     const baseStateClip =
       currentState === 'work_sit'
         ? 'Sitting_Idle_Loop'
         : character.loops[currentState] ?? Object.values(character.loops)[0];
-    const desiredClip = currentState === 'walk' ? walkClip : baseStateClip;
+    const desiredClip =
+      currentState === 'walk' ? (dwelling ? 'Interact' : walkClip) : baseStateClip;
 
     if (desiredClip && desiredClip !== activeClipRef.current && actions[desiredClip]) {
       const prevAction = actions[activeClipRef.current];
@@ -580,15 +661,34 @@ export default function Character({ station }) {
     const targets = proceduralTargets(motion, time);
     const seatedNow = currentState.endsWith('_sit');
 
+    setCharacterPresence(character.id, {
+      zone: currentState === 'walk' ? machine.path?.targetZone ?? station.zone : station.zone,
+      x: machine.position?.x ?? basePos.x,
+      z: machine.position?.z ?? basePos.z,
+      dwelling,
+    });
+
     if (currentState === 'walk' && machine.position) {
-      const dx = machine.position.x - rootGroup.current.position.x;
-      const dz = machine.position.z - rootGroup.current.position.z;
-      if (Math.hypot(dx, dz) > 0.0005) {
-        rootGroup.current.rotation.set(0, Math.atan2(dx, dz), 0);
+      if (dwelling) {
+        const partner = findPartnerInZone(character.id, machine.path?.targetZone);
+        const lookAt = partner ?? machine.path?.dwellFacing;
+        if (lookAt) {
+          const lx = lookAt.x - machine.position.x;
+          const lz = lookAt.z - machine.position.z;
+          if (Math.hypot(lx, lz) > 0.01) {
+            rootGroup.current.rotation.set(0, Math.atan2(lx, lz), 0);
+          }
+        }
+      } else {
+        const dx = machine.position.x - rootGroup.current.position.x;
+        const dz = machine.position.z - rootGroup.current.position.z;
+        if (Math.hypot(dx, dz) > 0.0005) {
+          rootGroup.current.rotation.set(0, Math.atan2(dx, dz), 0);
+        }
       }
       rootGroup.current.position.set(machine.position.x, 0, machine.position.z);
       if (!hasMixerClip) {
-        const stride = Math.sin(time * 6.5) * 0.45;
+        const stride = dwelling ? 0 : Math.sin(time * 6.5) * 0.45;
         setBoneDelta(bones.thigh_l, stride, 0, 0);
         setBoneDelta(bones.thigh_r, -stride, 0, 0);
         setBoneDelta(bones.calf_l, Math.max(0, -stride * 0.7), 0, 0);
@@ -598,7 +698,7 @@ export default function Character({ station }) {
       }
       body.current.position.set(
         0,
-        hasMixerClip ? 0 : Math.abs(Math.sin(time * 6.5)) * 0.025,
+        hasMixerClip || dwelling ? 0 : Math.abs(Math.sin(time * 6.5)) * 0.025,
         0
       );
     } else {
@@ -609,12 +709,31 @@ export default function Character({ station }) {
       const pose = seatedNow ? SIT_POSE : STAND_POSE;
 
       if (hasMixerClip) {
-        body.current.position.set(0, (seatedNow ? 0.05 : 0) + breathing, seatedNow ? 0.06 : 0);
+        body.current.position.set(0, (seatedNow ? 0.05 : 0) + breathing, seatedNow ? 0.14 : 0);
         if (bones.Head) {
           bones.Head.rotation.x += targets.head[0] * 0.6 + gait.headTilt;
           bones.Head.rotation.y += targets.head[1] * 0.6;
         }
-        if (currentState === 'work_sit' && bones.lowerarm_r) {
+        // Spontaneous randomized micro-behaviors (groove, wave, stretch, nod)
+        const quirkSlot = Math.floor((time + motion.phase * 4) / 14);
+        const quirkPhase = ((time + motion.phase * 4) % 14) / 14;
+        if (quirkPhase < 0.22) {
+          const quirkKind = Math.floor(seededRandom(quirkSlot * 31 + station.position.x * 7) * 4);
+          const env = Math.sin((quirkPhase / 0.22) * Math.PI);
+          if (quirkKind === 0 && bones.Head) {
+            bones.Head.rotation.z += Math.sin(time * 9) * 0.14 * env;
+          } else if (quirkKind === 1 && bones.upperarm_r) {
+            bones.upperarm_r.rotation.z += (0.55 + Math.sin(time * 12) * 0.25) * env;
+          } else if (quirkKind === 2 && bones.upperarm_l && bones.upperarm_r) {
+            bones.upperarm_l.rotation.x -= 0.45 * env;
+            bones.upperarm_r.rotation.x -= 0.45 * env;
+          } else if (quirkKind === 3 && bones.Head) {
+            bones.Head.rotation.x += Math.sin(time * 10) * 0.18 * env;
+          }
+        }
+        if (character.quirks?.includes('guitar') && bones.lowerarm_r) {
+          bones.lowerarm_r.rotation.x += Math.sin(time * 5.2) * 0.25;
+        } else if (currentState === 'work_sit' && bones.lowerarm_r) {
           bones.lowerarm_r.rotation.x += targets.arm[0] * 0.8;
         }
       } else {
@@ -633,6 +752,57 @@ export default function Character({ station }) {
           setBoneDelta(bones.upperarm_r, 1.15 + targets.arm[0] * 0.4, 0, 0.35);
         }
       }
+    }
+
+    if (bones.Head) {
+      bones.Head.getWorldPosition(tempVec);
+      tempVec.y += 0.48;
+    } else {
+      tempVec.set(rootGroup.current.position.x, 1.95, rootGroup.current.position.z);
+    }
+    tempVec.project(state.camera);
+    const visibleOnScreen = tempVec.z >= -1 && tempVec.z <= 1;
+    updateCharacterHead(character.id, null, {
+      x: (tempVec.x * 0.5 + 0.5) * state.size.width,
+      y: (-tempVec.y * 0.5 + 0.5) * state.size.height,
+      visible: visibleOnScreen,
+    });
+
+    const nearbyWalker =
+      currentState === 'walk' && machine.position
+        ? getNearbyWalker(character.id, machine.position.x, machine.position.z, 0.9)
+        : null;
+
+    tickBubbles(time);
+    if (!paused && time > 6) {
+      let activity = station.zone;
+      if (currentState === 'walk') {
+        if (machine.path?.targetZone === 'pantry') {
+          activity = 'pantry';
+        } else if (machine.path?.targetZone === 'campfire_lounge') {
+          activity = character.quirks?.includes('guitar')
+            ? 'campfire_guitar'
+            : character.id === 'rajvi-adesara'
+            ? 'campfire_flute'
+            : character.id === 'bhargav-bhagiya'
+            ? 'campfire_drum'
+            : character.id === 'prit-vasani'
+            ? 'campfire_beat'
+            : 'campfire_sing';
+        } else if (nearbyWalker) {
+          activity = 'passing_heart';
+        } else {
+          activity = 'wave_entry';
+        }
+      } else if (seededRandom(Math.floor(time / 7) * 19 + station.position.x) < 0.3) {
+        activity = 'random_ambient';
+      }
+      tryShowBubble({
+        characterId: character.id,
+        activity,
+        nowSec: time,
+        seed: Math.floor(time / 5) * 13 + station.position.x * 7,
+      });
     }
 
     if (window.__world) {
@@ -685,11 +855,24 @@ export default function Character({ station }) {
     return null;
   }
 
+  const handleTap = (event) => {
+    event.stopPropagation();
+    const nowSec = performance.now() / 1000;
+    tryShowBubble({
+      characterId: character.id,
+      activity: 'random_ambient',
+      nowSec,
+      seed: Math.floor(nowSec * 10) + station.position.x * 13,
+      force: true,
+    });
+  };
+
   return (
     <group
       ref={rootGroup}
       position={[basePos.x, basePos.y ?? 0, basePos.z]}
       rotation={[0, baseAngle, 0]}
+      onClick={handleTap}
       name={`character_${character.id}`}
     >
       <group ref={body} scale={CHARACTER_SCALE}>

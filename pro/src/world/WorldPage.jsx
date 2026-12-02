@@ -4,7 +4,9 @@ import WorldCanvas from './scene/WorldCanvas';
 import ZoneLabels from './ui/ZoneLabels';
 import WorldControls from './ui/WorldControls';
 import WorldLoadingScreen from './ui/WorldLoadingScreen';
+import BubbleOverlay from './ui/BubbleOverlay';
 import { toIst } from './data/timeOfDay';
+import { useSceneState } from './ui/sceneStore';
 
 const formatIstClock = (date) => {
   const ist = toIst(date);
@@ -17,14 +19,18 @@ const formatIstClock = (date) => {
 };
 
 export default function WorldPage() {
+  const { virtualNow, fastCycle, paused } = useSceneState();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
+    if (paused || fastCycle) {
+      return undefined;
+    }
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [paused, fastCycle]);
 
-  const clock = formatIstClock(now);
+  const clock = formatIstClock(fastCycle || paused ? new Date(virtualNow) : now);
 
   return (
     <main
@@ -36,6 +42,7 @@ export default function WorldPage() {
       </div>
 
       <ZoneLabels />
+      <BubbleOverlay />
       <WorldControls />
       <WorldLoadingScreen />
 

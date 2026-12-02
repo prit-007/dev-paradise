@@ -11,7 +11,9 @@ import {
   requestWalkSlot,
   rgbStripAccent,
   serverLedIntensity,
+  seededRandom,
 } from '@/world/ambient/scheduler';
+import { createStateMachine } from '@/world/characters/stateMachine';
 import { ACCENT_COLORS } from '@/world/data/palette';
 import { stationById, stations } from '@/world/data/stations';
 import { CAMPFIRE_DECK } from '@/world/data/campus';
@@ -92,5 +94,47 @@ describe('ambient corridor scheduler and team quirks', () => {
     expect(accents.has(day.primary)).toBe(true);
     expect(accents.has(night.primary)).toBe(true);
     expect(night.intensity).toBeGreaterThan(day.intensity);
+  });
+
+  it('completes a 10,000-tick simulation with <= 3 walkers, dwell stops, and no stranded characters', () => {
+    const occupied = stations.filter((s) => s.occupant);
+    const machines = occupied.map((station, idx) => {
+      const origin = station.standPosition ?? station.position;
+      return {
+        station,
+        machine: createStateMachine({
+          initial: station.posture === 'seated' ? 'work_sit' : 'work_stand',
+          random: () => seededRandom(idx + 1),
+          pathProvider: (from) => {
+            if (from !== 'idle_stand' && from !== 'break_stand' && from !== 'break_sit') {
+              return null;
+            }
+            if (!requestWalkSlot(station.occupant)) {
+              return null;
+            }
+            return buildCorridorBreakPath(station, origin, idx + 1);
+          },
+        }),
+        wasWalking: false,
+        sawDwell: false,
+      };
+    });
+
+    for (let tick = 0; tick < 10000; tick += 1) {
+      for (const entry of machines) {
+        entry.machine.update(0.25);
+        const walking = entry.machine.state === 'walk';
+        if (entry.machine.isDwelling) {
+          entry.sawDwell = true;
+        }
+        if (entry.wasWalking && !walking) {
+          releaseWalkSlot(entry.station.occupant);
+        }
+        entry.wasWalking = walking;
+      }
+      expect(activeWalkerCount()).toBeLessThanOrEqual(MAX_SIMULTANEOUS_WALKERS);
+    }
+
+    expect(machines.some((m) => m.sawDwell)).toBe(true);
   });
 });

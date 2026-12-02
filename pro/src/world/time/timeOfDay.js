@@ -5,6 +5,7 @@ export const TIME_BANDS = {
   DAY: 'day',
   EVENING: 'evening',
   NIGHT: 'night',
+  WEEKEND: 'weekend',
 };
 
 export function getIstDateParts(date) {
@@ -21,8 +22,9 @@ export function getIstDateParts(date) {
 }
 
 export function getTimeBand(date) {
-  const { hour } = getIstDateParts(date);
+  const { hour, weekday } = getIstDateParts(date);
 
+  if (weekday === 0 || weekday === 6) return TIME_BANDS.WEEKEND;
   if (hour >= 6 && hour < 11) return TIME_BANDS.MORNING;
   if (hour >= 11 && hour < 17) return TIME_BANDS.DAY;
   if (hour >= 17 && hour < 20) return TIME_BANDS.EVENING;

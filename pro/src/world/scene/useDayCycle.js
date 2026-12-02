@@ -7,7 +7,7 @@ import {
   REAL_CYCLE_SECONDS,
   TIME_BANDS,
 } from '../data/timeOfDay';
-import { useSceneState } from '../ui/sceneStore';
+import { updateScene, useSceneState } from '../ui/sceneStore';
 
 export const isBandId = (value) => Boolean(value) && value in TIME_BANDS;
 
@@ -48,6 +48,7 @@ export function useDayCycle(override = null) {
 
       const virtualDate = new Date(virtualRef.current);
       const next = bandFor(virtualDate);
+      updateScene({ virtualNow: virtualRef.current });
       setBand((current) => (current === next ? current : next));
       setParams(lightingForTime(virtualDate));
     }, 1000);

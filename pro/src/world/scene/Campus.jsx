@@ -688,42 +688,68 @@ function Campfire({ day }) {
         </mesh>
       ))}
       <group name="campfire_band_gear">
-        {/* Acoustic guitar on A-frame stand between north and east log benches */}
+        {/* Samarth's Acoustic Guitar (proper figure-8 body, rosette, bridge, neck, headstock) */}
         <group position={[1.95, 0, -2.05]} rotation={[0, 0.55, 0]} name="campfire_acoustic_guitar">
-          <mesh position={[0, 0.18, -0.1]} rotation={[0.25, 0, 0]} castShadow name="guitar_stand_back">
+          <mesh position={[0, 0.18, -0.11]} rotation={[0.25, 0, 0]} castShadow name="guitar_stand_back">
             <boxGeometry args={[0.26, 0.36, 0.03]} />
             <meshStandardMaterial color="#39424e" roughness={0.6} metalness={0.4} />
           </mesh>
-          <group position={[0, 0.36, 0.02]} rotation={[-0.22, 0, 0]}>
-            <mesh castShadow name="guitar_body_lower">
-              <cylinderGeometry args={[0.22, 0.23, 0.11, 16]} />
-              <meshStandardMaterial color="#b46936" roughness={0.55} />
+          <group position={[0, 0.38, 0.02]} rotation={[-0.22, 0, 0]}>
+            <mesh position={[0, -0.02, 0]} scale={[1.05, 1.15, 0.45]} castShadow name="guitar_body_lower">
+              <cylinderGeometry args={[0.21, 0.21, 0.22, 18]} />
+              <meshStandardMaterial color="#b46936" roughness={0.5} />
             </mesh>
-            <mesh position={[0, 0.22, 0]} castShadow name="guitar_body_upper">
-              <cylinderGeometry args={[0.17, 0.19, 0.11, 16]} />
-              <meshStandardMaterial color="#c2743e" roughness={0.55} />
+            <mesh position={[0, 0.22, 0]} scale={[0.92, 1.0, 0.45]} castShadow name="guitar_body_upper">
+              <cylinderGeometry args={[0.165, 0.175, 0.22, 18]} />
+              <meshStandardMaterial color="#c2743e" roughness={0.5} />
             </mesh>
-            <mesh position={[0, 0.14, 0.06]} rotation={[Math.PI / 2, 0, 0]} name="guitar_soundhole">
-              <cylinderGeometry args={[0.058, 0.058, 0.02, 14]} />
+            <mesh position={[0, -0.07, 0.055]} name="guitar_bridge">
+              <boxGeometry args={[0.14, 0.035, 0.02]} />
+              <meshStandardMaterial color="#4a2e1b" roughness={0.6} />
+            </mesh>
+            <mesh position={[0, 0.13, 0.052]} rotation={[Math.PI / 2, 0, 0]} name="guitar_soundhole">
+              <cylinderGeometry args={[0.058, 0.058, 0.016, 14]} />
               <meshStandardMaterial color="#39424e" roughness={0.8} />
             </mesh>
-            <mesh position={[0, 0.14, 0.062]} name="guitar_rosette">
-              <torusGeometry args={[0.066, 0.008, 8, 18]} />
-              <meshStandardMaterial color="#f5e6c8" roughness={0.5} />
+            <mesh position={[0, 0.13, 0.06]} name="guitar_rosette">
+              <torusGeometry args={[0.065, 0.008, 8, 18]} />
+              <meshStandardMaterial color="#f5e6c8" roughness={0.45} />
             </mesh>
-            <mesh position={[0, 0.58, 0]} castShadow name="guitar_neck">
-              <boxGeometry args={[0.065, 0.64, 0.04]} />
-              <meshStandardMaterial color="#6b4428" roughness={0.65} />
+            <mesh position={[0, 0.56, 0.015]} castShadow name="guitar_neck">
+              <boxGeometry args={[0.06, 0.62, 0.035]} />
+              <meshStandardMaterial color="#5c3820" roughness={0.65} />
             </mesh>
-            <mesh position={[0, 0.94, 0]} castShadow name="guitar_headstock">
-              <boxGeometry args={[0.09, 0.13, 0.04]} />
-              <meshStandardMaterial color="#52331c" roughness={0.65} />
+            <mesh position={[0, 0.92, 0.005]} rotation={[0.18, 0, 0]} castShadow name="guitar_headstock">
+              <boxGeometry args={[0.088, 0.14, 0.035]} />
+              <meshStandardMaterial color="#4a2c18" roughness={0.65} />
             </mesh>
           </group>
         </group>
 
-        {/* Twin bamboo flutes resting neatly on the north log bench */}
-        <group position={[0.05, 0.43, -2.28]} name="campfire_flutes">
+        {/* Meet's Electric Guitar on stand */}
+        <group position={[-1.75, 0, -0.35]} rotation={[0, 0.9, 0]} name="campfire_electric_guitar">
+          <group position={[0, 0.38, 0.02]} rotation={[-0.22, 0, 0]}>
+            <mesh position={[0, 0.04, 0]} scale={[1.0, 1.2, 0.35]} castShadow name="eguitar_body">
+              <boxGeometry args={[0.32, 0.38, 0.12]} />
+              <meshStandardMaterial color="#0284c7" roughness={0.3} metalness={0.25} />
+            </mesh>
+            <mesh position={[0.03, 0.05, 0.025]} name="eguitar_pickguard">
+              <boxGeometry args={[0.18, 0.24, 0.015]} />
+              <meshStandardMaterial color="#f1f5f9" roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 0.54, 0.01]} castShadow name="eguitar_neck">
+              <boxGeometry args={[0.055, 0.62, 0.03]} />
+              <meshStandardMaterial color="#d4a359" roughness={0.55} />
+            </mesh>
+            <mesh position={[0, 0.9, 0]} rotation={[0.15, 0, 0]} castShadow name="eguitar_headstock">
+              <boxGeometry args={[0.08, 0.15, 0.03]} />
+              <meshStandardMaterial color="#39424e" roughness={0.5} />
+            </mesh>
+          </group>
+        </group>
+
+        {/* Rajvi's Twin Bamboo Flutes resting neatly on the north log bench */}
+        <group position={[-0.85, 0.43, -2.28]} name="campfire_flutes">
           <mesh position={[0, 0, -0.04]} rotation={[0.02, 0.14, Math.PI / 2]} castShadow name="campfire_flute_a">
             <cylinderGeometry args={[0.022, 0.022, 0.58, 10]} />
             <meshStandardMaterial color="#dfb064" roughness={0.5} />
@@ -731,6 +757,30 @@ function Campfire({ day }) {
           <mesh position={[0.06, 0.015, 0.06]} rotation={[-0.02, -0.1, Math.PI / 2]} castShadow name="campfire_flute_b">
             <cylinderGeometry args={[0.019, 0.019, 0.5, 10]} />
             <meshStandardMaterial color="#c89448" roughness={0.5} />
+          </mesh>
+        </group>
+
+        {/* Bhargav's Tabla Pair & Clapbox (Cajon) */}
+        <group position={[1.85, 0, -0.85]} name="campfire_tabla_clapbox">
+          <mesh position={[0.25, 0.24, -0.25]} castShadow receiveShadow name="clapbox_cajon">
+            <boxGeometry args={[0.32, 0.48, 0.32]} />
+            <meshStandardMaterial color="#9a5b32" roughness={0.7} />
+          </mesh>
+          <mesh position={[-0.12, 0.14, 0.1]} castShadow name="tabla_dayan">
+            <cylinderGeometry args={[0.12, 0.1, 0.28, 12]} />
+            <meshStandardMaterial color="#b46936" roughness={0.6} />
+          </mesh>
+          <mesh position={[-0.12, 0.285, 0.1]} name="tabla_dayan_head">
+            <cylinderGeometry args={[0.115, 0.115, 0.015, 12]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.5} />
+          </mesh>
+          <mesh position={[-0.38, 0.13, -0.05]} castShadow name="tabla_bayan">
+            <cylinderGeometry args={[0.15, 0.12, 0.26, 12]} />
+            <meshStandardMaterial color="#cbd5e1" roughness={0.35} metalness={0.55} />
+          </mesh>
+          <mesh position={[-0.38, 0.265, -0.05]} name="tabla_bayan_head">
+            <cylinderGeometry args={[0.14, 0.14, 0.015, 12]} />
+            <meshStandardMaterial color="#f1f5f9" roughness={0.5} />
           </mesh>
         </group>
 
@@ -754,7 +804,7 @@ function Campfire({ day }) {
           </mesh>
         </group>
 
-        {/* Portable campfire speaker cabinet placed clear of all log benches */}
+        {/* Prit's Woofer Speaker & Audio Mixer System (clear of all log benches) */}
         <group position={[3.05, 0, -2.1]} rotation={[0, -0.35, 0]} name="campfire_speaker">
           <mesh position={[0, 0.36, 0]} castShadow receiveShadow name="speaker_cabinet">
             <boxGeometry args={[0.5, 0.72, 0.38]} />
@@ -775,6 +825,19 @@ function Campfire({ day }) {
           <mesh position={[0, 0.54, 0.2]} rotation={[Math.PI / 2, 0, 0]} name="speaker_tweeter">
             <cylinderGeometry args={[0.065, 0.065, 0.02, 12]} />
             <meshStandardMaterial color="#64748b" roughness={0.45} />
+          </mesh>
+          <mesh position={[-0.68, 0.24, 0.05]} castShadow name="mixer_stand">
+            <boxGeometry args={[0.56, 0.48, 0.36]} />
+            <meshStandardMaterial color="#475569" roughness={0.65} />
+          </mesh>
+          <mesh position={[-0.68, 0.5, 0.05]} name="mixer_console">
+            <boxGeometry args={[0.52, 0.06, 0.32]} />
+            <meshStandardMaterial
+              color="#39424e"
+              emissive={ACCENT_COLORS.amber}
+              emissiveIntensity={0.25}
+              roughness={0.45}
+            />
           </mesh>
         </group>
       </group>
@@ -815,6 +878,21 @@ function Deck({ textures, day }) {
 
     return points;
   }, []);
+
+  const bulbsRef = useRef(null);
+  useLayoutEffect(() => {
+    const mesh = bulbsRef.current;
+    if (!mesh) {
+      return;
+    }
+    const dummy = new Object3D();
+    bulbs.forEach((point, index) => {
+      dummy.position.set(point.x, point.y, point.z);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(index, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  }, [bulbs]);
 
   return (
     <group name="campfire_deck">
@@ -865,16 +943,14 @@ function Deck({ textures, day }) {
           <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
         </mesh>
       ))}
-      {bulbs.map((point, index) => (
-        <mesh key={index} position={[point.x, point.y, point.z]} name={`string_light_bulb_${index}`}>
-          <sphereGeometry args={[0.06, 8, 6]} />
-          <meshStandardMaterial
-            color={ACCENT_COLORS.amber}
-            emissive={ACCENT_COLORS.amber}
-            emissiveIntensity={0.9}
-          />
-        </mesh>
-      ))}
+      <instancedMesh ref={bulbsRef} args={[null, null, bulbs.length]} name="string_light_bulbs">
+        <sphereGeometry args={[0.06, 8, 6]} />
+        <meshStandardMaterial
+          color={ACCENT_COLORS.amber}
+          emissive={ACCENT_COLORS.amber}
+          emissiveIntensity={0.9}
+        />
+      </instancedMesh>
     </group>
   );
 }
