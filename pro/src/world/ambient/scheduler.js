@@ -17,12 +17,33 @@ export const NAV_NODES = {
   corridor_west: { x: -8.0, z: 0 },
   corridor_mid_west: { x: -4.5, z: 0 },
   corridor_table_west: { x: -2.8, z: 0 },
+  corridor_south_west: { x: -2.8, z: 2.05 },
   corridor_aisle_south: { x: 0.0, z: 2.05 },
+  corridor_south_east: { x: 2.8, z: 2.05 },
   corridor_table_east: { x: 2.8, z: 0 },
   corridor_mid_east: { x: 4.5, z: 0 },
   corridor_east: { x: 10.55, z: 0 },
   deck_door: { x: 10.55, z: -8.2 },
   campfire_lounge: { x: 10.55, z: -10.2 },
+};
+
+const STATION_EXIT_WAYPOINTS = {
+  leadership_bay: [{ x: -8.3, z: -6.9 }],
+  creative_corner: [
+    { x: -5.7, z: -5.6 },
+    { x: -5.7, z: -2.4 },
+  ],
+  engineering_row: [
+    { x: 1.7, z: -5.6 },
+    { x: 1.7, z: -2.4 },
+  ],
+  server_bay: [
+    { x: 5.7, z: -5.5 },
+    { x: 5.7, z: -2.4 },
+  ],
+  research_lab: [{ x: -8.0, z: 4.6 }],
+  cofounder_station: [{ x: 3.15, z: 2.2 }],
+  communications_desk: [],
 };
 
 const NAV_EDGES = {
@@ -38,9 +59,11 @@ const NAV_EDGES = {
   communications_desk: ['corridor_east'],
   corridor_west: ['leadership_bay', 'research_lab', 'corridor_mid_west'],
   corridor_mid_west: ['creative_corner', 'entrance', 'corridor_west', 'corridor_table_west'],
-  corridor_table_west: ['corridor_mid_west', 'engineering_row', 'corridor_aisle_south'],
-  corridor_aisle_south: ['pantry', 'corridor_table_west', 'corridor_table_east'],
-  corridor_table_east: ['corridor_aisle_south', 'engineering_row', 'corridor_mid_east'],
+  corridor_table_west: ['corridor_mid_west', 'engineering_row', 'corridor_south_west'],
+  corridor_south_west: ['corridor_table_west', 'corridor_aisle_south'],
+  corridor_aisle_south: ['pantry', 'corridor_south_west', 'corridor_south_east'],
+  corridor_south_east: ['corridor_aisle_south', 'corridor_table_east'],
+  corridor_table_east: ['corridor_south_east', 'engineering_row', 'corridor_mid_east'],
   corridor_mid_east: ['server_bay', 'cofounder_station', 'corridor_table_east', 'corridor_east'],
   corridor_east: ['communications_desk', 'corridor_mid_east', 'deck_door'],
   deck_door: ['corridor_east', 'campfire_lounge'],
@@ -200,11 +223,21 @@ export function findNavPath(fromZone, toZone) {
   return [];
 }
 
+const campfireDetourFor = (characterId, spot) => {
+  if (spot.z >= -12.6) {
+    return [spot];
+  }
+  const sideX = spot.x <= 10.2 ? 8.6 : 12.4;
+  return [{ x: sideX, z: -10.4 }, { x: sideX, z: spot.z }, spot];
+};
+
 export function buildCorridorBreakPath(station, origin, seed = 0) {
   const fromZone = NAV_NODES[station.zone] ? station.zone : 'corridor_aisle_south';
   const signatureTarget = SIGNATURE_LOOP_TARGETS[station.occupant] ?? 'pantry';
   const targetZone = signatureTarget === fromZone ? 'pantry' : signatureTarget;
 
+  const exitPoints = STATION_EXIT_WAYPOINTS[fromZone] ?? [];
+  const returnPoints = [...exitPoints].reverse();
   const outbound = findNavPath(fromZone, targetZone);
   const inbound = [...outbound].reverse().slice(1);
   const gait = GAIT_PROFILES[station.occupant] ?? { speed: 1.35 };
@@ -213,8 +246,10 @@ export function buildCorridorBreakPath(station, origin, seed = 0) {
   return {
     points: [
       { x: origin.x, z: origin.z },
+      ...exitPoints,
       ...outbound,
       ...inbound,
+      ...returnPoints,
       { x: origin.x, z: origin.z },
     ],
     speed: gait.speed * jitter,
@@ -235,16 +270,23 @@ export function meetupPathFor(characterId, station, origin, date = new Date()) {
   const spot = isJam
     ? CAMPFIRE_JAM_SPOTS[characterId] ?? { x: 10.5, z: -10.5 }
     : MEETUP_SPOTS[characterId] ?? { x: -2.4, z: 0 };
+  const exitPoints = STATION_EXIT_WAYPOINTS[fromZone] ?? [];
+  const returnPoints = [...exitPoints].reverse();
   const outbound = findNavPath(fromZone, targetNode);
   const inbound = [...outbound].reverse().slice(1);
+  const spotRoute = isJam ? campfireDetourFor(characterId, spot) : [spot];
+  const spotReturn = [...spotRoute].slice(0, -1).reverse();
   const gait = GAIT_PROFILES[characterId] ?? { speed: 1.35 };
 
   return {
     points: [
       { x: origin.x, z: origin.z },
+      ...exitPoints,
       ...outbound,
-      spot,
+      ...spotRoute,
+      ...spotReturn,
       ...inbound,
+      ...returnPoints,
       { x: origin.x, z: origin.z },
     ],
     speed: gait.speed,

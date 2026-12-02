@@ -10,19 +10,19 @@ export const STATES = [
 
 export const STATE_TABLE = {
   idle_stand: {
-    minDuration: 5,
+    minDuration: 3,
     next: ['work_stand', 'break_stand', 'walk'],
   },
   idle_sit: {
-    minDuration: 6,
+    minDuration: 4,
     next: ['work_sit', 'break_sit'],
   },
   work_stand: {
-    minDuration: 9,
+    minDuration: 5,
     next: ['idle_stand', 'break_stand', 'walk'],
   },
   work_sit: {
-    minDuration: 11,
+    minDuration: 6,
     next: ['idle_sit', 'break_sit'],
   },
   walk: {
@@ -30,11 +30,11 @@ export const STATE_TABLE = {
     next: ['idle_stand', 'idle_sit', 'work_stand', 'work_sit', 'break_sit', 'break_stand'],
   },
   break_sit: {
-    minDuration: 14,
+    minDuration: 5,
     next: ['idle_sit', 'walk'],
   },
   break_stand: {
-    minDuration: 9,
+    minDuration: 4,
     next: ['idle_stand', 'walk'],
   },
 };

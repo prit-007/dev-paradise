@@ -586,10 +586,21 @@ Each break walk (`buildCorridorBreakPath`) travels from the character's home pos
 
 - **Cross-fade:** `CROSS_FADE_SECONDS = 0.4 s` between clips; each character starts with a deterministic `seededRandom` clip phase offset so adjacent characters never move in lockstep.
 - **State loop table (`STATE_TABLE`):**
-  - `idle_stand` (`min 5 s`) → `work_stand` | `break_stand` | `walk`
-  - `work_stand` (`min 9 s`) → `idle_stand` | `break_stand` | `walk`
-  - `break_stand` (`min 9 s`) → `idle_stand` | `walk`
-  - `idle_sit` (`min 6 s`) → `work_sit` | `break_sit`
-  - `work_sit` (`min 11 s`) → `idle_sit` | `break_sit`
-  - `break_sit` (`min 14 s`) → `idle_sit` | `walk`
+  - `idle_stand` (`min 3 s`) → `work_stand` | `break_stand` | `walk`
+  - `work_stand` (`min 5 s`) → `idle_stand` | `break_stand` | `walk`
+  - `break_stand` (`min 4 s`) → `idle_stand` | `walk`
+  - `idle_sit` (`min 4 s`) → `work_sit` | `break_sit`
+  - `work_sit` (`min 6 s`) → `idle_sit` | `break_sit`
+  - `break_sit` (`min 5 s`) → `idle_sit` | `walk`
   - `walk` (`min 0.5 s`) → `idle_stand` | `idle_sit` | `work_stand` | `work_sit` | `break_sit` | `break_stand`
+
+### In-Office Clock/Calendar, Road Scale, Pathway Clearance & Campfire Gear
+
+- **Ticking clock, day/date, and calendar (`OfficeTimeDisplay.jsx`, `WorldPage.jsx`):**
+  - 3D analog ticking wall clock (`office_wall_clock` at `[-2.2, 2.08, -7.75]`) and live `CanvasTexture` month calendar + weekday/date + IST clock board (`office_wall_calendar` at `[2.2, 2.08, -7.75]`) on the north back wall, plus a live IST day/date/time badge in the `<header>`.
+- **Full-screen approach road (`campus.js`, `Campus.jsx`):**
+  - `ROAD` widened to `width: 180, depth: 7.6` (`z: 24.5`) with north/south curbs and dashes spanning `-82` to `+82`.
+- **Object-free station exits & detours (`scheduler.js`, `Character.jsx`):**
+  - `STATION_EXIT_WAYPOINTS` route every character cleanly around their own desk/chair before entering `NAV_NODES`, `corridor_south_west (-2.8, 2.05)` / `corridor_south_east (2.8, 2.05)` keep corridor walkers clear of the central table and chairs, `campfireDetourFor` routes south-side campfire walkers around the fire pit, and walking resets `body.current.position.z = 0`.
+- **Campfire band gear (`Campus.jsx`):**
+  - Added `campfire_band_gear` at the campfire deck: `campfire_acoustic_guitar`, `campfire_flutes` (`campfire_flute_a`, `campfire_flute_b`), `campfire_mic_stand`, and `campfire_speaker` with a glowing `#3fb8ad` woofer ring.

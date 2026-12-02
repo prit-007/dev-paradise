@@ -1,5 +1,6 @@
 import { Suspense, useEffect } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
+import { DefaultLoadingManager } from 'three';
 import CameraRig from './CameraRig';
 import Office from './Office';
 import Campus from './Campus';
@@ -30,7 +31,7 @@ import {
 import { ACCENT_COLORS, FLOOR_FINISHES, FLOOR_MATERIALS } from '../data/palette';
 import { CAMPUS, LAWN } from '../data/campus';
 import { setLabelMode } from '../ui/labelStore';
-import { useSceneState } from '../ui/sceneStore';
+import { getSceneState, updateScene, useSceneState } from '../ui/sceneStore';
 
 function SceneHandle() {
   const { scene } = useThree();
@@ -40,6 +41,17 @@ function SceneHandle() {
       window.__world.scene = scene;
     }
   }, [scene]);
+
+  return null;
+}
+
+function SceneReadySignal() {
+  useEffect(() => {
+    const { loadTotal, loadLoaded } = getSceneState();
+    if (loadTotal === 0 || loadLoaded >= loadTotal) {
+      updateScene({ loadProgress: 100, sceneReady: true });
+    }
+  }, []);
 
   return null;
 }
@@ -55,6 +67,37 @@ export default function WorldCanvas() {
 
   useFrameTimeProbe();
   useReducedMotion();
+
+  useEffect(() => {
+    updateScene({ loadProgress: 0, loadLoaded: 0, loadTotal: 0, sceneReady: false });
+
+    const prevStart = DefaultLoadingManager.onStart;
+    const prevProgress = DefaultLoadingManager.onProgress;
+    const prevLoad = DefaultLoadingManager.onLoad;
+
+    DefaultLoadingManager.onStart = (_, loaded, total) => {
+      const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : 5;
+      updateScene({ loadProgress: pct, loadLoaded: loaded, loadTotal: total });
+      prevStart?.(_, loaded, total);
+    };
+
+    DefaultLoadingManager.onProgress = (_, loaded, total) => {
+      const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : 50;
+      updateScene({ loadProgress: pct, loadLoaded: loaded, loadTotal: total });
+      prevProgress?.(_, loaded, total);
+    };
+
+    DefaultLoadingManager.onLoad = () => {
+      updateScene({ loadProgress: 100, sceneReady: true });
+      prevLoad?.();
+    };
+
+    return () => {
+      DefaultLoadingManager.onStart = prevStart;
+      DefaultLoadingManager.onProgress = prevProgress;
+      DefaultLoadingManager.onLoad = prevLoad;
+    };
+  }, []);
 
   useEffect(() => {
     setLabelMode(labelMode === 'all' ? 'all' : 'hover');
@@ -108,6 +151,7 @@ export default function WorldCanvas() {
       <DayFog params={params} />
       <CameraRig progressRef={progress} driftEnabled={!reducedMotion} />
       <Suspense fallback={null}>
+        <SceneReadySignal />
         <Office showCeiling={showDebug} lightMode={lightMode} day={params} />
         <Campus day={params} />
         <Decor band={band} />

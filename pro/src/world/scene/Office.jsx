@@ -18,6 +18,7 @@ import { LIGHT_RIG, WARM_LIGHTS } from '../data/lighting';
 import { LOUNGE_PATCH, zones as zoneData } from '../data/zones';
 import { stations } from '../data/stations';
 import { makeAoTexture, makeContactShadowTexture, useFloorTextures } from './FloorTexture';
+import OfficeTimeDisplay from './OfficeTimeDisplay';
 
 const LIGHT_SCALE = {
   both: { ambient: 1, hemisphere: 1, key: 1, pendant: 1 },
@@ -609,6 +610,7 @@ export default function Office({ showCeiling = false, lightMode = 'both', day = 
       <EntranceCanopy />
       <AccentBand />
       <PendantFixtures day={day} />
+      <OfficeTimeDisplay />
       {showCeiling && (
         <mesh
           visible={showCeiling}

@@ -1,9 +1,31 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorldCanvas from './scene/WorldCanvas';
 import ZoneLabels from './ui/ZoneLabels';
 import WorldControls from './ui/WorldControls';
+import WorldLoadingScreen from './ui/WorldLoadingScreen';
+import { toIst } from './data/timeOfDay';
+
+const formatIstClock = (date) => {
+  const ist = toIst(date);
+  const weekday = ist.toLocaleDateString('en-US', { weekday: 'short' });
+  const day = ist.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const hh = String(ist.getHours()).padStart(2, '0');
+  const mm = String(ist.getMinutes()).padStart(2, '0');
+  const ss = String(ist.getSeconds()).padStart(2, '0');
+  return { weekday, day, time: `${hh}:${mm}:${ss} IST` };
+};
 
 export default function WorldPage() {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const clock = formatIstClock(now);
+
   return (
     <main
       data-testid="world-page"
@@ -15,6 +37,7 @@ export default function WorldPage() {
 
       <ZoneLabels />
       <WorldControls />
+      <WorldLoadingScreen />
 
       <div className="pointer-events-none relative z-10 h-[900vh]" aria-hidden="true" />
 
@@ -28,12 +51,27 @@ export default function WorldPage() {
               The office
             </h1>
           </div>
-          <Link
-            to="/"
-            className="pointer-events-auto rounded-full border border-white/10 bg-slate-950/65 px-4 py-2 text-sm font-medium text-slate-200 shadow-lg backdrop-blur-md transition-colors duration-200 hover:border-[#3fb8ad]/60 hover:text-[#3fb8ad]"
-          >
-            Back to the site
-          </Link>
+          <div className="flex items-center gap-3">
+            <div
+              data-testid="office-clock-badge"
+              className="pointer-events-auto hidden items-center gap-2.5 rounded-full border border-white/10 bg-slate-950/65 px-4 py-2 text-xs text-slate-200 shadow-lg backdrop-blur-md sm:flex"
+            >
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#3fb8ad]" />
+              <span className="font-semibold text-[#3fb8ad]">{clock.weekday}</span>
+              <span className="text-slate-400">·</span>
+              <span>{clock.day}</span>
+              <span className="text-slate-400">·</span>
+              <span className="font-mono font-semibold tabular-nums text-slate-100">
+                {clock.time}
+              </span>
+            </div>
+            <Link
+              to="/"
+              className="pointer-events-auto rounded-full border border-white/10 bg-slate-950/65 px-4 py-2 text-sm font-medium text-slate-200 shadow-lg backdrop-blur-md transition-colors duration-200 hover:border-[#3fb8ad]/60 hover:text-[#3fb8ad]"
+            >
+              Back to the site
+            </Link>
+          </div>
         </header>
       </div>
     </main>

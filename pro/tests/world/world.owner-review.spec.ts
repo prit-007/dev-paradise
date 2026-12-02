@@ -104,6 +104,7 @@ test.describe('World route owner review', () => {
   test('shows only the header and the controls as text by default', async ({ page }) => {
     await page.goto('/world');
     await waitForScene(page);
+    await page.getByTestId('world-loading-screen').waitFor({ state: 'detached', timeout: 60_000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
     const texts = await page.evaluate(() => {

@@ -6,6 +6,10 @@ let state = {
   fastCycle: false,
   paused: false,
   reducedMotion: false,
+  loadProgress: 0,
+  loadLoaded: 0,
+  loadTotal: 0,
+  sceneReady: false,
 };
 
 const emit = () => {

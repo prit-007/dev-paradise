@@ -427,7 +427,7 @@ export default function Character({ station }) {
 
   const machine = useMemo(() => {
     const initial = isSeated ? 'work_sit' : 'work_stand';
-    return createStateMachine({
+    const nextMachine = createStateMachine({
       initial,
       pathProvider: (from) => {
         if (meetupFlag || isMeetupActive()) {
@@ -442,6 +442,9 @@ export default function Character({ station }) {
         return buildCorridorBreakPath(station, basePos);
       },
     });
+    const stagger = seededRandom((station.position.x + 17) * 11 + station.position.z * 5) * 3.5;
+    nextMachine.update(stagger);
+    return nextMachine;
   }, [isSeated, station, basePos, character, meetupFlag]);
 
   const { mixer, actions } = useMemo(() => {
@@ -587,7 +590,11 @@ export default function Character({ station }) {
         setBoneDelta(bones.upperarm_l, -stride * 0.5, 0, -1.2);
         setBoneDelta(bones.upperarm_r, stride * 0.5, 0, 1.2);
       }
-      body.current.position.y = hasMixerClip ? 0 : Math.abs(Math.sin(time * 6.5)) * 0.025;
+      body.current.position.set(
+        0,
+        hasMixerClip ? 0 : Math.abs(Math.sin(time * 6.5)) * 0.025,
+        0
+      );
     } else {
       rootGroup.current.position.set(basePos.x, basePos.y ?? 0, basePos.z);
       rootGroup.current.rotation.set(0, baseAngle, 0);
