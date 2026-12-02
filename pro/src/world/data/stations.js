@@ -61,7 +61,9 @@ export const stations = [
     occupant: 'meet-parekh',
     posture: 'seated',
     camera: frameAt([-4.5, 0.9, -6.2], { viewHeight: 8 }),
-    furniture: furniture(),
+    furniture: furniture({
+      monitor: { asset: 'monitor', distance: 0.95, height: 0.78, color: '#39424e', dual: true },
+    }),
   },
   {
     id: 'communications',
@@ -114,7 +116,9 @@ export const stations = [
     occupant: 'bhargav-bhagiya',
     posture: 'seated',
     camera: frameAt([6.9, 0.9, -6.1], { viewHeight: 8 }),
-    furniture: furniture(),
+    furniture: furniture({
+      monitor: { asset: 'monitor', distance: 0.95, height: 0.78, color: '#39424e', dual: true },
+    }),
   },
   {
     id: 'campfire',

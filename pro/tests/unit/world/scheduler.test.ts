@@ -5,6 +5,7 @@ import {
   WEEKDAY_SCHEDULE,
   activeWalkerCount,
   buildCorridorBreakPath,
+  campfireArrivalDelay,
   clearWalkSlots,
   getScheduledEvent,
   releaseWalkSlot,
@@ -136,5 +137,15 @@ describe('ambient corridor scheduler and team quirks', () => {
     }
 
     expect(machines.some((m) => m.sawDwell)).toBe(true);
+  });
+
+  it('sends Prit first to set up campfire gear and staggers the rest on camera-facing spots', () => {
+    expect(campfireArrivalDelay('prit-vasani', 5)).toBe(0);
+    for (const station of stations.filter((s) => s.occupant && s.occupant !== 'prit-vasani')) {
+      expect(campfireArrivalDelay(station.occupant, 5)).toBeGreaterThanOrEqual(4);
+    }
+    for (const spot of Object.values(CAMPFIRE_JAM_SPOTS)) {
+      expect(spot.z).toBeLessThanOrEqual(-11.4);
+    }
   });
 });

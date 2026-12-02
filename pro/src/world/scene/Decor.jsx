@@ -9,48 +9,69 @@ import { ACCENT_COLORS } from '../data/palette';
 import { registerScreen, screenMaterials } from './screenRegistry';
 import { useQueryFlag } from './useScrollProgress';
 import { rgbStripAccent, serverLedIntensity } from '../ambient/scheduler';
+import { updateScene } from '../ui/sceneStore';
 
 const facingAngle = (facing) => Math.atan2(facing.x, facing.z);
 
-const makeScreenTexture = (variant) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 80;
-  const ctx = canvas.getContext('2d');
+const drawScreenFrame = (ctx, variant, phase) => {
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, 0, 128, 80);
 
   if (variant === 0) {
-    // Code editor lines
+    // Scrolling code editor lines + blinking cursor
+    const shift = Math.floor(phase * 3) % 8;
     const widths = [64, 88, 52, 96, 72, 44, 84, 60];
     widths.forEach((w, i) => {
-      ctx.fillStyle = i % 3 === 0 ? ACCENT_COLORS.amber : ACCENT_COLORS.teal;
-      ctx.fillRect(10 + (i % 2) * 8, 10 + i * 8, w, 4);
+      const idx = (i + shift) % widths.length;
+      ctx.fillStyle = idx % 3 === 0 ? ACCENT_COLORS.amber : ACCENT_COLORS.teal;
+      ctx.fillRect(10 + (idx % 2) * 8, 10 + i * 8, widths[idx], 4);
     });
+    if (Math.floor(phase * 2) % 2 === 0) {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(10, 66, 6, 6);
+    }
   } else if (variant === 1) {
-    // Dashboard bars
-    const heights = [26, 42, 34, 54, 46, 38];
-    heights.forEach((h, i) => {
+    // Animated dashboard bars
+    const baseHeights = [26, 42, 34, 54, 46, 38];
+    baseHeights.forEach((h, i) => {
+      const wave = Math.round(Math.sin(phase * 2.5 + i * 0.9) * 10);
+      const barH = Math.max(12, Math.min(60, h + wave));
       ctx.fillStyle = i % 2 === 0 ? ACCENT_COLORS.teal : ACCENT_COLORS.amber;
-      ctx.fillRect(14 + i * 18, 68 - h, 10, h);
+      ctx.fillRect(14 + i * 18, 70 - barH, 10, barH);
     });
   } else {
-    // Analytics cards + sparkline
+    // Analytics cards + moving telemetry wave
     ctx.fillStyle = '#1e293b';
-    ctx.fillRect(10, 10, 50, 24);
-    ctx.fillRect(68, 10, 50, 24);
+    ctx.fillRect(10, 8, 50, 22);
+    ctx.fillRect(68, 8, 50, 22);
     ctx.fillStyle = ACCENT_COLORS.teal;
-    ctx.fillRect(16, 18, 34, 6);
+    ctx.fillRect(14, 16, 28 + Math.round(Math.sin(phase * 2) * 8), 6);
     ctx.fillStyle = ACCENT_COLORS.amber;
-    ctx.fillRect(74, 18, 28, 6);
-    ctx.fillStyle = ACCENT_COLORS.teal;
-    ctx.fillRect(10, 44, 108, 24);
+    ctx.fillRect(72, 16, 24 + Math.round(Math.cos(phase * 2) * 8), 6);
+    ctx.strokeStyle = ACCENT_COLORS.teal;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let x = 10; x <= 118; x += 6) {
+      const y = 54 + Math.sin(x * 0.14 + phase * 3.5) * 10;
+      if (x === 10) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
   }
+};
 
+const sharedScreens = [0, 1, 2].map((variant) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 80;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    drawScreenFrame(ctx, variant, 0);
+  }
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  return texture;
-};
+  return { canvas, texture, variant };
+});
 
 const makeSignTexture = (text) => {
   const canvas = document.createElement('canvas');
@@ -135,20 +156,42 @@ function BoxProp({ item, band = 'day' }) {
     material.current.emissiveIntensity = accent.intensity;
   });
 
+  const handleItemClick =
+    item.id === 'entrance_counter' || item.id === 'entrance_sign'
+      ? (event) => {
+          event.stopPropagation();
+          updateScene({ activeModal: 'contact', selectedCharacter: null });
+        }
+      : item.id === 'communications_screen' || item.id === 'cofounder_monitor_wall'
+      ? (event) => {
+          event.stopPropagation();
+          updateScene({ activeModal: 'projects', selectedCharacter: null });
+        }
+      : undefined;
+
+  const isDisplayScreen =
+    item.type === 'stage_screen' || item.type === 'monitor_wall' || item.type === 'laptop';
+  const displayTexture = isDisplayScreen
+    ? sharedScreens[item.id.length % sharedScreens.length].texture
+    : null;
+
   return (
     <mesh
       position={[item.position.x, item.position.y + item.size[1] / 2, item.position.z]}
       rotation={[0, item.rotation, 0]}
       castShadow
       receiveShadow
+      onClick={handleItemClick}
       name={`prop_${item.id}`}
     >
       <boxGeometry args={item.size} />
       <meshStandardMaterial
         ref={material}
-        color={item.color}
-        emissive={item.emissive ?? '#000000'}
-        emissiveIntensity={item.emissive ? 1.1 : 0}
+        color={displayTexture ? '#ffffff' : item.color}
+        map={displayTexture}
+        emissiveMap={displayTexture}
+        emissive={displayTexture ? '#ffffff' : item.emissive ?? '#000000'}
+        emissiveIntensity={item.emissive ? 1.05 : 0}
         roughness={0.72}
       />
     </mesh>
@@ -355,12 +398,10 @@ function StationFurniture({ station, showHelpers }) {
   );
 
   const screenMaterial = useRef(null);
-  const screenTexture = useMemo(() => {
+  const baseScreenIndex = useMemo(() => {
     const hash = station.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-    return makeScreenTexture(hash % 3);
+    return hash % sharedScreens.length;
   }, [station.id]);
-
-  useEffect(() => () => screenTexture.dispose(), [screenTexture]);
 
   useEffect(() => {
     if (!screenMaterial.current) {
@@ -422,8 +463,8 @@ function StationFurniture({ station, showHelpers }) {
               <meshStandardMaterial
                 ref={index === 0 ? screenMaterial : undefined}
                 color="#ffffff"
-                map={screenTexture}
-                emissiveMap={screenTexture}
+                map={sharedScreens[(baseScreenIndex + index) % sharedScreens.length].texture}
+                emissiveMap={sharedScreens[(baseScreenIndex + index) % sharedScreens.length].texture}
                 emissive="#ffffff"
                 emissiveIntensity={0.85}
                 roughness={0.25}
@@ -452,12 +493,25 @@ function StationFurniture({ station, showHelpers }) {
 }
 
 function ScreenFlicker() {
+  const lastDrawRef = useRef(-1);
+
   useFrame((state) => {
     const time = state.clock.elapsedTime;
 
     for (const material of screenMaterials) {
       const flicker = 0.82 + Math.sin(time * 7.3 + material.id * 0.7) * 0.06 + Math.sin(time * 2.1) * 0.05;
       material.emissiveIntensity = flicker;
+    }
+
+    if (time - lastDrawRef.current >= 0.12) {
+      lastDrawRef.current = time;
+      for (const entry of sharedScreens) {
+        const ctx = entry.canvas.getContext('2d');
+        if (ctx) {
+          drawScreenFrame(ctx, entry.variant, time);
+          entry.texture.needsUpdate = true;
+        }
+      }
     }
   });
 

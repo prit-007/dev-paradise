@@ -24,6 +24,7 @@ import {
 } from '../characters/fallbacks/proceduralMotion';
 import {
   buildCorridorBreakPath,
+  campfireArrivalDelay,
   findPartnerInZone,
   GAIT_PROFILES,
   getNearbyWalker,
@@ -32,10 +33,12 @@ import {
   releaseWalkSlot,
   requestWalkSlot,
   seededRandom,
+  setCampfireSetupReady,
   setCharacterPresence,
+  shouldKeepCampfireMess,
 } from '../ambient/scheduler';
 import { useQueryFlag } from './useScrollProgress';
-import { getSceneState, useSceneState } from '../ui/sceneStore';
+import { getSceneState, updateScene, useSceneState } from '../ui/sceneStore';
 import { tickBubbles, tryShowBubble, updateCharacterHead } from '../ambient/bubbles';
 
 const CHARACTER_SCALE = 0.78;
@@ -541,7 +544,14 @@ export default function Character({ station }) {
       pathProvider: (from) => {
         const virtualDate = new Date(getSceneState().virtualNow);
         if (meetupFlag || isMeetupActive(virtualDate)) {
-          return meetupPathFor(character?.id, station, basePos, virtualDate);
+          const event = meetupPathFor(character?.id, station, basePos, virtualDate);
+          if (event.targetZone === 'campfire_lounge') {
+            const delay = campfireArrivalDelay(character?.id, virtualDate.getMinutes());
+            if (performance.now() / 1000 < delay) {
+              return null;
+            }
+          }
+          return event;
         }
         if (from !== 'idle_stand' && from !== 'break_stand' && from !== 'break_sit') {
           return null;
@@ -749,6 +759,9 @@ export default function Character({ station }) {
         }
       }
       if (dwelling && machine.path?.targetZone === 'campfire_lounge') {
+        if (character.id === 'prit-vasani') {
+          setCampfireSetupReady(true);
+        }
         if (bones.Head) {
           bones.Head.rotation.z += Math.sin(time * 6.5 + motion.phase) * 0.1;
         }
@@ -760,6 +773,22 @@ export default function Character({ station }) {
         }
         if (bones.lowerarm_r && (character.id === 'meet-parekh' || character.id === 'samarth-mehta')) {
           bones.lowerarm_r.rotation.x += Math.sin(time * 9.0) * 0.28;
+        }
+        // Farewell handshake / hug wave in the final moments of the jam
+        if (machine.pathProgress >= 0.48 && bones.upperarm_l && bones.upperarm_r) {
+          const farewell = Math.sin(time * 5.0) * 0.25;
+          bones.upperarm_l.rotation.x -= 0.35 + farewell;
+          bones.upperarm_r.rotation.x -= 0.35 - farewell;
+        }
+      } else if (
+        currentState === 'walk' &&
+        !dwelling &&
+        machine.path?.targetZone === 'campfire_lounge' &&
+        machine.pathProgress > 0.7 &&
+        character.id === 'prit-vasani'
+      ) {
+        if (!shouldKeepCampfireMess(Math.floor(time / 60))) {
+          setCampfireSetupReady(false);
         }
       }
       rootGroup.current.position.set(machine.position.x, 0, machine.position.z);
@@ -942,6 +971,7 @@ export default function Character({ station }) {
   const handleTap = (event) => {
     event.stopPropagation();
     const nowSec = performance.now() / 1000;
+    updateScene({ selectedCharacter: character.id, activeModal: null });
     tryShowBubble({
       characterId: character.id,
       activity: 'random_ambient',
@@ -956,6 +986,13 @@ export default function Character({ station }) {
       ref={rootGroup}
       position={[basePos.x, basePos.y ?? 0, basePos.z]}
       rotation={[0, baseAngle, 0]}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        updateScene({ hoveredCharacter: character.id });
+      }}
+      onPointerOut={() => {
+        updateScene({ hoveredCharacter: null });
+      }}
       onClick={handleTap}
       name={`character_${character.id}`}
     >

@@ -148,7 +148,7 @@ export const WEEKDAY_SCHEDULE = [
   {
     id: 'campfire_jam',
     startMin: 1110,
-    durationMin: 20,
+    durationMin: 30,
     zone: 'campfire_lounge',
     who: [
       'rajvi-adesara',
@@ -165,14 +165,31 @@ export const WEEKDAY_SCHEDULE = [
 ];
 
 export const CAMPFIRE_JAM_SPOTS = {
-  'rajvi-adesara': { x: 8.85, z: -10.75 },
-  'vivek-khunt': { x: 12.15, z: -10.75 },
-  'bhargav-bhagiya': { x: 12.15, z: -12.2 },
-  'meet-parekh': { x: 8.85, z: -12.2 },
-  'samarth-mehta': { x: 10.5, z: -13.65 },
-  'nilay-dhandhukiya': { x: 9.3, z: -13.55 },
-  'prit-vasani': { x: 11.7, z: -13.55 },
+  'rajvi-adesara': { x: 8.85, z: -12.65 },
+  'vivek-khunt': { x: 11.45, z: -13.65 },
+  'bhargav-bhagiya': { x: 12.15, z: -12.85 },
+  'meet-parekh': { x: 8.85, z: -11.45 },
+  'samarth-mehta': { x: 10.5, z: -13.7 },
+  'nilay-dhandhukiya': { x: 9.55, z: -13.45 },
+  'prit-vasani': { x: 12.25, z: -11.65 },
 };
+
+let campfireSetupReady = true;
+
+export const isCampfireSetupReady = () => campfireSetupReady;
+export const setCampfireSetupReady = (ready) => {
+  campfireSetupReady = Boolean(ready);
+};
+
+export const campfireArrivalDelay = (characterId, seed = 0) => {
+  if (characterId === 'prit-vasani') {
+    return 0;
+  }
+  const hash = characterId.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return 4 + seededRandom(seed + hash) * 14;
+};
+
+export const shouldKeepCampfireMess = (seed = 0) => seededRandom(seed + 91) < 0.35;
 
 const MEETUP_SPOTS = {
   'rajvi-adesara': { x: -2.35, z: 0 },
@@ -401,7 +418,7 @@ export function meetupPathFor(characterId, station, origin, date = new Date()) {
     speed: gait.speed,
     arrivalState: station.posture === 'seated' ? 'idle_sit' : 'idle_stand',
     targetZone: targetNode,
-    dwellSeconds: isJam ? 10 : 8,
+    dwellSeconds: isJam ? 18 : 8,
     dwellAt: 0.5,
     dwellFacing: DWELL_FACINGS[targetNode] ?? { x: 0, z: 0 },
   };

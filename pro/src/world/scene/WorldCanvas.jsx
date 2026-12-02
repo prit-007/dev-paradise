@@ -61,9 +61,10 @@ export default function WorldCanvas() {
   const showDebug = useQueryFlag('debug');
   const lightMode = useQueryValue('light', 'both');
   const labelMode = useQueryValue('labels', 'hover');
-  const bandOverride = useQueryValue('band', null);
-  const { reducedMotion } = useSceneState();
-  const { band, params } = useDayCycle(isBandId(bandOverride) ? bandOverride : null);
+  const bandOverrideQuery = useQueryValue('band', null);
+  const { reducedMotion, bandOverride } = useSceneState();
+  const effectiveBand = bandOverride ?? (isBandId(bandOverrideQuery) ? bandOverrideQuery : null);
+  const { band, params } = useDayCycle(effectiveBand);
 
   useFrameTimeProbe();
   useReducedMotion();
@@ -77,18 +78,18 @@ export default function WorldCanvas() {
 
     DefaultLoadingManager.onStart = (_, loaded, total) => {
       const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : 5;
-      updateScene({ loadProgress: pct, loadLoaded: loaded, loadTotal: total });
+      queueMicrotask(() => updateScene({ loadProgress: pct, loadLoaded: loaded, loadTotal: total }));
       prevStart?.(_, loaded, total);
     };
 
     DefaultLoadingManager.onProgress = (_, loaded, total) => {
       const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : 50;
-      updateScene({ loadProgress: pct, loadLoaded: loaded, loadTotal: total });
+      queueMicrotask(() => updateScene({ loadProgress: pct, loadLoaded: loaded, loadTotal: total }));
       prevProgress?.(_, loaded, total);
     };
 
     DefaultLoadingManager.onLoad = () => {
-      updateScene({ loadProgress: 100, sceneReady: true });
+      queueMicrotask(() => updateScene({ loadProgress: 100, sceneReady: true }));
       prevLoad?.();
     };
 

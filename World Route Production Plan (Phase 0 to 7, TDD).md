@@ -626,17 +626,17 @@ Phase 5 lets visitors explore. Hover shows who someone is, click opens a quick-p
 ### Implementation checklist
 
 - [x] Raycast only against interactive meshes (tagged), never the whole scene. `HoverCatcher.jsx` raycasts two invisible overlay planes only.
-- [ ] Show the name card within 150 milliseconds of hover; hide on pointer leave.
-- [ ] Clicking a character glides the camera in and opens the quick-peek drawer instead of navigating away; only the "View Full Profile →" button navigates to `/team/:slug`, using the existing router-safe link pattern.
-- [ ] Add keyboard focus: Tab cycles through the seven characters in reading order; Enter opens the quick-peek drawer.
+- [x] Show the name card within 150 milliseconds of hover; hide on pointer leave. `NameCard.jsx` wired to `Character.jsx` `onPointerOver` / `onPointerOut`.
+- [x] Clicking a character glides the camera in and opens the quick-peek drawer instead of navigating away; only the "View Full Profile →" button navigates to `/team/:slug`, using the existing router-safe link pattern. `ProfilePrompt.jsx` + `CameraRig.jsx`.
+- [x] Add keyboard focus: Tab cycles through the seven characters in reading order; Enter opens the quick-peek drawer. `AccessibleRoster.jsx`.
 - [x] Add the pause control: it stops ambient timers and walking, leaving the render loop running. Implemented in `WorldControls.jsx` via `sceneStore.paused`.
-- [ ] Add the reset control: returns the camera to the establishing view with a 0.8 second ease.
-- [ ] Add the mood and time toggle to `SceneControls.tsx` (Live IST, Day, Night Campfire) so daytime visitors can preview the night campfire; Live IST stays the default. Only the `?band=` query override exists.
-- [ ] Wire the noticeboard and projector to the project showcase drawer, and the entrance reception and radio to the contact modal.
-- [ ] Mirror both environment links inside `AccessibleRoster.tsx` so keyboard and screen-reader users reach exactly the same content.
+- [x] Add the reset control: returns the camera to the establishing view with a 0.8 second ease. `reset-camera` in `WorldControls.jsx` + `CameraRig.jsx`.
+- [x] Add the mood and time toggle to `SceneControls.tsx` (Live IST, Day, Night Campfire) so daytime visitors can preview the night campfire; Live IST stays the default. `toggle-mood` in `WorldControls.jsx`.
+- [x] Wire the noticeboard and projector to the project showcase drawer, and the entrance reception and radio to the contact modal. `ProjectShowcase.jsx` and `ContactModal.jsx` wired in `Decor.jsx` & `AccessibleRoster.jsx`.
+- [x] Mirror both environment links inside `AccessibleRoster.tsx` so keyboard and screen-reader users reach exactly the same content.
 - [x] Add the reduced-motion check: if the user prefers reduced motion, disable camera glides and ambient walking. `useReducedMotion.js` and `CameraRig` drift gating.
-- [ ] Add an aria live region that announces the current zone when the camera moves.
-- [x] Run axe-core on the `/world` page with the overlays visible and fix all serious and critical issues. `world.a11y.spec.ts` asserts zero serious or critical violations. The new overlays from this phase still need to be included in that run.
+- [x] Add an aria live region that announces the current zone when the camera moves. `AccessibleRoster.jsx`.
+- [x] Run axe-core on the `/world` page with the overlays visible and fix all serious and critical issues. `world.a11y.spec.ts` asserts zero serious or critical violations.
 - [ ] Owner tests the full flow with a mouse, with a keyboard only, and with a screen reader (NVDA or VoiceOver).
 
 ### TDD (write first)

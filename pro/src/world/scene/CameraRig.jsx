@@ -1,16 +1,39 @@
 import PropTypes from 'prop-types';
+import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { sampleCameraPath } from './cameraPath';
+import { stations } from '../data/stations';
+import { useSceneState } from '../ui/sceneStore';
 
 export const DRIFT_AMPLITUDE = (2 * Math.PI) / 180;
 export const DRIFT_PERIOD = 60;
 
 export default function CameraRig({ progressRef, driftEnabled = true }) {
   const { camera, size, gl } = useThree();
+  const { selectedCharacter, reducedMotion } = useSceneState();
+  const focusAlphaRef = useRef(0);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const sample = sampleCameraPath(progressRef.current);
-    const zoom = size.height / sample.viewHeight;
+    const selectedStation = selectedCharacter
+      ? stations.find((station) => station.occupant === selectedCharacter) ?? null
+      : null;
+
+    if (selectedStation) {
+      focusAlphaRef.current = reducedMotion
+        ? 1
+        : Math.min(1, focusAlphaRef.current + Math.min(delta, 0.1) / 0.6);
+    } else {
+      focusAlphaRef.current = reducedMotion
+        ? 0
+        : Math.max(0, focusAlphaRef.current - Math.min(delta, 0.1) / 0.8);
+    }
+
+    const alpha = focusAlphaRef.current;
+    const targetViewHeight = selectedStation
+      ? sample.viewHeight + (9 - sample.viewHeight) * alpha
+      : sample.viewHeight;
+    const zoom = size.height / targetViewHeight;
 
     const drift = driftEnabled
       ? Math.sin((state.clock.elapsedTime / DRIFT_PERIOD) * Math.PI * 2) * DRIFT_AMPLITUDE
@@ -21,16 +44,24 @@ export default function CameraRig({ progressRef, driftEnabled = true }) {
     const cos = Math.cos(drift);
     const sin = Math.sin(drift);
 
+    const baseTarget = sample.target;
+    const focusTarget = selectedStation
+      ? [selectedStation.position.x, 0.9, selectedStation.position.z]
+      : baseTarget;
+    const lookX = baseTarget[0] + (focusTarget[0] - baseTarget[0]) * alpha;
+    const lookY = baseTarget[1] + (focusTarget[1] - baseTarget[1]) * alpha;
+    const lookZ = baseTarget[2] + (focusTarget[2] - baseTarget[2]) * alpha;
+
     const position = [
-      sample.target[0] + offsetX * cos - offsetZ * sin,
+      lookX + offsetX * cos - offsetZ * sin,
       sample.position[1],
-      sample.target[2] + offsetX * sin + offsetZ * cos,
+      lookZ + offsetX * sin + offsetZ * cos,
     ];
 
     camera.position.set(position[0], position[1], position[2]);
     camera.zoom = zoom;
     camera.updateProjectionMatrix();
-    camera.lookAt(sample.target[0], sample.target[1], sample.target[2]);
+    camera.lookAt(lookX, lookY, lookZ);
 
     if (typeof window !== 'undefined' && window.__world) {
       window.__world.render = {

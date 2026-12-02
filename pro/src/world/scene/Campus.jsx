@@ -23,6 +23,7 @@ import {
 } from '../data/campus';
 import { ACCENT_COLORS, FLOOR_MATERIALS, NEUTRAL_COLORS } from '../data/palette';
 import { makeGrassTexture, useFloorTextures } from './FloorTexture';
+import { isCampfireSetupReady } from '../ambient/scheduler';
 
 const WATER_VERTEX = `
   varying vec2 vUv;
@@ -529,6 +530,7 @@ function Campfire({ day }) {
 
   const noteRefs = useRef([]);
   const emberRefs = useRef([]);
+  const bandGearRef = useRef(null);
   const notes = useMemo(
     () =>
       Array.from({ length: 6 }, (_, index) => ({
@@ -564,6 +566,10 @@ function Campfire({ day }) {
       );
       mesh.scale.setScalar((1 - life) * 0.85 + 0.1);
     });
+
+    if (bandGearRef.current) {
+      bandGearRef.current.visible = isCampfireSetupReady();
+    }
   });
 
   const stones = useMemo(() => {
@@ -687,7 +693,22 @@ function Campfire({ day }) {
           />
         </mesh>
       ))}
-      <group name="campfire_band_gear">
+      {/* Instrument Storage Cupboard on north-east deck */}
+      <group position={[4.8, 0, -3.2]} rotation={[0, -0.35, 0]} name="campfire_instrument_cupboard">
+        <mesh position={[0, 0.75, 0]} castShadow receiveShadow name="cupboard_body">
+          <boxGeometry args={[1.25, 1.5, 0.55]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 0.5, 0.28]} name="cupboard_shelf_lower">
+          <boxGeometry args={[1.1, 0.05, 0.04]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.timber} roughness={0.8} />
+        </mesh>
+        <mesh position={[0, 1.0, 0.28]} name="cupboard_shelf_upper">
+          <boxGeometry args={[1.1, 0.05, 0.04]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.timber} roughness={0.8} />
+        </mesh>
+      </group>
+      <group ref={bandGearRef} name="campfire_band_gear">
         {/* Samarth's Acoustic Guitar (proper figure-8 body, rosette, bridge, neck, headstock) */}
         <group position={[1.95, 0, -2.05]} rotation={[0, 0.55, 0]} name="campfire_acoustic_guitar">
           <mesh position={[0, 0.18, -0.11]} rotation={[0.25, 0, 0]} castShadow name="guitar_stand_back">

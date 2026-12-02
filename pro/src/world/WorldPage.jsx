@@ -5,6 +5,11 @@ import ZoneLabels from './ui/ZoneLabels';
 import WorldControls from './ui/WorldControls';
 import WorldLoadingScreen from './ui/WorldLoadingScreen';
 import BubbleOverlay from './ui/BubbleOverlay';
+import NameCard from './ui/NameCard';
+import ProfilePrompt from './ui/ProfilePrompt';
+import ProjectShowcase from './ui/ProjectShowcase';
+import ContactModal from './ui/ContactModal';
+import AccessibleRoster from './ui/AccessibleRoster';
 import { toIst } from './data/timeOfDay';
 import { useSceneState } from './ui/sceneStore';
 
@@ -43,6 +48,11 @@ export default function WorldPage() {
 
       <ZoneLabels />
       <BubbleOverlay />
+      <AccessibleRoster />
+      <NameCard />
+      <ProfilePrompt />
+      <ProjectShowcase />
+      <ContactModal />
       <WorldControls />
       <WorldLoadingScreen />
 
