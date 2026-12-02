@@ -22,7 +22,7 @@ export const STATE_TABLE = {
     next: ['idle_stand', 'break_stand', 'walk'],
   },
   work_sit: {
-    minDuration: 6,
+    minDuration: 8,
     next: ['idle_sit', 'break_sit'],
   },
   walk: {
@@ -59,6 +59,45 @@ const pathLength = (path) => {
   }
 
   return total;
+};
+
+const interpolatePath = (path, progress) => {
+  const points = path?.points;
+  if (!points?.length) {
+    return null;
+  }
+
+  if (points.length === 1 || progress <= 0) {
+    return { x: points[0].x, z: points[0].z };
+  }
+
+  if (progress >= 1) {
+    const last = points[points.length - 1];
+    return { x: last.x, z: last.z };
+  }
+
+  const total = pathLength(path);
+  if (total <= 0) {
+    return { x: points[0].x, z: points[0].z };
+  }
+
+  let remaining = progress * total;
+  for (let i = 1; i < points.length; i += 1) {
+    const from = points[i - 1];
+    const to = points[i];
+    const segLen = Math.hypot(to.x - from.x, to.z - from.z);
+    if (segLen > 0 && remaining <= segLen) {
+      const t = remaining / segLen;
+      return {
+        x: from.x + (to.x - from.x) * t,
+        z: from.z + (to.z - from.z) * t,
+      };
+    }
+    remaining -= segLen;
+  }
+
+  const last = points[points.length - 1];
+  return { x: last.x, z: last.z };
 };
 
 export function createStateMachine({
@@ -119,6 +158,9 @@ export function createStateMachine({
     },
     get pathProgress() {
       return pathProgress;
+    },
+    get position() {
+      return state === 'walk' ? interpolatePath(activePath, pathProgress) : null;
     },
     request(next, config = {}) {
       if (!STATES.includes(next)) {

@@ -58,8 +58,8 @@ export const roster = [
     outfit: 'casual',
     accessory: 'headphones',
     palette: {
-      shirt: '#0ea5e9',
-      trousers: '#3b495e',
+      shirt: '#3b6e9c',
+      trousers: '#2b384e',
       shoes: '#475569',
       hair: '#4a3b32',
       skin: 'light',
@@ -80,7 +80,7 @@ export const roster = [
     outfit: 'hoodie',
     eyewear: 'sunglasses',
     palette: {
-      shirt: '#10b981',
+      shirt: '#2d6a5b',
       trousers: '#374151',
       shoes: '#3f3f46',
       hair: '#363b45',
@@ -102,7 +102,7 @@ export const roster = [
     hair: 'buzzed',
     outfit: 'apron',
     palette: {
-      shirt: '#f43f5e',
+      shirt: '#8f3d4c',
       trousers: '#475569',
       shoes: '#44403c',
       hair: '#3f3f46',
@@ -131,7 +131,7 @@ export const roster = [
     outfit: 'smart_casual',
     eyewear: 'glasses',
     palette: {
-      shirt: '#b91c1c',
+      shirt: '#334e7b',
       trousers: '#3f3f46',
       shoes: '#6b3e26',
       hair: '#4d3c31',
@@ -153,7 +153,7 @@ export const roster = [
     hair: 'simple_parted',
     outfit: 'lab_coat',
     palette: {
-      shirt: '#06b6d4',
+      shirt: '#5b8fb9',
       trousers: '#3b4252',
       shoes: '#334155',
       hair: '#334155',
@@ -177,7 +177,7 @@ export const roster = [
     eyewear: 'glasses',
     pose: 'rack_reach',
     palette: {
-      shirt: '#e11d48',
+      shirt: '#2c5f6b',
       trousers: '#384152',
       shoes: '#3f3f46',
       hair: '#3f3835',

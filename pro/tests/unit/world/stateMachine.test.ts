@@ -81,10 +81,12 @@ describe('character state machine', () => {
     machine.update(1);
     expect(machine.state).toBe('walk');
     expect(machine.pathProgress).toBeLessThan(1);
+    expect(machine.position?.x).toBeCloseTo(1, 2);
 
     machine.update(5);
     expect(machine.state).toBe('idle_stand');
     expect(machine.pathProgress).toBe(1);
+    expect(machine.position).toBeNull();
   });
 
   it('declares a minimum duration and allowed next states for every state', () => {

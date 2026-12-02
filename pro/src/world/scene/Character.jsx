@@ -32,6 +32,7 @@ import {
   seededRandom,
 } from '../ambient/scheduler';
 import { useQueryFlag } from './useScrollProgress';
+import { useSceneState } from '../ui/sceneStore';
 
 const CHARACTER_SCALE = 0.78;
 
@@ -93,10 +94,10 @@ function applyOutfitMaterials(mesh, character) {
   const pos = geometry.attributes.position;
   const index = geometry.index;
   const isFemale = character.body === 'female';
-  const headY = isFemale ? 1.47 : 1.51;
+  const headY = isFemale ? 1.48 : 1.54;
   const torsoY = isFemale ? 0.9 : 0.93;
   const shoeY = isFemale ? 0.12 : 0.13;
-  const handX = isFemale ? 0.62 : 0.66;
+  const handX = isFemale ? 0.68 : 0.75;
 
   const buckets = [[], [], [], [], []];
 
@@ -105,7 +106,7 @@ function applyOutfitMaterials(mesh, character) {
     const cy = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3;
     const cz = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3;
 
-    if (cy > headY || Math.abs(cx) > handX) {
+    if ((cy > headY && Math.abs(cx) < 0.11) || Math.abs(cx) > handX) {
       return 0;
     }
     if (cy > torsoY) {
@@ -307,6 +308,7 @@ export default function Character({ station }) {
     characters.animations ?? '/assets/characters/animations/clips.gltf'
   );
   const meetupFlag = useQueryFlag('meetup');
+  const { paused } = useSceneState();
   const rootGroup = useRef(null);
   const body = useRef(null);
   const activeClipRef = useRef(null);
@@ -433,7 +435,7 @@ export default function Character({ station }) {
         if (meetupFlag || isMeetupActive()) {
           return meetupPathFor(character?.id, station, basePos);
         }
-        if (from !== 'break_stand' && from !== 'break_sit') {
+        if (from !== 'idle_stand' && from !== 'break_stand' && from !== 'break_sit') {
           return null;
         }
         if (!requestWalkSlot(character?.id)) {
@@ -442,7 +444,7 @@ export default function Character({ station }) {
         return buildCorridorBreakPath(station, basePos);
       },
     });
-    const stagger = seededRandom((station.position.x + 17) * 11 + station.position.z * 5) * 3.5;
+    const stagger = seededRandom((station.position.x + 17) * 11 + station.position.z * 5) * 1.5;
     nextMachine.update(stagger);
     return nextMachine;
   }, [isSeated, station, basePos, character, meetupFlag]);
@@ -522,7 +524,7 @@ export default function Character({ station }) {
       return;
     }
 
-    const dt = Math.min(delta, 0.1);
+    const dt = paused ? 0 : Math.min(delta, 0.1);
     const prevState = machine.state;
     machine.update(dt);
     const currentState = machine.state;
@@ -558,9 +560,13 @@ export default function Character({ station }) {
     if (desiredClip && desiredClip !== activeClipRef.current && actions[desiredClip]) {
       const prevAction = actions[activeClipRef.current];
       const nextAction = actions[desiredClip];
-      nextAction.reset().fadeIn(CROSS_FADE_SECONDS).play();
+      const postureChanged =
+        Boolean(activeClipRef.current?.startsWith('Sitting_')) !==
+        Boolean(desiredClip.startsWith('Sitting_'));
+      const fadeSeconds = postureChanged ? 0.12 : CROSS_FADE_SECONDS;
+      nextAction.reset().fadeIn(fadeSeconds).play();
       if (prevAction && prevAction !== nextAction) {
-        prevAction.fadeOut(CROSS_FADE_SECONDS);
+        prevAction.fadeOut(fadeSeconds);
       }
       activeClipRef.current = desiredClip;
     }
@@ -603,7 +609,7 @@ export default function Character({ station }) {
       const pose = seatedNow ? SIT_POSE : STAND_POSE;
 
       if (hasMixerClip) {
-        body.current.position.set(0, (seatedNow ? 0.045 : 0) + breathing, seatedNow ? 0.3 : 0);
+        body.current.position.set(0, (seatedNow ? 0.05 : 0) + breathing, seatedNow ? 0.06 : 0);
         if (bones.Head) {
           bones.Head.rotation.x += targets.head[0] * 0.6 + gait.headTilt;
           bones.Head.rotation.y += targets.head[1] * 0.6;

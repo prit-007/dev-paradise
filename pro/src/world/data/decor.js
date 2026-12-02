@@ -458,11 +458,6 @@ export const DECOR_ITEMS = [
     size: [2.2, 0.42, 0.5],
     color: NEUTRAL_COLORS.timber,
   }),
-  item('campfire_guitar', 'campfire_lounge', 'guitar', [13.5, 0, -10.8], {
-    rotation: -0.4,
-    size: [0.45, 1.05, 0.16],
-    color: '#8a5a3c',
-  }),
   item('campfire_lantern_a', 'campfire_lounge', 'lantern', [6.4, 0, -10], {
     size: [0.28, 0.5, 0.28],
     color: ACCENT_COLORS.amber,

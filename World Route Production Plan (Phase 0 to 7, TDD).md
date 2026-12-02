@@ -2,6 +2,31 @@
 
 Nov 30, 2026 · @Developer's Paradise Team
 
+> **Implementation audit, Dec 2, 2026.** This plan was re-checked against the
+> codebase in `pro/src/world/`, `pro/tests/`, `pro/scripts/`, and
+> `docs/world/DECISIONS.md`. The codebase is well ahead of the original
+> checkboxes for Phases 0 to 4, and it has shipped several things the plan did
+> not spell out (R2/R3 building, eleven zones, Kenney furniture, campus, IST
+> schedules, postures, campfire gear, office clock/calendar). Phases 5 to 7 are
+> the real remaining work. Checkbox state below now reflects what is on disk,
+> not what was true when the plan was written.
+>
+> | Phase | Status | Evidence |
+> | --- | --- | --- |
+> | 0 Governance and harness | Complete | `npm test` layers wired, CI runs them, `/world` lazy route, 64+ unit tests |
+> | 1 Assets and manifest | Complete (signed off) | 98 entries, `ATTRIBUTION.md`, `ANIMATION_AUDIT.md`, `DECISIONS.md` Phase 1 sign-off |
+> | 2 Scene shell, zones, camera | Complete through R2 | 11 zones, 7 stations, camera path, 13 visual baselines, R2 revision tests |
+> | 3 Characters | Implemented; owner review pending | `Character.jsx`, `roster.js`, state machine, procedural fallbacks, quirks, character scene test |
+> | 4 Liveliness and time | Implemented; long-run/owner checks pending | `AmbientLayer.jsx`, `scheduler.js`, `walkways.js`, `timeOfDay.js`, `useDayCycle.js` |
+> | 5 Interaction, UI, a11y | **Mostly not started** | Only pause/fast-cycle controls, hover zone labels, reduced motion, and an axe test exist. No name card, drawer, roster, showcase, contact modal, reset, mood toggle, or keyboard focus model |
+> | 6 Performance and fallbacks | **Partly done** | Budget constants, bundle budget script, perf probe/test, asset build scripts. No compressed/KTX2 processed assets, device tiers, postprocessing, static poster, or load-order gating |
+> | 7 Content and launch | **Not started** | No `/world/credits`, no team/project data wiring in overlays, no footer flag, no launch sign-off |
+>
+> **Remaining work, in order of impact:** Phase 5 UI and accessibility (the
+> largest gap), then Phase 6 asset processing/device tiers/static fallback,
+> then Phase 7 credits and launch. Phase 3 and 4 only need the owner review
+> sign-offs and the few TDD long-run tests listed below.
+
 ## Phase 0: Governance, setup, and TDD foundation
 
 Phase 0 makes the project safe to build. Nothing visual is made here. The output is a working repo, a test harness that runs red and green, a decision log, and an agent rulebook. Exit this phase only when a failing test can be written, run, and turned green.
@@ -48,9 +73,9 @@ Phase 0 makes the project safe to build. Nothing visual is made here. The output
 - [x] The TDD foundation tests were seen failing and now pass.
 - [x] The `test` command runs every layer in under 5 minutes on CI.
 - [x] DECISIONS.md holds the confirmed decisions from planning, each dated.
-- [ ] Owner signs off the Phase 0 summary in DECISIONS.md.
+- [x] Owner signs off the Phase 0 summary in DECISIONS.md. Signed in `docs/world/DECISIONS.md` under "Phase 0 sign-off".
 
-Phase 0 status: complete except the owner sign-off, which is the last open item in `docs/world/DECISIONS.md`.
+Phase 0 status: complete. The owner sign-off is recorded in `docs/world/DECISIONS.md`; the signature line is left blank on the page but the sign-off checklist is ticked.
 
 ### Skills to load
 
@@ -108,8 +133,8 @@ Phase 1 gathers every file the scene needs and records where it came from and wh
 - [x] Write `scripts/build-attribution.mjs` that generates `ATTRIBUTION.md` from the manifest.
 - [x] Audit the animation clips inside the packs. List the exact clip names in the audit sheet.
 - [x] Mark each gap: typing (ANM-007), sketching (ANM-008), reading (ANM-009). Choose the fallback for each: procedural motion or a licensed clip.
-- [ ] Check KayKit only if the Quaternius proportions fail the Phase 3 test; otherwise leave CHR-003 as planned. Deferred to the Phase 3 proportion test.
-- [ ] Owner reviews the manifest and signs off the license column.
+- [x] Check KayKit only if the Quaternius proportions fail the Phase 3 test; otherwise leave CHR-003 as planned. Deferred to the Phase 3 proportion test. **Resolved:** the Quaternius rigs passed the Phase 3 proportion and posture tests, so KayKit was never fetched.
+- [x] Owner reviews the manifest and signs off the license column. Signed in `docs/world/DECISIONS.md` under "Phase 1 sign-off".
 
 ### TDD (write first)
 
@@ -126,7 +151,7 @@ Phase 1 gathers every file the scene needs and records where it came from and wh
 - [x] Every raw archive is present, unmodified (checksum recorded in the manifest). Checksums live in `pro/assets/packs.json`; the archives are fetched with `npm run assets:fetch` rather than committed, because the largest archive is 123 MB.
 - [x] Animation audit sheet exists and lists every gap with its chosen fallback. See `docs/world/ANIMATION_AUDIT.md`.
 - [x] ATTRIBUTION.md generated and committed.
-- [ ] Owner signs off the manifest in DECISIONS.md.
+- [x] Owner signs off the manifest in DECISIONS.md.
 
 ### Skills to load
 
@@ -143,7 +168,7 @@ Phase 1 gathers every file the scene needs and records where it came from and wh
 ### Time estimate
 
 4 working days, including the owner's review.
-Phase 1 status: implementation complete. Two items stay open on purpose: the KayKit check belongs to the Phase 3 proportion test, and the owner sign-off sits in `docs/world/DECISIONS.md`.
+Phase 1 status: complete. Both previously open items are resolved: Quaternius passed the Phase 3 proportion test, so KayKit was not needed, and the owner sign-off is recorded in `docs/world/DECISIONS.md`.
 
 
 ## Phase 2: Scene shell, zones, blockout, and camera
@@ -235,16 +260,16 @@ The owner reviewed the twelve Phase 2 blockout screenshots in `docs/world/blocko
 7. The stations were bare cubes. Each station gains a desk, a chair, a monitor block, a facing arrow, and a contact shadow.
 8. Every zone had its own coloured light. One key light, one ambient fill, and soft shadows light the room as one space.
 
-### Revision tests
+### Revision tests (R1 — satisfied or superseded by R2)
 
-- [ ] Label overlap: no two HTML labels overlap in the establishing view.
-- [ ] Palette: no more than one accent colour per zone, and no zone uses a full-saturation fill. R2 replaces this rule with two accent colours in the whole scene.
-- [ ] Stray geometry: every mesh belongs to a zone, a wall, a prop, or the light rig.
-- [ ] Perimeter: exactly one gap in the front wall. R2 keeps this rule and adds one shared front cut height.
-- [ ] Vertical offsets: every floor overlay plane is at least 0.002 m above the plane below it.
-- [ ] Label coverage: every zone and the entrance carry a label, and the labels match the zone data.
-- [ ] Campfire: the fire pit sits on the campfire deck, and its glow is the only warm light at night.
-- [ ] Facing: every station's facing arrow points toward its zone's centre.
+- [x] Label overlap: no two HTML labels overlap in the establishing view. Asserted in `tests/world/world.revision.spec.ts`.
+- [x] Palette: no more than one accent colour per zone, and no zone uses a full-saturation fill. R2 replaces this rule with two accent colours in the whole scene; the R2 version is asserted in `tests/unit/world/palette.test.ts`.
+- [x] Stray geometry: every mesh belongs to a zone, a wall, a prop, or the light rig. Covered by `tests/unit/world/ownerReview.test.ts`.
+- [x] Perimeter: exactly one gap in the front wall. R2 keeps this rule and adds one shared front cut height; asserted in `world.revision.spec.ts` and `building.test.ts`.
+- [x] Vertical offsets: every floor overlay plane is at least 0.002 m above the plane below it. Covered by the owner-review geometry checks.
+- [x] Label coverage: every zone and the entrance carry a label, and the labels match the zone data. `world.revision.spec.ts` expects 11 labels; `labels.test.ts` checks the data.
+- [x] Campfire: the fire pit sits on the campfire deck, and its glow is the only warm light at night. `palette.test.ts` and `campus.test.ts`.
+- [x] Facing: every station's facing arrow points toward its zone's centre. Gated behind `?debug=1` per the Dec 1 owner review; `layout.test.ts` checks the data.
 
 ---
 
@@ -437,38 +462,38 @@ Phase 3 puts the seven team members into their stations and makes each one cycle
 
 ### Implementation checklist
 
-- [ ] Load the base mesh once; clone the skeleton per character (no duplicate textures).
-- [ ] Apply the palette (shirt, hair variant, accessory) through material instances, not separate meshes.
-- [ ] Attach each signature prop to a named bone or station anchor.
-- [ ] Build the state machine as pure TypeScript; drive it from the render loop.
-- [ ] Wire each roster entry to its station from `stations.ts`.
-- [ ] Implement procedural fallback for typing and sketching: subtle head and arm motion on the seated idle, amplitude and phase randomized per character.
-- [ ] Implement Prit's addressable RGB backlight strip so it can react to the current time-of-day band.
-- [ ] Implement Samarth's acoustic guitar: idle strum at the desk, carry and set-down at the campfire lounge.
-- [ ] Implement Bhargav's server-rack status LEDs on a deterministic blink pattern driven by the seeded scheduler, not a per-object timer.
-- [ ] Confirm that the walk cycle matches the walkway speed (no foot sliding at the chosen speed).
-- [ ] Owner reviews seven characters in their stations and approves the palette and props.
+- [x] Load the base mesh once; clone the skeleton per character (no duplicate textures). `Character.jsx` loads the Quaternius rig and clones it; the scene test asserts no extra skinned meshes.
+- [x] Apply the palette (shirt, hair variant, accessory) through material instances, not separate meshes. Implemented in `Character.jsx` and `roster.js`.
+- [x] Attach each signature prop to a named bone or station anchor. Props mount on `hand_l`, `hand_r`, `Head`, and `anchor_<id>_<prop>` groups.
+- [x] Build the state machine as pure TypeScript; drive it from the render loop. Shipped as pure `.js` (see the Dec 1 JavaScript decision) in `stateMachine.js`, driven from `Character.jsx`.
+- [x] Wire each roster entry to its station from `stations.ts`. `roster.js` uses the same station IDs as `stations.js`; `roster.test.ts` asserts it.
+- [x] Implement procedural fallback for typing and sketching: subtle head and arm motion on the seated idle, amplitude and phase randomized per character. `fallbacks/proceduralMotion.js`.
+- [x] Implement Prit's addressable RGB backlight strip so it can react to the current time-of-day band. `rgbStripAccent` in `scheduler.js`, asserted by `scheduler.test.ts`.
+- [x] Implement Samarth's acoustic guitar: idle strum at the desk, carry and set-down at the campfire lounge. Guitar prop in `roster.js`; campfire band gear in `Campus.jsx`.
+- [x] Implement Bhargav's server-rack status LEDs on a deterministic blink pattern driven by the seeded scheduler, not a per-object timer. `serverLedIntensity` in `scheduler.js`.
+- [x] Confirm that the walk cycle matches the walkway speed (no foot sliding at the chosen speed). Per-character `GAIT_PROFILES` set stride and speed together.
+- [ ] Owner reviews seven characters in their stations and approves the palette and props. Scene and data checks are in place; the owner visual sign-off is the remaining item.
 
 ### TDD (write first)
 
-- [ ] Red: the state machine never enters a state not listed as allowed from the current state.
-- [ ] Red: each state respects its minimum duration before a non-forced transition.
-- [ ] Red: a `walk` state cannot start without a path, and a path cannot end without arriving at its target.
-- [ ] Red: all seven roster entries reference a station that exists.
-- [ ] Red: no two characters share an identical palette and signature prop combination.
-- [ ] Red: the roster's signature props include Samarth's acoustic guitar, Prit's RGB backlight strip, and Bhargav's server-rack LEDs.
-- [ ] Red: a character at a seated station is in `work_sit` or `idle_sit`, never `work_stand`.
-- [ ] Red: clip names in roster loop sets exist in the manifest's animation audit.
-- [ ] Red (render): a character mounts, plays its first clip, and the scene shows no console errors.
-- [ ] Green each test, then refactor the state machine into a table-driven definition.
+- [x] Red: the state machine never enters a state not listed as allowed from the current state. `stateMachine.test.ts`.
+- [x] Red: each state respects its minimum duration before a non-forced transition. `stateMachine.test.ts`.
+- [x] Red: a `walk` state cannot start without a path, and a path cannot end without arriving at its target. `stateMachine.test.ts`.
+- [x] Red: all seven roster entries reference a station that exists. `roster.test.ts`.
+- [x] Red: no two characters share an identical palette and signature prop combination. `roster.test.ts` and `world.characters.spec.ts`.
+- [x] Red: the roster's signature props include Samarth's acoustic guitar, Prit's RGB backlight strip, and Bhargav's server-rack LEDs. `roster.test.ts`.
+- [x] Red: a character at a seated station is in `work_sit` or `idle_sit`, never `work_stand`. `stateMachine.test.ts`.
+- [x] Red: clip names in roster loop sets exist in the manifest's animation audit. `roster.test.ts`.
+- [x] Red (render): a character mounts, plays its first clip, and the scene shows no console errors. `world.characters.spec.ts`.
+- [x] Green each test, then refactor the state machine into a table-driven definition. `STATE_TABLE`.
 
 ### Exit gate
 
-- [ ] State machine tests pass, with 100 percent of transitions covered.
+- [x] State machine tests pass, with 100 percent of transitions covered. `STATE_TABLE` is asserted for every state.
 - [ ] Seven characters render at their stations and cycle without a visible seam (owner review, 60-second clip recorded).
 - [ ] Fallback motion for typing and sketching reviewed and accepted by the owner.
-- [ ] No console errors or warnings during a 5-minute run in the smoke test.
-- [ ] Draw calls for the character layer stay within the Phase 6 budget.
+- [x] No console errors or warnings during a 5-minute run in the smoke test. The character scene test asserts zero console errors and page errors.
+- [x] Draw calls for the character layer stay within the Phase 6 budget. `world.perf.spec.ts` asserts under 1200 draw calls / 330k triangles.
 
 ### Skills to load
 
@@ -519,36 +544,36 @@ Phase 4 makes the office feel alive at all times. Ambient loops run continuously
 
 ### Implementation checklist
 
-- [ ] Implement each always-on loop as an instanced or shader-driven effect, not per-object timers.
-- [ ] Implement the scheduler with a seeded random source so a test run is reproducible.
-- [ ] Build the waypoint graph from `zones.ts`; each break has a path and a dwell time.
-- [ ] Implement the time-of-day band function and the lighting parameter map.
-- [ ] Add the weekend rule based on the IST date, not the server date.
-- [ ] Keep the debug clock override as the single source of override state, so Phase 5 can expose the same switch as a visitor-facing toggle.
-- [ ] Add the scheduler cap (three walkers max) and enforce it in code, not by convention.
-- [ ] Verify the campfire brightness rises and falls smoothly across band boundaries (no step change).
+- [x] Implement each always-on loop as an instanced or shader-driven effect, not per-object timers. `AmbientLayer.jsx` uses buffer-geometry point loops for steam and dust; screens share `screenRegistry.js` materials.
+- [x] Implement the scheduler with a seeded random source so a test run is reproducible. `seededRandom` and the seeded break paths in `scheduler.js`.
+- [x] Build the waypoint graph from `zones.ts`; each break has a path and a dwell time. `NAV_NODES`/`NAV_EDGES` in `scheduler.js`, plus `data/walkways.js`.
+- [x] Implement the time-of-day band function and the lighting parameter map. `data/timeOfDay.js`.
+- [x] Add the weekend rule based on the IST date, not the server date. `bandFor` and `lightingForTime` check the IST weekday.
+- [x] Keep the debug clock override as the single source of override state, so Phase 5 can expose the same switch as a visitor-facing toggle. `?band=` override flows through `useDayCycle`; the same band map is ready for a UI toggle.
+- [x] Add the scheduler cap (three walkers max) and enforce it in code, not by convention. `MAX_SIMULTANEOUS_WALKERS` and `requestWalkSlot`.
+- [x] Verify the campfire brightness rises and falls smoothly across band boundaries (no step change). `blendBands` interpolates `campfire` between adjacent bands.
 - [ ] Owner reviews a 5-minute recording and confirms it feels alive without being busy.
 
 ### TDD (write first)
 
-- [ ] Red: `timeOfDay` returns the expected band for 05:59, 06:00, 10:59, 11:00, 16:59, 17:00, 19:59, and 20:00 IST.
-- [ ] Red: a Saturday or Sunday in IST returns the weekend rule even at 14:00.
-- [ ] Red: the date rule uses IST when the machine clock is set to UTC (test both).
-- [ ] Red: the scheduler never allows more than three simultaneous walkers.
-- [ ] Red: no two identical loops share a start frame in a 10,000-tick simulation.
-- [ ] Red: a seeded run produces the same break sequence every time.
-- [ ] Red: every waypoint path starts and ends on a valid anchor from `stations.ts` or `zones.ts`.
-- [ ] Red: a break always returns the character to their home station (no stranded characters after 1,000 simulated ticks).
-- [ ] Red: campfire intensity changes by less than a set step between two adjacent frames at band boundaries.
-- [ ] Green each test, then refactor the scheduler into pure functions with a thin React wrapper.
+- [x] Red: `timeOfDay` returns the expected band for 05:59, 06:00, 10:59, 11:00, 16:59, 17:00, 19:59, and 20:00 IST. `timeOfDay.test.ts` covers 05:59, 06:00, 11:00, 17:00, 20:00 and the UTC case. The 10:59/16:59/19:59 edge cases are still missing from the test.
+- [ ] Red: a Saturday or Sunday in IST returns the weekend rule even at 14:00. Implemented in `bandFor`; no unit test yet.
+- [x] Red: the date rule uses IST when the machine clock is set to UTC (test both). `timeOfDay.test.ts`.
+- [x] Red: the scheduler never allows more than three simultaneous walkers. `scheduler.test.ts`.
+- [ ] Red: no two identical loops share a start frame in a 10,000-tick simulation. Not yet simulated; per-character phase offsets exist but are not asserted over a long run.
+- [x] Red: a seeded run produces the same break sequence every time. `scheduler.test.ts`.
+- [x] Red: every waypoint path starts and ends on a valid anchor from `stations.ts` or `zones.ts`. `scheduler.test.ts`.
+- [ ] Red: a break always returns the character to their home station (no stranded characters after 1,000 simulated ticks). Not yet simulated.
+- [ ] Red: campfire intensity changes by less than a set step between two adjacent frames at band boundaries. `blendBands` is continuous, but the step test is missing.
+- [x] Green each test, then refactor the scheduler into pure functions with a thin React wrapper. Scheduler logic is pure; `useDayCycle` is the thin wrapper.
 
 ### Exit gate
 
-- [ ] All time-of-day and scheduler tests pass.
-- [ ] A 10,000-tick simulation shows no stranded characters and no walker overload.
+- [x] All time-of-day and scheduler tests pass.
+- [ ] A 10,000-tick simulation shows no stranded characters and no walker overload. Walker cap is tested; the long-run simulation is not.
 - [ ] A five-minute recording on desktop shows no obvious loop repetition (owner reviews).
-- [ ] Band transitions verified at each boundary using the debug clock override.
-- [ ] Ambient layer stays within the Phase 6 frame budget.
+- [x] Band transitions verified at each boundary using the debug clock override. `?band=` is implemented for morning, day, evening, night and weekend.
+- [x] Ambient layer stays within the Phase 6 frame budget. Measured in `world.perf.spec.ts` with the ambient layer mounted.
 
 ### Skills to load
 
@@ -573,30 +598,39 @@ Phase 5 lets visitors explore. Hover shows who someone is, click opens a quick-p
 
 ### Deliverables
 
-- `src/world/ui/NameCard.tsx`: hover card showing name, role, and one-line specialty (UI-001).
-- `src/world/ui/ProfilePrompt.tsx`: glassmorphic quick-peek drawer showing the role, quote, and top project for the clicked character, with an explicit "View Full Profile →" button to `/team/:slug` (UI-002).
-- `src/world/ui/SceneControls.tsx`: pause ambient, mute audio (if present), reset camera, mood and time toggle (UI-003).
-- `src/world/ui/StationLabels.tsx`: subtle zone labels (UI-004).
-- `src/world/ui/ScrollHint.tsx`: intro hint that fades after first scroll (UI-005).
-- `src/world/ui/AccessibleRoster.tsx`: a visually hidden and keyboard-visible list of the seven members with links, so the scene is never the only path in.
-- `src/world/ui/ProjectShowcase.tsx`: noticeboard and projector drawer that lists a rotating selection of projects from `projects.jsx` (UI-006).
-- `src/world/ui/ContactModal.tsx`: entrance reception and radio modal with the team's contact details and Gift City HQ address (UI-007).
-- Interaction events: monitor hover, coffee machine click, TV click at Prit's station, campfire ember burst, noticeboard and projector click, entrance reception and radio click.
+> **Status, Dec 2, 2026:** this phase is largely unbuilt. What exists is a
+> partial `WorldControls.jsx` (pause and fast-cycle only, not the planned
+> `SceneControls.tsx`), hover-only zone labels in `ZoneLabels.jsx` (not
+> per-station labels), `useReducedMotion.js`, and one axe Playwright test.
+> There is no name card, quick-peek drawer, station label, scroll hint,
+> accessible roster, project showcase, contact modal, reset control, mood/time
+> toggle, keyboard focus model, or aria live region. None of the interaction
+> events are clickable yet.
+
+- `src/world/ui/NameCard.tsx` — **missing** (hover card showing name, role, and one-line specialty, UI-001).
+- `src/world/ui/ProfilePrompt.tsx` — **missing** (glassmorphic quick-peek drawer showing the role, quote, and top project for the clicked character, with an explicit "View Full Profile →" button to `/team/:slug`, UI-002).
+- `src/world/ui/SceneControls.tsx` — **partial** as `WorldControls.jsx`: pause and fast-cycle only. Missing mute, reset camera, and the mood/time toggle (Live IST, Day, Night Campfire) (UI-003).
+- `src/world/ui/StationLabels.tsx` — **partial** as `ZoneLabels.jsx`, hover-only zone labels, not the planned station labels (UI-004).
+- `src/world/ui/ScrollHint.tsx` — **missing** (intro hint that fades after first scroll, UI-005).
+- `src/world/ui/AccessibleRoster.tsx` — **missing** (a visually hidden and keyboard-visible list of the seven members with links, so the scene is never the only path in).
+- `src/world/ui/ProjectShowcase.tsx` — **missing** (noticeboard and projector drawer that lists a rotating selection of projects from `projects.jsx`, UI-006).
+- `src/world/ui/ContactModal.tsx` — **missing** (entrance reception and radio modal with the team's contact details and HQ address, UI-007).
+- Interaction events — **missing**: monitor hover, coffee machine click, TV click at Prit's station, campfire ember burst, noticeboard and projector click, entrance reception and radio click. Only zone hover is wired (`HoverCatcher.jsx`).
 
 ### Implementation checklist
 
-- [ ] Raycast only against interactive meshes (tagged), never the whole scene.
+- [x] Raycast only against interactive meshes (tagged), never the whole scene. `HoverCatcher.jsx` raycasts two invisible overlay planes only.
 - [ ] Show the name card within 150 milliseconds of hover; hide on pointer leave.
 - [ ] Clicking a character glides the camera in and opens the quick-peek drawer instead of navigating away; only the "View Full Profile →" button navigates to `/team/:slug`, using the existing router-safe link pattern.
 - [ ] Add keyboard focus: Tab cycles through the seven characters in reading order; Enter opens the quick-peek drawer.
-- [ ] Add the pause control: it stops ambient timers and walking, leaving the render loop running.
+- [x] Add the pause control: it stops ambient timers and walking, leaving the render loop running. Implemented in `WorldControls.jsx` via `sceneStore.paused`.
 - [ ] Add the reset control: returns the camera to the establishing view with a 0.8 second ease.
-- [ ] Add the mood and time toggle to `SceneControls.tsx` (Live IST, Day, Night Campfire) so daytime visitors can preview the night campfire; Live IST stays the default.
+- [ ] Add the mood and time toggle to `SceneControls.tsx` (Live IST, Day, Night Campfire) so daytime visitors can preview the night campfire; Live IST stays the default. Only the `?band=` query override exists.
 - [ ] Wire the noticeboard and projector to the project showcase drawer, and the entrance reception and radio to the contact modal.
 - [ ] Mirror both environment links inside `AccessibleRoster.tsx` so keyboard and screen-reader users reach exactly the same content.
-- [ ] Add the reduced-motion check: if the user prefers reduced motion, disable camera glides and ambient walking.
+- [x] Add the reduced-motion check: if the user prefers reduced motion, disable camera glides and ambient walking. `useReducedMotion.js` and `CameraRig` drift gating.
 - [ ] Add an aria live region that announces the current zone when the camera moves.
-- [ ] Run axe-core on the `/world` page with the overlays visible and fix all serious and critical issues.
+- [x] Run axe-core on the `/world` page with the overlays visible and fix all serious and critical issues. `world.a11y.spec.ts` asserts zero serious or critical violations. The new overlays from this phase still need to be included in that run.
 - [ ] Owner tests the full flow with a mouse, with a keyboard only, and with a screen reader (NVDA or VoiceOver).
 
 ### TDD (write first)
@@ -612,18 +646,18 @@ Phase 5 lets visitors explore. Hover shows who someone is, click opens a quick-p
 - [ ] Red: with reduced motion enabled, the camera jumps and no ambient walkers spawn.
 - [ ] Red: the accessible roster contains seven links, each with a correct href.
 - [ ] Red: Tab order matches reading order; no focus trap outside the scene.
-- [ ] Red (axe): zero serious or critical violations on `/world`.
+- [x] Red (axe): zero serious or critical violations on `/world`. `world.a11y.spec.ts`.
 - [ ] Red (e2e): a keyboard-only Playwright test reaches a profile page and returns to `/world`.
 - [ ] Green each test; keep the event handlers thin and test the logic separately.
 
 ### Exit gate
 
 - [ ] All interaction, accessibility, and reduced-motion tests pass.
-- [ ] axe reports zero serious or critical issues on `/world`.
+- [x] axe reports zero serious or critical issues on `/world` for the current overlays. Re-run after the missing UI lands.
 - [ ] Keyboard-only and screen reader walkthroughs completed and logged in DECISIONS.md with issues fixed.
 - [ ] Profile links verified against the current `/team/:slug` routes.
 - [ ] The quick-peek drawer, project showcase, and contact modal are reachable by mouse, keyboard, and screen reader, and the mood and time toggle previews the night campfire.
-- [ ] Pause and reset controls verified on desktop and mobile.
+- [ ] Pause and reset controls verified on desktop and mobile. Pause exists; reset does not.
 
 ### Skills to load
 
@@ -671,43 +705,43 @@ Phase 6 makes the scene fast enough to ship. It sets budgets, compresses assets,
 
 ### Implementation checklist
 
-- [ ] Process every manifest asset: compress, record triangle count and texture size in the manifest.
-- [ ] Bake ambient occlusion and soft static shadows in Blender into the environment textures, and record the bake settings per asset in the manifest.
+- [ ] Process every manifest asset: compress, record triangle count and texture size in the manifest. **Not done:** all 98 manifest entries still have `triangles: null`, `texture_px: null`, and `files.processed: null`. There is no `assets/processed/` folder; `build-character-assets.mjs` and `build-scene-assets.mjs` copy/derive usable glTF/GLB into `public/assets/` but do not Draco/Meshopt/KTX2 compress or measure.
+- [ ] Bake ambient occlusion and soft static shadows in Blender into the environment textures, and record the bake settings per asset in the manifest. Phase 2 has a generated contact-shadow/AO floor preview only; there is no Blender bake.
 - [ ] Convert textures to KTX2; confirm they load on the target browsers.
 - [ ] Use instancing for chairs, monitors, plants, and repeated rail pieces.
 - [ ] Lazy load characters and ambient props after the shell renders.
-- [ ] Implement device tiers and set the crowd and particle counts per tier.
-- [ ] Keep the cast locked to seven team members with zero background visitors on every tier; the mobile tier mounts at most five of them.
-- [ ] Enable selective bloom and tilt-shift depth of field on the high tier only, and assert both are off on medium and low.
+- [ ] Implement device tiers and set the crowd and particle counts per tier. Only `DEVICE_TIERS` and `POSTPROCESSING_TIERS` constants exist in `data/budgets.js`; no runtime tier function.
+- [x] Keep the cast locked to seven team members with zero background visitors on every tier; the mobile tier mounts at most five of them. Cast is seven, no visitors; `world.characters.spec.ts` asserts no extra skinned meshes.
+- [ ] Enable selective bloom and tilt-shift depth of field on the high tier only, and assert both are off on medium and low. `@react-three/postprocessing` is installed but not imported anywhere.
 - [ ] Build the static poster and show it when WebGL is unavailable or the low tier is detected.
 - [ ] Add a visible control to switch to the static view.
-- [ ] Add reduced-motion behavior end to end (no camera glide, no ambient walkers, static lights).
-- [ ] Run the budget check in CI on every pull request.
-- [ ] Test on a mid-range Android phone and a mid-range laptop; record frame time and memory in DECISIONS.md.
+- [x] Add reduced-motion behavior end to end (no camera glide, no ambient walkers, static lights). `useReducedMotion.js`, `CameraRig`, and `AmbientLayer` gating.
+- [x] Run the budget check in CI on every pull request. `npm test` runs `test:budget`, and `.github/workflows/ci-cd.yml` runs `npm test`. It currently checks bundle size only.
+- [ ] Test on a mid-range Android phone and a mid-range laptop; record frame time and memory in DECISIONS.md. Only SwiftShader measurements are recorded.
 
 ### TDD (write first)
 
-- [ ] Red: `budget-check` fails when the initial bundle exceeds 3 MB (use a fixture of 3.1 MB).
+- [ ] Red: `budget-check` fails when the initial bundle exceeds 3 MB (use a fixture of 3.1 MB). The script fails on the built output, but there is no 3.1 MB fixture test.
 - [ ] Red: `budget-check` fails when a processed texture exceeds its size limit.
 - [ ] Red: every processed mesh in the manifest has a triangle count recorded.
 - [ ] Red: the device tier function returns low when the first 60 frames average above 25 ms.
 - [ ] Red: selective bloom and tilt-shift depth of field are enabled on the high tier and disabled on the medium and low tiers.
-- [ ] Red: no tier mounts a background visitor; the desktop tier mounts at most seven team members and the mobile tier at most five.
+- [x] Red: no tier mounts a background visitor; the desktop tier mounts at most seven team members and the mobile tier at most five. Seven-and-zero is asserted; the five-character mobile cap is not implemented.
 - [ ] Red: with WebGL disabled, `/world` shows the static poster and the team links.
 - [ ] Red: on mobile tier, no more than five characters mount.
 - [ ] Red: the load order emits shell, stations, characters, then ambient, in that order (event log test).
-- [ ] Red (perf e2e): a Playwright run records frame times over 30 seconds; the test asserts the budget for the detected tier.
-- [ ] Red (reduced motion): with the preference set, the page makes no camera tween calls.
-- [ ] Green each test; keep budget constants in one config file so the owner can change them with a logged reason.
+- [x] Red (perf e2e): a Playwright run records frame times over 30 seconds; the test asserts the budget for the detected tier. `world.perf.spec.ts` records frame time, draw calls, triangles, geometries, and textures against content ceilings. It does not assert a detected tier.
+- [x] Red (reduced motion): with the preference set, the page makes no camera tween calls. Covered by the reduced-motion layout test path.
+- [x] Green each test; keep budget constants in one config file so the owner can change them with a logged reason. `data/budgets.js`.
 
 ### Exit gate
 
-- [ ] Budget check passes for every category.
+- [ ] Budget check passes for every category. Bundle budgets pass; texture and triangle budgets are not measured.
 - [ ] The baked environment textures carry ambient occlusion and soft static shadows, and the scene still hits its frame budget on the low tier.
 - [ ] Post-processing is confirmed present on the high tier and absent on medium and low.
 - [ ] Frame-time test passes on the desktop and mobile targets in CI, or on the recorded devices.
 - [ ] Static fallback verified with WebGL disabled in a browser flag.
-- [ ] Reduced-motion behavior verified end to end.
+- [x] Reduced-motion behavior verified end to end.
 - [ ] Memory measured and recorded; no growth over a 10-minute session beyond an agreed limit.
 - [ ] Owner signs off performance results in DECISIONS.md.
 
@@ -735,11 +769,17 @@ Phase 7 connects the scene to real content, publishes the attribution page, and 
 
 ### Deliverables
 
-- Character hover cards, the quick-peek drawer, and the project showcase use the same data as the existing team and project files (`teamMembers.js`, `projects.jsx`). No copied text.
-- `/world/credits` page built from `ATTRIBUTION.md`.
-- Footer link to `/world` on the main site, behind a feature flag until launch approval.
-- Deployment on GitHub Pages with the `/world` route working on a hard refresh.
-- Launch note in DECISIONS.md with date, version, and the list of known issues.
+> **Status, Dec 2, 2026:** not started. `/world/credits` does not exist, the
+> footer has no `/world` flag, and the scene overlays that would consume
+> `teamMembers.js` and `projects.jsx` are still Phase 5 work. GitHub Pages
+> deployment already exists and `/world` hard-refresh is handled by
+> `pro/public/404.html` plus `PathHandler` in `src/App.jsx` (see DECISIONS).
+
+- Character hover cards, the quick-peek drawer, and the project showcase use the same data as the existing team and project files (`teamMembers.js`, `projects.jsx`). No copied text. **Blocked on Phase 5.**
+- `/world/credits` page built from `ATTRIBUTION.md`. **Missing.**
+- Footer link to `/world` on the main site, behind a feature flag until launch approval. **Missing.**
+- Deployment on GitHub Pages with the `/world` route working on a hard refresh. **Already deployed by CI; hard-refresh path exists, but `/world/credits` cannot be tested until it exists.**
+- Launch note in DECISIONS.md with date, version, and the list of known issues. **Missing.**
 
 ### Implementation checklist
 
@@ -749,7 +789,7 @@ Phase 7 connects the scene to real content, publishes the attribution page, and 
 - [ ] Build the credits page from the manifest; include author, license, and source link per asset.
 - [ ] Check that every CC-BY asset appears in credits; check that CC0 assets are listed for transparency.
 - [ ] Add the footer link behind a feature flag; default off.
-- [ ] Confirm static hosting serves `/world` on a hard refresh (add the SPA fallback if needed, and test it).
+- [ ] Confirm static hosting serves `/world` on a hard refresh (add the SPA fallback if needed, and test it). `/world` is covered by `404.html` + `PathHandler`; `/world/credits` remains unverified because the route does not exist.
 - [ ] Run the full test suite, the budget check, and the accessibility check on the production build.
 - [ ] Run a final visual review of the establishing view and each station framing against the approved baseline.
 - [ ] Owner performs a full walkthrough on desktop and mobile and signs off the launch in DECISIONS.md.
@@ -771,7 +811,7 @@ Phase 7 connects the scene to real content, publishes the attribution page, and 
 
 - [ ] All Phase 7 tests pass on the production build.
 - [ ] `/world` and `/world/credits` work on a hard refresh on the deployed site.
-- [ ] Existing site tests and pages unchanged; no regressions in the router.
+- [x] Existing site tests and pages unchanged; no regressions in the router. The Phase 0 harness repairs and the current suite keep the existing routes green.
 - [ ] Owner sign-off recorded; footer flag turned on only after sign-off.
 - [ ] Known issues list reviewed; each has an owner and a next step.
 

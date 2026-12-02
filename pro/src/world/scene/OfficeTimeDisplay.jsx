@@ -148,18 +148,33 @@ export default function OfficeTimeDisplay() {
     }
   });
 
-  const ticks = useMemo(
-    () =>
-      Array.from({ length: 12 }, (_, i) => {
+  const clockFaceTexture = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.save();
+      ctx.translate(64, 64);
+      for (let i = 0; i < 12; i += 1) {
         const angle = (i / 12) * Math.PI * 2;
-        return {
-          x: Math.sin(angle) * 0.34,
-          y: Math.cos(angle) * 0.34,
-          rot: -angle,
-        };
-      }),
-    []
-  );
+        ctx.save();
+        ctx.rotate(angle);
+        ctx.fillStyle = '#39424e';
+        const isQuarter = i % 3 === 0;
+        ctx.fillRect(isQuarter ? -2.5 : -1.5, -56, isQuarter ? 5 : 3, isQuarter ? 12 : 7);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    return tex;
+  }, []);
+
+  useEffect(() => () => clockFaceTexture.dispose(), [clockFaceTexture]);
 
   return (
     <group name="office_time_display">
@@ -171,14 +186,8 @@ export default function OfficeTimeDisplay() {
         </mesh>
         <mesh position={[0, 0, 0.032]} name="clock_face">
           <circleGeometry args={[0.4, 24]} />
-          <meshStandardMaterial color="#f1f5f9" roughness={0.6} />
+          <meshStandardMaterial map={clockFaceTexture} roughness={0.6} />
         </mesh>
-        {ticks.map((tick, idx) => (
-          <mesh key={idx} position={[tick.x, tick.y, 0.036]} rotation={[0, 0, tick.rot]}>
-            <boxGeometry args={[0.018, idx % 3 === 0 ? 0.055 : 0.03, 0.008]} />
-            <meshStandardMaterial color="#39424e" roughness={0.5} />
-          </mesh>
-        ))}
         <group ref={hourRef} position={[0, 0, 0.042]} name="clock_hour_hand">
           <mesh position={[0, 0.11, 0]}>
             <boxGeometry args={[0.028, 0.22, 0.01]} />
