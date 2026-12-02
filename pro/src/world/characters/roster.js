@@ -19,7 +19,7 @@ const SEATED_LOOPS = {
 
 const STANDING_LOOPS = {
   idle_stand: 'Idle_Loop',
-  work_stand: 'Interact',
+  work_stand: 'Idle_Talking_Loop',
   break_stand: 'Idle_Loop',
   walk: 'Walk_Loop',
 };

@@ -23,11 +23,14 @@ import {
   proceduralTargets,
 } from '../characters/fallbacks/proceduralMotion';
 import {
+  advanceCampfireSetup,
   buildCorridorBreakPath,
   campfireArrivalDelay,
   findPartnerInZone,
   GAIT_PROFILES,
   getNearbyWalker,
+  getScheduledEvent,
+  isCampfireSetupReady,
   isMeetupActive,
   meetupPathFor,
   releaseWalkSlot,
@@ -373,6 +376,8 @@ export default function Character({ station }) {
   const activeClipRef = useRef(null);
   const transitionBounceRef = useRef(0);
   const coffeeCarryRef = useRef(0);
+  const meetupDoneIdRef = useRef(null);
+  const meetupWaitRef = useRef(0);
 
   const isSeated = station.posture === 'seated';
   const basePos = useMemo(() => {
@@ -645,6 +650,32 @@ export default function Character({ station }) {
     const speedMult = fastCycle ? 3 : 1;
     let dt = paused ? 0 : Math.min(delta, 0.1) * speedMult;
     const prevState = machine.state;
+    const virtualDate = new Date(getSceneState().virtualNow);
+    const activeEvent = getScheduledEvent(virtualDate);
+    const meetupId = meetupFlag ? 'debug_meetup' : isMeetupActive(virtualDate) ? activeEvent?.id : null;
+
+    if (
+      meetupId &&
+      meetupDoneIdRef.current !== meetupId &&
+      prevState !== 'walk' &&
+      (meetupFlag || !activeEvent?.who || activeEvent.who.includes(character.id))
+    ) {
+      const path = meetupPathFor(character.id, station, basePos, virtualDate);
+      const delay =
+        path.targetZone === 'campfire_lounge'
+          ? campfireArrivalDelay(character.id, virtualDate.getMinutes())
+          : 0;
+      meetupWaitRef.current += dt;
+      if (meetupWaitRef.current >= delay) {
+        meetupDoneIdRef.current = meetupId;
+        meetupWaitRef.current = 0;
+        machine.force('walk', { path });
+      }
+    } else if (!meetupId) {
+      meetupDoneIdRef.current = null;
+      meetupWaitRef.current = 0;
+    }
+
     if (
       dt > 0 &&
       prevState === 'walk' &&
@@ -694,21 +725,60 @@ export default function Character({ station }) {
 
     if (guitarObj) {
       const atJam = currentState === 'walk' && machine.path?.targetZone === 'campfire_lounge';
-      guitarObj.visible = atJam || currentState === 'work_stand' || currentState === 'idle_stand';
+      guitarObj.visible = atJam && dwelling && isCampfireSetupReady();
     }
 
     if (jamPropObj) {
-      jamPropObj.visible =
-        currentState === 'walk' && machine.path?.targetZone === 'campfire_lounge';
+      const atJam = currentState === 'walk' && machine.path?.targetZone === 'campfire_lounge';
+      jamPropObj.visible = atJam && dwelling && isCampfireSetupReady();
     }
 
-    const walkClip = character.body === 'female' ? 'Walk_Formal_Loop' : 'Walk_Loop';
+    const carryingCup = coffeeCarryRef.current > 0;
+    const baseWalkClip = character.body === 'female' ? 'Walk_Formal_Loop' : 'Walk_Loop';
+    const walkClip = carryingCup && actions.Walk_Carry_Loop ? 'Walk_Carry_Loop' : baseWalkClip;
     const baseStateClip =
       currentState === 'work_sit'
         ? 'Sitting_Idle_Loop'
+        : currentState === 'idle_stand' && actions.Idle_FoldArms_Loop && character.id === 'rajvi-adesara'
+        ? 'Idle_FoldArms_Loop'
+        : currentState === 'work_stand' && actions.Idle_Torch_Loop && character.id === 'nilay-dhandhukiya'
+        ? 'Idle_Torch_Loop'
         : character.loops[currentState] ?? Object.values(character.loops)[0];
+
+    let dwellClip = 'Idle_Talking_Loop';
+    if (dwelling) {
+      const zone = machine.path?.targetZone;
+      if (zone === 'pantry') {
+        dwellClip = actions.Consume ? 'Consume' : 'Idle_Talking_Loop';
+      } else if (zone === 'campfire_lounge') {
+        if (machine.pathProgress >= 0.48 && actions.Yes) {
+          dwellClip = 'Yes';
+        } else if (character.id === 'prit-vasani' && !isCampfireSetupReady() && actions.Chest_Open) {
+          dwellClip = 'Chest_Open';
+        } else if (
+          (character.id === 'vivek-khunt' || character.id === 'nilay-dhandhukiya') &&
+          actions.Idle_TalkingPhone_Loop
+        ) {
+          dwellClip = 'Idle_TalkingPhone_Loop';
+        } else if (
+          (character.id === 'samarth-mehta' ||
+            character.id === 'meet-parekh' ||
+            character.id === 'rajvi-adesara') &&
+          actions.Idle_Torch_Loop
+        ) {
+          dwellClip = 'Idle_Torch_Loop';
+        } else if (actions.Dance_Loop) {
+          dwellClip = 'Dance_Loop';
+        }
+      }
+    }
+
     const desiredClip =
-      currentState === 'walk' ? (dwelling ? 'Interact' : walkClip) : baseStateClip;
+      currentState === 'walk'
+        ? dwelling
+          ? dwellClip
+          : walkClip
+        : baseStateClip;
 
     if (desiredClip && desiredClip !== activeClipRef.current && actions[desiredClip]) {
       const prevAction = actions[activeClipRef.current];
@@ -761,24 +831,7 @@ export default function Character({ station }) {
       if (dwelling && machine.path?.targetZone === 'campfire_lounge') {
         if (character.id === 'prit-vasani') {
           setCampfireSetupReady(true);
-        }
-        if (bones.Head) {
-          bones.Head.rotation.z += Math.sin(time * 6.5 + motion.phase) * 0.1;
-        }
-        if (bones.upperarm_r) {
-          bones.upperarm_r.rotation.x += Math.sin(time * 6.5 + motion.phase) * 0.22;
-        }
-        if (bones.upperarm_l && character.id === 'bhargav-bhagiya') {
-          bones.upperarm_l.rotation.x += Math.cos(time * 6.5 + motion.phase) * 0.22;
-        }
-        if (bones.lowerarm_r && (character.id === 'meet-parekh' || character.id === 'samarth-mehta')) {
-          bones.lowerarm_r.rotation.x += Math.sin(time * 9.0) * 0.28;
-        }
-        // Farewell handshake / hug wave in the final moments of the jam
-        if (machine.pathProgress >= 0.48 && bones.upperarm_l && bones.upperarm_r) {
-          const farewell = Math.sin(time * 5.0) * 0.25;
-          bones.upperarm_l.rotation.x -= 0.35 + farewell;
-          bones.upperarm_r.rotation.x -= 0.35 - farewell;
+          advanceCampfireSetup(dt);
         }
       } else if (
         currentState === 'walk' &&
@@ -791,7 +844,20 @@ export default function Character({ station }) {
           setCampfireSetupReady(false);
         }
       }
-      rootGroup.current.position.set(machine.position.x, 0, machine.position.z);
+      let walkX = machine.position.x;
+      let walkZ = machine.position.z;
+      if (!dwelling) {
+        const avoid = getNearbyWalker(character.id, walkX, walkZ, 0.95);
+        if (avoid) {
+          const awayX = walkX - avoid.x;
+          const awayZ = walkZ - avoid.z;
+          const dist = Math.hypot(awayX, awayZ) || 0.01;
+          const push = Math.min(0.42, (0.95 - dist) * 0.6);
+          walkX += (awayX / dist) * push;
+          walkZ += (awayZ / dist) * push;
+        }
+      }
+      rootGroup.current.position.set(walkX, 0, walkZ);
       if (!hasMixerClip) {
         const stride = dwelling ? 0 : Math.sin(time * 6.5) * 0.45;
         setBoneDelta(bones.thigh_l, stride, 0, 0);
@@ -815,31 +881,10 @@ export default function Character({ station }) {
 
       if (hasMixerClip) {
         body.current.position.set(0, (seatedNow ? 0.05 : 0) + breathing, seatedNow ? 0.14 : 0);
+        // Subtle additive head/nod motion on top of real baked UAL1/UAL2 clips (no raw T-pose arm overrides)
         if (bones.Head) {
-          bones.Head.rotation.x += targets.head[0] * 0.6 + gait.headTilt;
-          bones.Head.rotation.y += targets.head[1] * 0.6;
-        }
-        // Spontaneous randomized micro-behaviors (groove, wave, stretch, nod)
-        const quirkSlot = Math.floor((time + motion.phase * 4) / 14);
-        const quirkPhase = ((time + motion.phase * 4) % 14) / 14;
-        if (quirkPhase < 0.22) {
-          const quirkKind = Math.floor(seededRandom(quirkSlot * 31 + station.position.x * 7) * 4);
-          const env = Math.sin((quirkPhase / 0.22) * Math.PI);
-          if (quirkKind === 0 && bones.Head) {
-            bones.Head.rotation.z += Math.sin(time * 9) * 0.14 * env;
-          } else if (quirkKind === 1 && bones.upperarm_r) {
-            bones.upperarm_r.rotation.z += (0.55 + Math.sin(time * 12) * 0.25) * env;
-          } else if (quirkKind === 2 && bones.upperarm_l && bones.upperarm_r) {
-            bones.upperarm_l.rotation.x -= 0.45 * env;
-            bones.upperarm_r.rotation.x -= 0.45 * env;
-          } else if (quirkKind === 3 && bones.Head) {
-            bones.Head.rotation.x += Math.sin(time * 10) * 0.18 * env;
-          }
-        }
-        if (character.quirks?.includes('guitar') && bones.lowerarm_r) {
-          bones.lowerarm_r.rotation.x += Math.sin(time * 5.2) * 0.25;
-        } else if (currentState === 'work_sit' && bones.lowerarm_r) {
-          bones.lowerarm_r.rotation.x += targets.arm[0] * 0.8;
+          bones.Head.rotation.x += targets.head[0] * 0.4 + gait.headTilt;
+          bones.Head.rotation.y += targets.head[1] * 0.4;
         }
       } else {
         setBoneDelta(bones.thigh_l, pose.thigh, 0, 0);

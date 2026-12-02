@@ -43,7 +43,7 @@ export const BRIDGE = {
 export const ROAD = {
   id: 'approach_road',
   z: 24.5,
-  width: 180,
+  width: 500,
   depth: 7.6,
 };
 

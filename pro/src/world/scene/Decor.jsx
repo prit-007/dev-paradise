@@ -5,7 +5,7 @@ import { CanvasTexture, SRGBColorSpace } from 'three';
 import KenneyModel, { kenneyAsset } from './KenneyModel';
 import { DECOR_ITEMS } from '../data/decor';
 import { stations } from '../data/stations';
-import { ACCENT_COLORS } from '../data/palette';
+import { ACCENT_COLORS, NEUTRAL_COLORS } from '../data/palette';
 import { registerScreen, screenMaterials } from './screenRegistry';
 import { useQueryFlag } from './useScrollProgress';
 import { rgbStripAccent, serverLedIntensity } from '../ambient/scheduler';
@@ -518,6 +518,253 @@ function ScreenFlicker() {
   return null;
 }
 
+const PHOTO_FRAMES = [
+  {
+    id: 'rajvi',
+    pos: [-9.4, 2.0, -7.75],
+    rotY: 0,
+    name: 'Rajvi Adesara',
+    role: 'Team Lead & Strategy',
+    bio: 'Pristine architecture & calm leadership.',
+    accent: '#c4b5fd',
+    motif: 'roadmap',
+  },
+  {
+    id: 'meet',
+    pos: [-4.5, 2.0, -7.75],
+    rotY: 0,
+    name: 'Meet Parekh',
+    role: 'Creative & Visual Craft',
+    bio: 'Color, sketching & guitar grooves.',
+    accent: '#fda4af',
+    motif: 'palette',
+  },
+  {
+    id: 'vivek',
+    pos: [0.4, 2.0, -7.75],
+    rotY: 0,
+    name: 'Vivek Khunt',
+    role: 'Senior Backend Systems',
+    bio: 'High-throughput cloud & clean code.',
+    accent: '#7dd3fc',
+    motif: 'nodes',
+  },
+  {
+    id: 'bhargav',
+    pos: [6.9, 2.0, -7.75],
+    rotY: 0,
+    name: 'Bhargav Bhagiya',
+    role: 'Server & Infra Ops',
+    bio: 'Racks online & clapbox rhythms.',
+    accent: '#6ee7b7',
+    motif: 'rack',
+  },
+  {
+    id: 'nilay',
+    pos: [-11.75, 2.0, 5.2],
+    rotY: Math.PI / 2,
+    name: 'Nilay Dhandhukiya',
+    role: 'AI & Research Lab',
+    bio: 'Deep research & neural experiments.',
+    accent: '#67e8f9',
+    motif: 'neural',
+  },
+  {
+    id: 'prit',
+    pos: [1.3, 1.85, 5.6],
+    rotY: Math.PI / 2,
+    name: 'Prit Vasani',
+    role: 'Co-Founder & Tech',
+    bio: 'Sound, lights & full-stack systems.',
+    accent: '#f9a8d4',
+    motif: 'circuit',
+  },
+  {
+    id: 'samarth',
+    pos: [11.75, 1.9, 4.6],
+    rotY: -Math.PI / 2,
+    name: 'Samarth Mehta',
+    role: 'Comms & Storytelling',
+    bio: 'Product demos & campfire acoustics.',
+    accent: '#fbbf24',
+    motif: 'wave',
+  },
+];
+
+const makeFrameTexture = (frame) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 192;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(0, 0, 256, 192);
+  ctx.strokeStyle = frame.accent;
+  ctx.lineWidth = 8;
+  ctx.strokeRect(4, 4, 248, 184);
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(frame.name, 128, 38);
+
+  ctx.fillStyle = frame.accent;
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(frame.role, 128, 60);
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '12px sans-serif';
+  ctx.fillText(frame.bio, 128, 86);
+
+  if (frame.motif === 'neural' || frame.motif === 'nodes') {
+    ctx.strokeStyle = frame.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(64, 134);
+    ctx.lineTo(128, 118);
+    ctx.lineTo(192, 140);
+    ctx.stroke();
+    ctx.fillStyle = frame.accent;
+    [
+      [64, 134],
+      [128, 118],
+      [192, 140],
+    ].forEach(([cx, cy]) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (frame.motif === 'palette') {
+    ['#f43f5e', '#3fb8ad', '#f0a44a', '#a78bfa'].forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(44 + i * 44, 112, 32, 42);
+    });
+  } else {
+    ctx.fillStyle = frame.accent;
+    ctx.fillRect(46, 116, 164, 12);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(66, 140, 124, 10);
+  }
+
+  const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
+  return tex;
+};
+
+function AiLabHolo() {
+  const ringRef = useRef(null);
+  const coreRef = useRef(null);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    if (ringRef.current) {
+      ringRef.current.rotation.z = t * 1.1;
+      ringRef.current.rotation.x = Math.PI / 2 + Math.sin(t * 0.9) * 0.25;
+    }
+    if (coreRef.current) {
+      coreRef.current.rotation.y = t * 0.9;
+      coreRef.current.position.y = 1.25 + Math.sin(t * 2.2) * 0.06;
+    }
+  });
+
+  return (
+    <group position={[-11.1, 0, 6.4]} name="nilay_ai_holo">
+      <mesh position={[0, 0.45, 0]} castShadow receiveShadow name="ai_holo_pedestal">
+        <cylinderGeometry args={[0.32, 0.38, 0.9, 14]} />
+        <meshStandardMaterial color="#39424e" roughness={0.5} metalness={0.3} />
+      </mesh>
+      <mesh ref={ringRef} position={[0, 1.25, 0]} name="ai_holo_ring">
+        <torusGeometry args={[0.32, 0.02, 8, 24]} />
+        <meshStandardMaterial
+          color={ACCENT_COLORS.teal}
+          emissive={ACCENT_COLORS.teal}
+          emissiveIntensity={1.25}
+        />
+      </mesh>
+      <mesh ref={coreRef} position={[0, 1.25, 0]} name="ai_holo_core">
+        <octahedronGeometry args={[0.16, 0]} />
+        <meshStandardMaterial
+          color="#67e8f9"
+          emissive={ACCENT_COLORS.teal}
+          emissiveIntensity={1.1}
+          wireframe
+        />
+      </mesh>
+    </group>
+  );
+}
+
+function StationPhotoFrames() {
+  const frames = useMemo(
+    () =>
+      PHOTO_FRAMES.map((frame) => ({
+        ...frame,
+        texture: makeFrameTexture(frame),
+      })),
+    []
+  );
+
+  useEffect(
+    () => () => {
+      frames.forEach((f) => f.texture.dispose());
+    },
+    [frames]
+  );
+
+  return (
+    <group name="station_photo_frames">
+      {frames.map((frame) => (
+        <mesh
+          key={frame.id}
+          position={frame.pos}
+          rotation={[0, frame.rotY, 0]}
+          name={`photo_frame_${frame.id}`}
+        >
+          <planeGeometry args={[0.82, 0.62]} />
+          <meshStandardMaterial map={frame.texture} roughness={0.55} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function CreativeAndEngineeringPersonality() {
+  return (
+    <group name="station_personality_props">
+      {/* Meet's Artist Easel & Canvas in Creative Corner */}
+      <group position={[-5.95, 0, -5.2]} rotation={[0, 0.55, 0]} name="meet_studio_easel">
+        <mesh position={[0, 0.72, 0]} rotation={[-0.18, 0, 0]} castShadow name="easel_board">
+          <boxGeometry args={[0.62, 0.8, 0.04]} />
+          <meshStandardMaterial color="#f1f5f9" roughness={0.6} />
+        </mesh>
+        <mesh position={[0, 0.74, 0.025]} rotation={[-0.18, 0, 0]} name="easel_art_strip">
+          <boxGeometry args={[0.46, 0.56, 0.01]} />
+          <meshStandardMaterial color="#fda4af" roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 0.36, -0.08]} castShadow name="easel_stand">
+          <boxGeometry args={[0.08, 0.72, 0.08]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.85} />
+        </mesh>
+      </group>
+
+      {/* Vivek's Engineering Debug Tower & Coffee Mug */}
+      <group position={[1.55, 0, -4.6]} name="vivek_debug_tower">
+        <mesh position={[0, 0.32, 0]} castShadow receiveShadow name="debug_tower_case">
+          <boxGeometry args={[0.32, 0.64, 0.44]} />
+          <meshStandardMaterial color="#39424e" roughness={0.55} metalness={0.3} />
+        </mesh>
+        <mesh position={[0, 0.48, 0.225]} name="debug_tower_led">
+          <boxGeometry args={[0.2, 0.04, 0.01]} />
+          <meshStandardMaterial
+            color={ACCENT_COLORS.teal}
+            emissive={ACCENT_COLORS.teal}
+            emissiveIntensity={1.1}
+          />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 function CentralTableProps() {
   return (
     <group position={[0, 0.82, 0]} name="central_table_props">
@@ -552,6 +799,9 @@ export default function Decor({ band = 'day' }) {
     <group name="decor">
       <ScreenFlicker />
       <CentralTableProps />
+      <CreativeAndEngineeringPersonality />
+      <AiLabHolo />
+      <StationPhotoFrames />
       {DECOR_ITEMS.map((item) => (
         <DecorProp key={item.id} item={item} band={band} />
       ))}

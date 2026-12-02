@@ -23,7 +23,7 @@ import {
 } from '../data/campus';
 import { ACCENT_COLORS, FLOOR_MATERIALS, NEUTRAL_COLORS } from '../data/palette';
 import { makeGrassTexture, useFloorTextures } from './FloorTexture';
-import { isCampfireSetupReady } from '../ambient/scheduler';
+import { getCampfireSetupProgress, isCampfireSetupReady } from '../ambient/scheduler';
 
 const WATER_VERTEX = `
   varying vec2 vUv;
@@ -253,24 +253,23 @@ function PondEdge() {
 }
 
 function DeckRailing() {
-  const rails = useMemo(() => {
-    const built = [];
+  const postsRef = useRef(null);
+  const { rails, posts } = useMemo(() => {
+    const builtRails = [];
+    const builtPosts = [];
 
     for (const edge of DECK_RAILING.edges) {
       const dx = edge.to.x - edge.from.x;
       const dz = edge.to.z - edge.from.z;
       const length = Math.hypot(dx, dz);
-      const posts = Math.max(2, Math.round(length / DECK_RAILING.postSpacing) + 1);
+      const count = Math.max(2, Math.round(length / DECK_RAILING.postSpacing) + 1);
 
-      for (let index = 0; index < posts; index += 1) {
-        const t = index / (posts - 1);
-        built.push({
-          id: `${edge.id}_post_${index}`,
-          position: [edge.from.x + dx * t, 0, edge.from.z + dz * t],
-        });
+      for (let index = 0; index < count; index += 1) {
+        const t = index / (count - 1);
+        builtPosts.push([edge.from.x + dx * t, DECK_RAILING.height / 2, edge.from.z + dz * t]);
       }
 
-      built.push({
+      builtRails.push({
         id: `${edge.id}_rail`,
         position: [(edge.from.x + edge.to.x) / 2, DECK_RAILING.height, (edge.from.z + edge.to.z) / 2],
         rotation: Math.atan2(dx, dz),
@@ -278,35 +277,41 @@ function DeckRailing() {
       });
     }
 
-    return built;
+    return { rails: builtRails, posts: builtPosts };
   }, []);
+
+  useLayoutEffect(() => {
+    const mesh = postsRef.current;
+    if (!mesh) {
+      return;
+    }
+    const dummy = new Object3D();
+    posts.forEach((pos, idx) => {
+      dummy.position.set(pos[0], pos[1], pos[2]);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(idx, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  }, [posts]);
 
   return (
     <group name="deck_railing">
-      {rails.map((rail) =>
-        rail.id.endsWith('_rail') ? (
-          <mesh
-            key={rail.id}
-            position={rail.position}
-            rotation={[0, rail.rotation, 0]}
-            castShadow
-            name={rail.id}
-          >
-            <boxGeometry args={[0.08, 0.08, rail.length]} />
-            <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
-          </mesh>
-        ) : (
-          <mesh
-            key={rail.id}
-            position={[rail.position[0], DECK_RAILING.height / 2, rail.position[2]]}
-            castShadow
-            name={rail.id}
-          >
-            <boxGeometry args={[0.1, DECK_RAILING.height, 0.1]} />
-            <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
-          </mesh>
-        )
-      )}
+      <instancedMesh ref={postsRef} args={[null, null, posts.length]} castShadow name="deck_railing_posts">
+        <boxGeometry args={[0.1, DECK_RAILING.height, 0.1]} />
+        <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
+      </instancedMesh>
+      {rails.map((rail) => (
+        <mesh
+          key={rail.id}
+          position={rail.position}
+          rotation={[0, rail.rotation, 0]}
+          castShadow
+          name={rail.id}
+        >
+          <boxGeometry args={[0.08, 0.08, rail.length]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -345,7 +350,7 @@ function ApproachRoad() {
   const dashesRef = useRef(null);
   const dashes = useMemo(() => {
     const xs = [];
-    for (let x = -82; x <= 82; x += 8) {
+    for (let x = -240; x <= 240; x += 8) {
       xs.push(x);
     }
     return xs;
@@ -531,6 +536,7 @@ function Campfire({ day }) {
   const noteRefs = useRef([]);
   const emberRefs = useRef([]);
   const bandGearRef = useRef(null);
+  const stonesRef = useRef(null);
   const notes = useMemo(
     () =>
       Array.from({ length: 6 }, (_, index) => ({
@@ -568,7 +574,10 @@ function Campfire({ day }) {
     });
 
     if (bandGearRef.current) {
-      bandGearRef.current.visible = isCampfireSetupReady();
+      const ready = isCampfireSetupReady();
+      const progress = ready ? getCampfireSetupProgress() : 0;
+      bandGearRef.current.visible = ready && progress > 0.02;
+      bandGearRef.current.scale.setScalar(0.01 + progress * 0.99);
     }
   });
 
@@ -589,21 +598,32 @@ function Campfire({ day }) {
     return ring;
   }, []);
 
+  useLayoutEffect(() => {
+    const mesh = stonesRef.current;
+    if (!mesh) return;
+    const dummy = new Object3D();
+    stones.forEach((stone, index) => {
+      dummy.position.set(stone.position[0], stone.position[1], stone.position[2]);
+      dummy.rotation.set(0, stone.rotation, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(index, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  }, [stones]);
+
   return (
     <group name="campfire" position={[CAMPFIRE.position.x, 0, CAMPFIRE.position.z]}>
-      {stones.map((stone) => (
-        <mesh
-          key={stone.id}
-          position={stone.position}
-          rotation={[0, stone.rotation, 0]}
-          castShadow
-          receiveShadow
-          name={stone.id}
-        >
-          <dodecahedronGeometry args={[0.19, 0]} />
-          <meshStandardMaterial color={NEUTRAL_COLORS.stone} roughness={0.95} />
-        </mesh>
-      ))}
+      <instancedMesh
+        ref={stonesRef}
+        args={[null, null, stones.length]}
+        castShadow
+        receiveShadow
+        name="campfire_stones"
+      >
+        <dodecahedronGeometry args={[0.19, 0]} />
+        <meshStandardMaterial color={NEUTRAL_COLORS.stone} roughness={0.95} />
+      </instancedMesh>
       <mesh position={[0, CAMPFIRE.pitHeight * 0.28, 0]} receiveShadow name="campfire_pit">
         <cylinderGeometry args={[CAMPFIRE.pitRadius * 0.78, CAMPFIRE.pitRadius * 0.92, CAMPFIRE.pitHeight * 0.5, 20]} />
         <meshStandardMaterial color="#4a4138" roughness={1} />
@@ -901,18 +921,44 @@ function Deck({ textures, day }) {
   }, []);
 
   const bulbsRef = useRef(null);
+  const supportsRef = useRef(null);
+  const polesRef = useRef(null);
   useLayoutEffect(() => {
-    const mesh = bulbsRef.current;
-    if (!mesh) {
-      return;
-    }
     const dummy = new Object3D();
-    bulbs.forEach((point, index) => {
-      dummy.position.set(point.x, point.y, point.z);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(index, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
+    const mesh = bulbsRef.current;
+    if (mesh) {
+      bulbs.forEach((point, index) => {
+        dummy.position.set(point.x, point.y, point.z);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(index, dummy.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    const supportsMesh = supportsRef.current;
+    if (supportsMesh) {
+      CAMPFIRE_DECK.supports.forEach((support, index) => {
+        dummy.position.set(
+          support.position.x,
+          (support.bottom + support.top) / 2,
+          support.position.z
+        );
+        dummy.scale.set(1, support.top - support.bottom, 1);
+        dummy.updateMatrix();
+        supportsMesh.setMatrixAt(index, dummy.matrix);
+      });
+      supportsMesh.instanceMatrix.needsUpdate = true;
+    }
+    const polesMesh = polesRef.current;
+    if (polesMesh) {
+      STRING_LIGHT_POLES.forEach((pole, index) => {
+        dummy.position.set(pole.position.x, pole.height / 2, pole.position.z);
+        dummy.scale.set(1, pole.height, 1);
+        dummy.updateMatrix();
+        polesMesh.setMatrixAt(index, dummy.matrix);
+      });
+      polesMesh.instanceMatrix.needsUpdate = true;
+    }
   }, [bulbs]);
 
   return (
@@ -938,32 +984,24 @@ function Deck({ textures, day }) {
           roughness={FLOOR_MATERIALS.oak.roughness}
         />
       </mesh>
-      {CAMPFIRE_DECK.supports.map((support) => (
-        <mesh
-          key={support.id}
-          position={[
-            support.position.x,
-            (support.bottom + support.top) / 2,
-            support.position.z,
-          ]}
-          castShadow
-          name={support.id}
-        >
-          <boxGeometry args={[0.16, support.top - support.bottom, 0.16]} />
-          <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.92} />
-        </mesh>
-      ))}
-      {STRING_LIGHT_POLES.map((pole) => (
-        <mesh
-          key={pole.id}
-          position={[pole.position.x, pole.height / 2, pole.position.z]}
-          castShadow
-          name={pole.id}
-        >
-          <cylinderGeometry args={[0.05, 0.07, pole.height, 8]} />
-          <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
-        </mesh>
-      ))}
+      <instancedMesh
+        ref={supportsRef}
+        args={[null, null, CAMPFIRE_DECK.supports.length]}
+        castShadow
+        name="deck_supports"
+      >
+        <boxGeometry args={[0.16, 1, 0.16]} />
+        <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.92} />
+      </instancedMesh>
+      <instancedMesh
+        ref={polesRef}
+        args={[null, null, STRING_LIGHT_POLES.length]}
+        castShadow
+        name="string_light_poles"
+      >
+        <cylinderGeometry args={[0.05, 0.07, 1, 8]} />
+        <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
+      </instancedMesh>
       <instancedMesh ref={bulbsRef} args={[null, null, bulbs.length]} name="string_light_bulbs">
         <sphereGeometry args={[0.06, 8, 6]} />
         <meshStandardMaterial
@@ -972,6 +1010,81 @@ function Deck({ textures, day }) {
           emissiveIntensity={0.9}
         />
       </instancedMesh>
+    </group>
+  );
+}
+
+function PondLife() {
+  const lilyRef = useRef(null);
+  const reedRef = useRef(null);
+  const lilies = useMemo(
+    () => [
+      [-18.4, 0.03, 0.2],
+      [-22.3, 0.03, 3.6],
+      [-18.8, 0.03, 4.1],
+      [-22.8, 0.03, -0.4],
+      [-19.5, 0.03, -1.2],
+    ],
+    []
+  );
+  const reeds = useMemo(
+    () => [
+      [-16.4, 0.35, 1.2],
+      [-16.6, 0.35, 1.45],
+      [-24.4, 0.35, 2.8],
+      [-24.2, 0.35, 3.05],
+      [-17.2, 0.35, 4.8],
+      [-23.6, 0.35, -1.1],
+    ],
+    []
+  );
+
+  useLayoutEffect(() => {
+    const dummy = new Object3D();
+    if (lilyRef.current) {
+      lilies.forEach((pos, i) => {
+        dummy.position.set(pos[0], pos[1], pos[2]);
+        dummy.rotation.set(0, i * 1.1, 0);
+        dummy.updateMatrix();
+        lilyRef.current.setMatrixAt(i, dummy.matrix);
+      });
+      lilyRef.current.instanceMatrix.needsUpdate = true;
+    }
+    if (reedRef.current) {
+      reeds.forEach((pos, i) => {
+        dummy.position.set(pos[0], pos[1], pos[2]);
+        dummy.rotation.set((i % 2) * 0.08, 0, (i % 3) * 0.06);
+        dummy.updateMatrix();
+        reedRef.current.setMatrixAt(i, dummy.matrix);
+      });
+      reedRef.current.instanceMatrix.needsUpdate = true;
+    }
+  }, [lilies, reeds]);
+
+  return (
+    <group name="pond_environment">
+      <instancedMesh ref={lilyRef} args={[null, null, lilies.length]} name="pond_lily_pads">
+        <cylinderGeometry args={[0.32, 0.32, 0.02, 12]} />
+        <meshStandardMaterial color="#4f8f5b" roughness={0.7} />
+      </instancedMesh>
+      <instancedMesh ref={reedRef} args={[null, null, reeds.length]} castShadow name="pond_reeds">
+        <cylinderGeometry args={[0.025, 0.04, 0.85, 6]} />
+        <meshStandardMaterial color="#5f7a44" roughness={0.85} />
+      </instancedMesh>
+      <group position={[-15.6, 0, 4.4]} rotation={[0, -0.55, 0]} name="pond_bench">
+        <mesh position={[0, 0.38, 0]} castShadow receiveShadow>
+          <boxGeometry args={[1.4, 0.08, 0.45]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.timber} roughness={0.85} />
+        </mesh>
+        <mesh position={[-0.55, 0.19, 0]} castShadow>
+          <boxGeometry args={[0.1, 0.38, 0.4]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
+        </mesh>
+        <mesh position={[0.55, 0.19, 0]} castShadow>
+          <boxGeometry args={[0.1, 0.38, 0.4]} />
+          <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -987,6 +1100,7 @@ export default function Campus({ day = null }) {
       <ApproachRoad />
       <EntrancePath />
       <Pond />
+      <PondLife />
       <Bridge />
       <Landscaping />
       <LampPosts day={day} />

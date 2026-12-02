@@ -175,10 +175,20 @@ export const CAMPFIRE_JAM_SPOTS = {
 };
 
 let campfireSetupReady = true;
+let campfireSetupProgress = 1;
 
 export const isCampfireSetupReady = () => campfireSetupReady;
+export const getCampfireSetupProgress = () => campfireSetupProgress;
 export const setCampfireSetupReady = (ready) => {
   campfireSetupReady = Boolean(ready);
+  if (!campfireSetupReady) {
+    campfireSetupProgress = 0;
+  }
+};
+export const advanceCampfireSetup = (dt) => {
+  if (campfireSetupReady && campfireSetupProgress < 1) {
+    campfireSetupProgress = Math.min(1, campfireSetupProgress + dt / 4);
+  }
 };
 
 export const campfireArrivalDelay = (characterId, seed = 0) => {
@@ -392,15 +402,31 @@ export function meetupPathFor(characterId, station, origin, date = new Date()) {
   const event = getScheduledEvent(date);
   const isJam = event?.zone === 'campfire_lounge';
   const fromZone = NAV_NODES[station.zone] ? station.zone : 'corridor_aisle_south';
-  const targetNode = isJam ? 'campfire_lounge' : 'corridor_aisle_south';
   const spot = isJam
-    ? CAMPFIRE_JAM_SPOTS[characterId] ?? { x: 10.5, z: -10.5 }
-    : MEETUP_SPOTS[characterId] ?? { x: -2.4, z: 0 };
+    ? CAMPFIRE_JAM_SPOTS[characterId] ?? { x: 10.5, z: -12.6 }
+    : MEETUP_SPOTS[characterId] ?? { x: -2.35, z: 0 };
+  const targetNode = isJam
+    ? 'campfire_lounge'
+    : spot.z < -1.0
+    ? spot.x >= 0
+      ? 'corridor_table_east'
+      : 'corridor_table_west'
+    : Math.abs(spot.z) <= 0.5
+    ? 'corridor_table_west'
+    : 'corridor_aisle_south';
   const exitPoints = STATION_EXIT_WAYPOINTS[fromZone] ?? [];
   const returnPoints = [...exitPoints].reverse();
   const outbound = findNavPath(fromZone, targetNode);
   const inbound = [...outbound].reverse().slice(1);
-  const spotRoute = isJam ? campfireDetourFor(characterId, spot) : [spot];
+  const tableBypass =
+    !isJam && spot.z < -1.0
+      ? [{ x: targetNode === 'corridor_table_east' ? 2.8 : -2.8, z: spot.z }, spot]
+      : [spot];
+  const spotRoute = isJam
+    ? characterId === 'prit-vasani'
+      ? [{ x: 15.1, z: -14.8 }, ...campfireDetourFor(characterId, spot)]
+      : campfireDetourFor(characterId, spot)
+    : tableBypass;
   const spotReturn = [...spotRoute].slice(0, -1).reverse();
   const gait = GAIT_PROFILES[characterId] ?? { speed: 1.35 };
 
@@ -417,10 +443,10 @@ export function meetupPathFor(characterId, station, origin, date = new Date()) {
     ],
     speed: gait.speed,
     arrivalState: station.posture === 'seated' ? 'idle_sit' : 'idle_stand',
-    targetZone: targetNode,
+    targetZone: isJam ? 'campfire_lounge' : 'corridor_aisle_south',
     dwellSeconds: isJam ? 18 : 8,
     dwellAt: 0.5,
-    dwellFacing: DWELL_FACINGS[targetNode] ?? { x: 0, z: 0 },
+    dwellFacing: DWELL_FACINGS[isJam ? 'campfire_lounge' : 'corridor_aisle_south'] ?? { x: 0, z: 0 },
   };
 }
 

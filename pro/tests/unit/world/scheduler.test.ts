@@ -8,6 +8,7 @@ import {
   campfireArrivalDelay,
   clearWalkSlots,
   getScheduledEvent,
+  meetupPathFor,
   releaseWalkSlot,
   requestWalkSlot,
   rgbStripAccent,
@@ -146,6 +147,18 @@ describe('ambient corridor scheduler and team quirks', () => {
     }
     for (const spot of Object.values(CAMPFIRE_JAM_SPOTS)) {
       expect(spot.z).toBeLessThanOrEqual(-11.4);
+    }
+  });
+
+  it('routes all-hands central table meetups around the table without intersecting it', () => {
+    const allHandsDate = ist('14:05');
+    for (const station of stations.filter((s) => s.occupant)) {
+      const origin = station.standPosition ?? station.position;
+      const path = meetupPathFor(station.occupant, station, origin, allHandsDate);
+      for (const point of path.points) {
+        const insideTable = Math.abs(point.x) < 1.85 && Math.abs(point.z) < 0.85;
+        expect(insideTable, `${station.id} meetup crosses central table`).toBe(false);
+      }
     }
   });
 });

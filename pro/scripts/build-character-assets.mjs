@@ -381,12 +381,16 @@ for (const style of HAIRSTYLES) {
   };
 }
 
-// Extract core UAL1 animation clips into a lightweight animation-only glTF
+// Extract core UAL1 + UAL2 animation clips into a lightweight animation-only glTF
 const ual1Path = path.join(
   projectRoot,
   'assets/raw/quaternius-universal-animation-library/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb'
 );
-const WANTED_CLIPS = new Set([
+const ual2Path = path.join(
+  projectRoot,
+  'assets/raw/quaternius-universal-animation-library-2/extracted/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb'
+);
+const WANTED_UAL1_CLIPS = new Set([
   'Idle_Loop',
   'Idle_Talking_Loop',
   'Sitting_Idle_Loop',
@@ -394,6 +398,17 @@ const WANTED_CLIPS = new Set([
   'Walk_Loop',
   'Walk_Formal_Loop',
   'Interact',
+  'Dance_Loop',
+  'PickUp_Table',
+  'Idle_Torch_Loop',
+]);
+const WANTED_UAL2_CLIPS = new Set([
+  'Idle_FoldArms_Loop',
+  'Idle_TalkingPhone_Loop',
+  'Consume',
+  'Walk_Carry_Loop',
+  'Chest_Open',
+  'Yes',
 ]);
 
 if (existsSync(ual1Path)) {
@@ -410,9 +425,9 @@ if (existsSync(ual1Path)) {
   const binChunks = [];
   let binOffset = 0;
 
-  const copyAccessor = (accIndex) => {
-    const acc = src.accessors[accIndex];
-    const bv = src.bufferViews[acc.bufferView];
+  const copyAccessorFrom = (sourceJson, sourceBin, accIndex) => {
+    const acc = sourceJson.accessors[accIndex];
+    const bv = sourceJson.bufferViews[acc.bufferView];
     const compSize = acc.componentType === 5126 ? 4 : acc.componentType === 5123 ? 2 : 1;
     const typeCount =
       acc.type === 'SCALAR' ? 1 : acc.type === 'VEC3' ? 3 : acc.type === 'VEC4' ? 4 : 16;
@@ -422,7 +437,7 @@ if (existsSync(ual1Path)) {
     const outBuf = Buffer.alloc(acc.count * elemSize);
 
     for (let i = 0; i < acc.count; i += 1) {
-      srcBin.copy(outBuf, i * elemSize, start + i * stride, start + i * stride + elemSize);
+      sourceBin.copy(outBuf, i * elemSize, start + i * stride, start + i * stride + elemSize);
     }
 
     const pad = (4 - (binOffset % 4)) % 4;
@@ -461,15 +476,16 @@ if (existsSync(ual1Path)) {
     if (node.scale) clean.scale = node.scale;
     return clean;
   });
+  const nodeIndexByName = new Map(outNodes.map((node, index) => [node.name, index]));
 
   const outAnimations = [];
   for (const anim of src.animations ?? []) {
-    if (!WANTED_CLIPS.has(anim.name)) {
+    if (!WANTED_UAL1_CLIPS.has(anim.name)) {
       continue;
     }
     const samplers = anim.samplers.map((sampler) => ({
-      input: copyAccessor(sampler.input),
-      output: copyAccessor(sampler.output),
+      input: copyAccessorFrom(src, srcBin, sampler.input),
+      output: copyAccessorFrom(src, srcBin, sampler.output),
       interpolation: sampler.interpolation ?? 'LINEAR',
     }));
     outAnimations.push({
@@ -477,6 +493,41 @@ if (existsSync(ual1Path)) {
       channels: anim.channels,
       samplers,
     });
+  }
+
+  if (existsSync(ual2Path)) {
+    const glb2 = readFileSync(ual2Path);
+    const jsonLen2 = glb2.readUInt32LE(12);
+    const src2 = JSON.parse(glb2.toString('utf8', 20, 20 + jsonLen2));
+    const srcBin2 = glb2.subarray(20 + jsonLen2 + 8);
+
+    for (const anim of src2.animations ?? []) {
+      if (!WANTED_UAL2_CLIPS.has(anim.name)) {
+        continue;
+      }
+      const mappedChannels = [];
+      for (const ch of anim.channels) {
+        const nodeName = src2.nodes?.[ch.target?.node]?.name;
+        const targetIndex = nodeIndexByName.get(nodeName);
+        if (targetIndex === undefined) {
+          continue;
+        }
+        mappedChannels.push({
+          sampler: ch.sampler,
+          target: { node: targetIndex, path: ch.target.path },
+        });
+      }
+      const samplers = anim.samplers.map((sampler) => ({
+        input: copyAccessorFrom(src2, srcBin2, sampler.input),
+        output: copyAccessorFrom(src2, srcBin2, sampler.output),
+        interpolation: sampler.interpolation ?? 'LINEAR',
+      }));
+      outAnimations.push({
+        name: anim.name,
+        channels: mappedChannels,
+        samplers,
+      });
+    }
   }
 
   const animGltf = {
