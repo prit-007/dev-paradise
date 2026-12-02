@@ -360,8 +360,9 @@ function buildSignatureProp(propType, color, anchorName) {
   return anchor;
 }
 
+let activityPickSeq = 1;
 const sharedActivityAssigner = createActivityAssigner({
-  random: () => seededRandom(Date.now() * 0.001 + Math.random()),
+  random: () => seededRandom(activityPickSeq++),
 });
 
 export default function Character({ station }) {

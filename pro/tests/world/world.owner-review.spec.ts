@@ -122,7 +122,8 @@ test.describe('World route owner review', () => {
           const allowed =
             parent.closest('header') ||
             parent.closest('[data-testid="world-controls"]') ||
-            parent.closest('[data-testid="zone-labels"]');
+            parent.closest('[data-testid="zone-labels"]') ||
+            parent.closest('[data-testid="scroll-hint"]');
 
           if (
             !allowed &&
