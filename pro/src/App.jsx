@@ -15,6 +15,7 @@ import ErrorBoundary from './components/common/ErrorBoundary';
 import ScrollToTop from './components/common/ScrollToTop';
 
 const WorldPage = lazy(() => import('@/world/WorldPage'));
+const WorldCreditsPage = lazy(() => import('@/world/WorldCreditsPage'));
 
 function WorldFallback() {
   return (
@@ -52,6 +53,14 @@ function App() {
               element={
                 <Suspense fallback={<WorldFallback />}>
                   <WorldPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/world/credits"
+              element={
+                <Suspense fallback={<WorldFallback />}>
+                  <WorldCreditsPage />
                 </Suspense>
               }
             />

@@ -1,5 +1,6 @@
 // components/layout/Footer.jsx
 import { Link } from 'react-router-dom';
+import { WORLD_FOOTER_ENABLED } from '@/world/data/featureFlags';
 
 const Footer = () => {
   const quickLinks = [
@@ -9,7 +10,8 @@ const Footer = () => {
     { label: 'Our Team', path: '/team' },
     { label: 'Portfolio', path: '/portfolio' },
     { label: 'Contact Us', path: '/contact' },
-    { label: 'Testimonials', path: '/testimonials' }
+    { label: 'Testimonials', path: '/testimonials' },
+    ...(WORLD_FOOTER_ENABLED ? [{ label: '3D Office World', path: '/world' }] : [])
   ];
 
   const teamMembers = [

@@ -10,8 +10,11 @@ import ProfilePrompt from './ui/ProfilePrompt';
 import ProjectShowcase from './ui/ProjectShowcase';
 import ContactModal from './ui/ContactModal';
 import AccessibleRoster from './ui/AccessibleRoster';
+import ScrollHint from './ui/ScrollHint';
+import StaticPoster from './ui/StaticPoster';
+import { detectWebGLSupport } from './data/deviceTier';
 import { toIst } from './data/timeOfDay';
-import { useSceneState } from './ui/sceneStore';
+import { updateScene, useSceneState } from './ui/sceneStore';
 
 const formatIstClock = (date) => {
   const ist = toIst(date);
@@ -24,8 +27,15 @@ const formatIstClock = (date) => {
 };
 
 export default function WorldPage() {
-  const { virtualNow, fastCycle, paused } = useSceneState();
+  const { virtualNow, fastCycle, paused, staticView, webglAvailable } = useSceneState();
   const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const forcedOff = params.get('webgl') === 'off';
+    const supported = !forcedOff && detectWebGLSupport();
+    updateScene({ webglAvailable: supported, staticView: !supported });
+  }, []);
 
   useEffect(() => {
     if (paused || fastCycle) {
@@ -37,26 +47,36 @@ export default function WorldPage() {
 
   const clock = formatIstClock(fastCycle || paused ? new Date(virtualNow) : now);
 
+  const showStatic = !webglAvailable || staticView;
+
   return (
     <main
       data-testid="world-page"
       className="relative min-h-screen w-full bg-slate-950 text-slate-100"
     >
-      <div className="fixed inset-0 z-0">
-        <WorldCanvas />
-      </div>
+      {showStatic ? (
+        <StaticPoster />
+      ) : (
+        <>
+          <div className="fixed inset-0 z-0">
+            <WorldCanvas />
+          </div>
 
-      <ZoneLabels />
-      <BubbleOverlay />
+          <ZoneLabels />
+          <BubbleOverlay />
+          <NameCard />
+          <ProfilePrompt />
+          <ProjectShowcase />
+          <ContactModal />
+          <ScrollHint />
+          <WorldLoadingScreen />
+
+          <div className="pointer-events-none relative z-10 h-[900vh]" aria-hidden="true" />
+        </>
+      )}
+
       <AccessibleRoster />
-      <NameCard />
-      <ProfilePrompt />
-      <ProjectShowcase />
-      <ContactModal />
       <WorldControls />
-      <WorldLoadingScreen />
-
-      <div className="pointer-events-none relative z-10 h-[900vh]" aria-hidden="true" />
 
       <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-6 sm:p-10">
         <header className="flex items-start justify-between gap-4">

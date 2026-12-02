@@ -17,6 +17,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneWithSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import characters from '../assets/characters.json';
 import { rosterByStation } from '../characters/roster';
+import { createActivityAssigner } from '../characters/activities';
 import { createStateMachine, CROSS_FADE_SECONDS } from '../characters/stateMachine';
 import {
   createProceduralMotion,
@@ -359,6 +360,10 @@ function buildSignatureProp(propType, color, anchorName) {
   return anchor;
 }
 
+const sharedActivityAssigner = createActivityAssigner({
+  random: () => seededRandom(Date.now() * 0.001 + Math.random()),
+});
+
 export default function Character({ station }) {
   const character = rosterByStation.get(station.id);
   const asset = characters[character?.body ?? 'male'];
@@ -378,6 +383,9 @@ export default function Character({ station }) {
   const coffeeCarryRef = useRef(0);
   const meetupDoneIdRef = useRef(null);
   const meetupWaitRef = useRef(0);
+  const yieldTimerRef = useRef(0);
+  const avoidOffsetRef = useRef({ x: 0, z: 0 });
+  const activityRef = useRef({ key: '', activity: null });
 
   const isSeated = station.posture === 'seated';
   const basePos = useMemo(() => {
@@ -676,19 +684,30 @@ export default function Character({ station }) {
       meetupWaitRef.current = 0;
     }
 
-    if (
-      dt > 0 &&
-      prevState === 'walk' &&
-      !machine.isDwelling &&
-      machine.position &&
-      getNearbyWalker(character.id, machine.position.x, machine.position.z, 0.85)
-    ) {
-      const nearby = getNearbyWalker(character.id, machine.position.x, machine.position.z, 0.85);
-      if (nearby && character.id > nearby.id) {
-        dt = 0;
+    const animDt = dt;
+    let walkDt = dt;
+    let yielding = false;
+
+    if (prevState === 'walk' && !machine.isDwelling && machine.position && dt > 0) {
+      const nearbyWalker = getNearbyWalker(
+        character.id,
+        machine.position.x,
+        machine.position.z,
+        0.9,
+        { walkersOnly: true }
+      );
+      if (nearbyWalker && character.id > nearbyWalker.id && yieldTimerRef.current < 1.5) {
+        yielding = true;
+        yieldTimerRef.current += dt;
+        walkDt = 0;
+      } else if (!nearbyWalker) {
+        yieldTimerRef.current = 0;
       }
+    } else {
+      yieldTimerRef.current = 0;
     }
-    machine.update(dt);
+
+    machine.update(prevState === 'walk' && !machine.isDwelling ? walkDt : dt);
     const currentState = machine.state;
 
     if (prevState === 'walk' && currentState !== 'walk') {
@@ -733,40 +752,38 @@ export default function Character({ station }) {
       jamPropObj.visible = atJam && dwelling && isCampfireSetupReady();
     }
 
+    const activeZone = dwelling ? machine.path?.targetZone ?? station.zone : station.zone;
+    const activityKey = `${currentState}:${dwelling ? activeZone : station.zone}`;
+    if (activityRef.current.key !== activityKey) {
+      activityRef.current = {
+        key: activityKey,
+        activity: sharedActivityAssigner.pick(character.id, activeZone, {
+          frameId: Math.floor(state.clock.elapsedTime * 60),
+        }),
+      };
+    }
+    const pickedClip = activityRef.current.activity?.clip;
+
     const carryingCup = coffeeCarryRef.current > 0;
     const baseWalkClip = character.body === 'female' ? 'Walk_Formal_Loop' : 'Walk_Loop';
     const walkClip = carryingCup && actions.Walk_Carry_Loop ? 'Walk_Carry_Loop' : baseWalkClip;
     const baseStateClip =
       currentState === 'work_sit'
         ? 'Sitting_Idle_Loop'
-        : currentState === 'idle_stand' && actions.Idle_FoldArms_Loop && character.id === 'rajvi-adesara'
-        ? 'Idle_FoldArms_Loop'
-        : currentState === 'work_stand' && actions.Idle_Torch_Loop && character.id === 'nilay-dhandhukiya'
-        ? 'Idle_Torch_Loop'
+        : pickedClip && actions[pickedClip] && !pickedClip.startsWith('Walk_')
+        ? pickedClip
         : character.loops[currentState] ?? Object.values(character.loops)[0];
 
     let dwellClip = 'Idle_Talking_Loop';
     if (dwelling) {
       const zone = machine.path?.targetZone;
       if (zone === 'pantry') {
-        dwellClip = actions.Consume ? 'Consume' : 'Idle_Talking_Loop';
+        dwellClip = pickedClip && actions[pickedClip] ? pickedClip : actions.Consume ? 'Consume' : 'Idle_Talking_Loop';
       } else if (zone === 'campfire_lounge') {
-        if (machine.pathProgress >= 0.48 && actions.Yes) {
-          dwellClip = 'Yes';
-        } else if (character.id === 'prit-vasani' && !isCampfireSetupReady() && actions.Chest_Open) {
+        if (character.id === 'prit-vasani' && !isCampfireSetupReady() && actions.Chest_Open) {
           dwellClip = 'Chest_Open';
-        } else if (
-          (character.id === 'vivek-khunt' || character.id === 'nilay-dhandhukiya') &&
-          actions.Idle_TalkingPhone_Loop
-        ) {
-          dwellClip = 'Idle_TalkingPhone_Loop';
-        } else if (
-          (character.id === 'samarth-mehta' ||
-            character.id === 'meet-parekh' ||
-            character.id === 'rajvi-adesara') &&
-          actions.Idle_Torch_Loop
-        ) {
-          dwellClip = 'Idle_Torch_Loop';
+        } else if (pickedClip && actions[pickedClip]) {
+          dwellClip = pickedClip;
         } else if (actions.Dance_Loop) {
           dwellClip = 'Dance_Loop';
         }
@@ -777,6 +794,10 @@ export default function Character({ station }) {
       currentState === 'walk'
         ? dwelling
           ? dwellClip
+          : yielding
+          ? actions.Idle_Loop
+            ? 'Idle_Loop'
+            : baseStateClip
           : walkClip
         : baseStateClip;
 
@@ -796,7 +817,7 @@ export default function Character({ station }) {
 
     const hasMixerClip = Boolean(actions[activeClipRef.current]);
     if (hasMixerClip) {
-      mixer.update(dt);
+      mixer.update(animDt);
     }
 
     const time = state.clock.elapsedTime;
@@ -808,6 +829,7 @@ export default function Character({ station }) {
       x: machine.position?.x ?? basePos.x,
       z: machine.position?.z ?? basePos.z,
       dwelling,
+      walking: currentState === 'walk' && !dwelling,
     });
 
     if (currentState === 'walk' && machine.position) {
@@ -844,19 +866,24 @@ export default function Character({ station }) {
           setCampfireSetupReady(false);
         }
       }
-      let walkX = machine.position.x;
-      let walkZ = machine.position.z;
+      let targetAvoidX = 0;
+      let targetAvoidZ = 0;
       if (!dwelling) {
-        const avoid = getNearbyWalker(character.id, walkX, walkZ, 0.95);
+        const avoid = getNearbyWalker(character.id, machine.position.x, machine.position.z, 0.95);
         if (avoid) {
-          const awayX = walkX - avoid.x;
-          const awayZ = walkZ - avoid.z;
+          const awayX = machine.position.x - avoid.x;
+          const awayZ = machine.position.z - avoid.z;
           const dist = Math.hypot(awayX, awayZ) || 0.01;
-          const push = Math.min(0.42, (0.95 - dist) * 0.6);
-          walkX += (awayX / dist) * push;
-          walkZ += (awayZ / dist) * push;
+          const push = Math.min(0.48, (0.95 - dist) * 0.65);
+          targetAvoidX = (awayX / dist) * push;
+          targetAvoidZ = (awayZ / dist) * push;
         }
       }
+      const steerLerp = Math.min(1, animDt * 6);
+      avoidOffsetRef.current.x += (targetAvoidX - avoidOffsetRef.current.x) * steerLerp;
+      avoidOffsetRef.current.z += (targetAvoidZ - avoidOffsetRef.current.z) * steerLerp;
+      const walkX = machine.position.x + avoidOffsetRef.current.x;
+      const walkZ = machine.position.z + avoidOffsetRef.current.z;
       rootGroup.current.position.set(walkX, 0, walkZ);
       if (!hasMixerClip) {
         const stride = dwelling ? 0 : Math.sin(time * 6.5) * 0.45;

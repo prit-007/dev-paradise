@@ -19,7 +19,8 @@ const MOOD_LABELS = {
 };
 
 export default function WorldControls() {
-  const { fastCycle, paused, bandOverride, reducedMotion } = useSceneState();
+  const { fastCycle, paused, bandOverride, reducedMotion, staticView, webglAvailable } =
+    useSceneState();
 
   const cycleMood = () => {
     const idx = MOOD_CYCLE.indexOf(bandOverride);
@@ -37,6 +38,20 @@ export default function WorldControls() {
       data-testid="world-controls"
       className="pointer-events-auto fixed bottom-4 right-4 z-20 flex items-center gap-1 rounded-full border border-white/10 bg-slate-950/70 p-1 text-slate-200 shadow-lg backdrop-blur"
     >
+      {webglAvailable ? (
+        <button
+          type="button"
+          aria-label={staticView ? 'Switch to 3D scene' : 'Switch to static view'}
+          aria-pressed={staticView}
+          data-testid="toggle-static-view"
+          onClick={() => updateScene({ staticView: !staticView })}
+          className={`rounded-full px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition ${
+            staticView ? 'bg-teal-400/20 text-teal-200' : 'text-slate-300 hover:bg-white/10'
+          }`}
+        >
+          {staticView ? '3D' : 'Static'}
+        </button>
+      ) : null}
       <button
         type="button"
         aria-label={`Mood and time: ${MOOD_LABELS[String(bandOverride)]}`}

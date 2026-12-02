@@ -61,7 +61,7 @@ export default function ProjectShowcase() {
       </ul>
       <div className="mt-4">
         <Link
-          to="/projects"
+          to="/portfolio"
           className="inline-flex items-center rounded-full bg-[#3fb8ad] px-4 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-[#5cd2c7]"
         >
           Explore All Projects →

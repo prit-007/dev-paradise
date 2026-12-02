@@ -36,6 +36,20 @@ test.describe('World route Phase 5 interactions and controls', () => {
     await page.getByTestId('reset-camera').click();
     await expect(prompt).toBeHidden();
 
+    // ScrollHint fades away after scrolling
+    await expect(page.getByTestId('scroll-hint')).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await expect(page.getByTestId('scroll-hint')).toBeHidden();
+    await page.getByTestId('reset-camera').click();
+
+    // Pause control toggles aria-pressed cleanly
+    const pauseButton = page.getByTestId('toggle-pause');
+    await expect(pauseButton).toHaveAttribute('aria-pressed', 'false');
+    await pauseButton.click();
+    await expect(pauseButton).toHaveAttribute('aria-pressed', 'true');
+    await pauseButton.click();
+    await expect(pauseButton).toHaveAttribute('aria-pressed', 'false');
+
     // Studio Projects & Contact HQ modals
     const projectsBtn = page
       .getByTestId('accessible-roster')
@@ -50,5 +64,17 @@ test.describe('World route Phase 5 interactions and controls', () => {
     await contactBtn.focus();
     await contactBtn.press('Enter');
     await expect(page.getByTestId('contact-modal')).toBeVisible();
+
+    // Keyboard-only path from AccessibleRoster to /team/:slug and back to /world
+    await rajviButton.focus();
+    await rajviButton.press('Enter');
+    const profileLink = page.getByTestId('profile-prompt').getByRole('link', {
+      name: /View Full Profile/i,
+    });
+    await profileLink.focus();
+    await profileLink.press('Enter');
+    await expect(page).toHaveURL(/\/team\/rajvi-adesara/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/world/);
   });
 });

@@ -233,17 +233,27 @@ export const findPartnerInZone = (characterId, zone) => {
   return null;
 };
 
-export const getNearbyWalker = (characterId, x, z, radius = 0.85) => {
+export const getNearbyWalker = (
+  characterId,
+  x,
+  z,
+  radius = 0.85,
+  { walkersOnly = false } = {}
+) => {
+  let closest = null;
   for (const [otherId, info] of characterPresence.entries()) {
     if (otherId === characterId || !info) {
       continue;
     }
+    if (walkersOnly && (!info.walking || info.dwelling)) {
+      continue;
+    }
     const dist = Math.hypot((info.x ?? 0) - x, (info.z ?? 0) - z);
-    if (dist < radius) {
-      return { id: otherId, ...info, dist };
+    if (dist < radius && (!closest || dist < closest.dist)) {
+      closest = { id: otherId, ...info, dist };
     }
   }
-  return null;
+  return closest;
 };
 
 export const seededRandom = (seed) => {

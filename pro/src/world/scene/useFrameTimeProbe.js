@@ -1,16 +1,26 @@
 import { useEffect } from 'react';
+import { isTierId, selectDeviceTier } from '../data/deviceTier';
+import { updateScene } from '../ui/sceneStore';
 
 const SAMPLE_LIMIT = 240;
 
-export function useFrameTimeProbe() {
+export function useFrameTimeProbe(tierOverride = null) {
   useEffect(() => {
     if (typeof window === 'undefined') {
       return undefined;
     }
 
+    const isMobile = window.innerWidth < 768;
+    updateScene({ isMobile });
+
+    if (isTierId(tierOverride)) {
+      updateScene({ deviceTier: tierOverride });
+    }
+
     const samples = [];
     let previous = performance.now();
     let frame = 0;
+    let tierEvaluated = false;
 
     const tick = (now) => {
       const delta = now - previous;
@@ -25,11 +35,23 @@ export function useFrameTimeProbe() {
 
       frame += 1;
 
+      const total = samples.reduce((sum, value) => sum + value, 0);
+      const averageFrameMs = samples.length ? total / samples.length : 0;
+
+      if (!tierEvaluated && !isTierId(tierOverride) && samples.length >= 60) {
+        tierEvaluated = true;
+        const detected = selectDeviceTier({
+          averageFrameMs,
+          isMobile: window.innerWidth < 768,
+          webglAvailable: true,
+        });
+        updateScene({ deviceTier: detected });
+      }
+
       if (window.__world) {
-        const total = samples.reduce((sum, value) => sum + value, 0);
         window.__world.perf = {
           frames: samples.length,
-          averageFrameMs: samples.length ? total / samples.length : 0,
+          averageFrameMs,
           maxFrameMs: samples.length ? Math.max(...samples) : 0,
         };
       }
@@ -42,5 +64,5 @@ export function useFrameTimeProbe() {
     return () => {
       cancelAnimationFrame(id);
     };
-  }, []);
+  }, [tierOverride]);
 }

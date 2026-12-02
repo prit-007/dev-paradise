@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { DefaultLoadingManager } from 'three';
 import CameraRig from './CameraRig';
@@ -10,6 +10,7 @@ import DayFog from './DayFog';
 import HoverCatcher from './HoverCatcher';
 import DebugOverlay from './DebugOverlay';
 import LabelProjector from './LabelProjector';
+import PostProcessing from './PostProcessing';
 import { useQueryFlag, useQueryValue, useScrollProgress } from './useScrollProgress';
 import { useFrameTimeProbe } from './useFrameTimeProbe';
 import { isBandId, useDayCycle } from './useDayCycle';
@@ -17,6 +18,7 @@ import { useReducedMotion } from './useReducedMotion';
 import { cameraPath } from './cameraPath';
 import { zones } from '../data/zones';
 import { stations } from '../data/stations';
+import { tierCapabilities } from '../data/deviceTier';
 import Character from './Character';
 import { decorForZone } from '../data/decor';
 import {
@@ -56,18 +58,38 @@ function SceneReadySignal() {
   return null;
 }
 
+const LOAD_SEQUENCE = ['shell', 'stations', 'characters', 'ambient'];
+
 export default function WorldCanvas() {
   const progress = useScrollProgress();
   const showDebug = useQueryFlag('debug');
   const lightMode = useQueryValue('light', 'both');
   const labelMode = useQueryValue('labels', 'hover');
   const bandOverrideQuery = useQueryValue('band', null);
-  const { reducedMotion, bandOverride } = useSceneState();
+  const tierOverrideQuery = useQueryValue('tier', null);
+  const { reducedMotion, bandOverride, deviceTier, isMobile } = useSceneState();
   const effectiveBand = bandOverride ?? (isBandId(bandOverrideQuery) ? bandOverrideQuery : null);
   const { band, params } = useDayCycle(effectiveBand);
+  const capabilities = tierCapabilities(deviceTier, isMobile);
+  const [loadStage, setLoadStage] = useState(0);
 
-  useFrameTimeProbe();
+  useFrameTimeProbe(tierOverrideQuery);
   useReducedMotion();
+
+  useEffect(() => {
+    const order = LOAD_SEQUENCE.slice(0, loadStage + 1);
+    updateScene({ loadOrder: order });
+    if (window.__world) {
+      window.__world.loadOrder = order;
+    }
+    if (loadStage >= LOAD_SEQUENCE.length - 1) {
+      return undefined;
+    }
+    const id = requestAnimationFrame(() => {
+      setLoadStage((stage) => Math.min(LOAD_SEQUENCE.length - 1, stage + 1));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [loadStage]);
 
   useEffect(() => {
     updateScene({ loadProgress: 0, loadLoaded: 0, loadTotal: 0, sceneReady: false });
@@ -104,8 +126,13 @@ export default function WorldCanvas() {
     setLabelMode(labelMode === 'all' ? 'all' : 'hover');
   }, [labelMode]);
 
+  useEffect(() => () => {
+    delete window.__world;
+  }, []);
+
   useEffect(() => {
     window.__world = {
+      ...(window.__world ?? {}),
       zones: zones.map((zone) => zone.id),
       stations: stations.map((station) => station.id),
       path: cameraPath.map((waypoint) => waypoint.id),
@@ -132,13 +159,22 @@ export default function WorldCanvas() {
         depth: LAWN.depth,
         lot: { width: CAMPUS.width, depth: CAMPUS.depth },
       },
-      camera: null,
+      camera: window.__world?.camera ?? null,
+      tier: deviceTier,
+      postprocessing: capabilities.postprocessing,
+      characterLimit: capabilities.characterLimit,
+      loadOrder: LOAD_SEQUENCE.slice(0, loadStage + 1),
     };
-
-    return () => {
-      delete window.__world;
-    };
-  }, [showDebug, lightMode, labelMode, band]);
+  }, [
+    showDebug,
+    lightMode,
+    labelMode,
+    band,
+    deviceTier,
+    capabilities.postprocessing,
+    capabilities.characterLimit,
+    loadStage,
+  ]);
 
   return (
     <Canvas
@@ -155,15 +191,19 @@ export default function WorldCanvas() {
         <SceneReadySignal />
         <Office showCeiling={showDebug} lightMode={lightMode} day={params} />
         <Campus day={params} />
-        <Decor band={band} />
-        <group name="characters">
-          {stations
-            .filter((station) => station.occupant)
-            .map((station) => (
-              <Character key={station.id} station={station} />
-            ))}
-        </group>
-        <AmbientLayer reducedMotion={reducedMotion} />
+        {loadStage >= 1 ? <Decor band={band} /> : null}
+        {loadStage >= 2 ? (
+          <group name="characters">
+            {stations
+              .filter((station) => station.occupant)
+              .slice(0, capabilities.characterLimit)
+              .map((station) => (
+                <Character key={station.id} station={station} />
+              ))}
+          </group>
+        ) : null}
+        {loadStage >= 3 ? <AmbientLayer reducedMotion={reducedMotion} /> : null}
+        <PostProcessing tier={deviceTier} reducedMotion={reducedMotion} />
       </Suspense>
       <HoverCatcher />
       <LabelProjector />

@@ -15,6 +15,11 @@ let state = {
   loadLoaded: 0,
   loadTotal: 0,
   sceneReady: false,
+  deviceTier: 'medium',
+  isMobile: false,
+  staticView: false,
+  webglAvailable: true,
+  loadOrder: [],
 };
 
 const emit = () => {

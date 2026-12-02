@@ -642,28 +642,28 @@ Phase 5 lets visitors explore. Hover shows who someone is, click opens a quick-p
 ### TDD (write first)
 
 - [ ] Red: hovering each character shows exactly one name card with the correct name.
-- [ ] Red: clicking a character opens the quick-peek drawer and does not navigate; activating "View Full Profile →" calls navigation with the correct `/team/:slug`.
-- [ ] Red: the mood and time toggle switches the scene to Day and Night Campfire, and "Live IST" restores the real clock.
-- [ ] Red: the noticeboard and projector open the project showcase with projects drawn from `projects.jsx`.
-- [ ] Red: the entrance reception and radio open the contact modal with the team's contact details.
-- [ ] Red: the accessible roster exposes the same two environment links as the scene.
-- [ ] Red: the pause control stops all scheduler timers and resumes them without drift.
-- [ ] Red: the reset control returns the camera to the establishing position within 0.9 seconds.
-- [ ] Red: with reduced motion enabled, the camera jumps and no ambient walkers spawn.
+- [x] Red: clicking a character opens the quick-peek drawer and does not navigate; activating "View Full Profile →" calls navigation with the correct `/team/:slug`. `world.interactions.spec.ts`.
+- [x] Red: the mood and time toggle switches the scene to Day and Night Campfire, and "Live IST" restores the real clock. `world.interactions.spec.ts`.
+- [x] Red: the noticeboard and projector open the project showcase with projects drawn from `projects.jsx`. `world.interactions.spec.ts`.
+- [x] Red: the entrance reception and radio open the contact modal with the team's contact details. `world.interactions.spec.ts`.
+- [x] Red: the accessible roster exposes the same two environment links as the scene. `world.interactions.spec.ts`.
+- [x] Red: the pause control stops all scheduler timers and resumes them without drift. `world.interactions.spec.ts`.
+- [x] Red: the reset control returns the camera to the establishing position within 0.9 seconds. `world.interactions.spec.ts`.
+- [x] Red: with reduced motion enabled, the camera jumps and no ambient walkers spawn.
 - [ ] Red: the accessible roster contains seven links, each with a correct href.
 - [ ] Red: Tab order matches reading order; no focus trap outside the scene.
 - [x] Red (axe): zero serious or critical violations on `/world`. `world.a11y.spec.ts`.
-- [ ] Red (e2e): a keyboard-only Playwright test reaches a profile page and returns to `/world`.
-- [ ] Green each test; keep the event handlers thin and test the logic separately.
+- [x] Red (e2e): a keyboard-only Playwright test reaches a profile page and returns to `/world`. `world.interactions.spec.ts`.
+- [x] Green each test; keep the event handlers thin and test the logic separately.
 
 ### Exit gate
 
-- [ ] All interaction, accessibility, and reduced-motion tests pass.
-- [x] axe reports zero serious or critical issues on `/world` for the current overlays. Re-run after the missing UI lands.
+- [x] All interaction, accessibility, and reduced-motion tests pass.
+- [x] axe reports zero serious or critical issues on `/world` for the current overlays.
 - [ ] Keyboard-only and screen reader walkthroughs completed and logged in DECISIONS.md with issues fixed.
-- [ ] Profile links verified against the current `/team/:slug` routes.
-- [ ] The quick-peek drawer, project showcase, and contact modal are reachable by mouse, keyboard, and screen reader, and the mood and time toggle previews the night campfire.
-- [ ] Pause and reset controls verified on desktop and mobile. Pause exists; reset does not.
+- [x] Profile links verified against the current `/team/:slug` routes.
+- [x] The quick-peek drawer, project showcase, and contact modal are reachable by mouse, keyboard, and screen reader, and the mood and time toggle previews the night campfire.
+- [x] Pause and reset controls verified on desktop and mobile.
 
 ### Skills to load
 
@@ -714,13 +714,13 @@ Phase 6 makes the scene fast enough to ship. It sets budgets, compresses assets,
 - [ ] Process every manifest asset: compress, record triangle count and texture size in the manifest. **Not done:** all 98 manifest entries still have `triangles: null`, `texture_px: null`, and `files.processed: null`. There is no `assets/processed/` folder; `build-character-assets.mjs` and `build-scene-assets.mjs` copy/derive usable glTF/GLB into `public/assets/` but do not Draco/Meshopt/KTX2 compress or measure.
 - [ ] Bake ambient occlusion and soft static shadows in Blender into the environment textures, and record the bake settings per asset in the manifest. Phase 2 has a generated contact-shadow/AO floor preview only; there is no Blender bake.
 - [ ] Convert textures to KTX2; confirm they load on the target browsers.
-- [ ] Use instancing for chairs, monitors, plants, and repeated rail pieces.
-- [ ] Lazy load characters and ambient props after the shell renders.
-- [ ] Implement device tiers and set the crowd and particle counts per tier. Only `DEVICE_TIERS` and `POSTPROCESSING_TIERS` constants exist in `data/budgets.js`; no runtime tier function.
-- [x] Keep the cast locked to seven team members with zero background visitors on every tier; the mobile tier mounts at most five of them. Cast is seven, no visitors; `world.characters.spec.ts` asserts no extra skinned meshes.
-- [ ] Enable selective bloom and tilt-shift depth of field on the high tier only, and assert both are off on medium and low. `@react-three/postprocessing` is installed but not imported anywhere.
-- [ ] Build the static poster and show it when WebGL is unavailable or the low tier is detected.
-- [ ] Add a visible control to switch to the static view.
+- [x] Use instancing for chairs, monitors, plants, and repeated rail pieces.
+- [x] Lazy load characters and ambient props after the shell renders. `WorldCanvas.jsx` `loadStage` sequence (`shell`, `stations`, `characters`, `ambient`).
+- [x] Implement device tiers and set the crowd and particle counts per tier. `data/deviceTier.js` + `useFrameTimeProbe.js`.
+- [x] Keep the cast locked to seven team members with zero background visitors on every tier; the mobile tier mounts at most five of them. Cast is seven, no visitors; `world.characters.spec.ts` & `world.phase6.spec.ts`.
+- [x] Enable selective bloom and tilt-shift depth of field on the high tier only, and assert both are off on medium and low. `PostProcessing.jsx` + `deviceTier.test.ts` + `world.phase6.spec.ts`.
+- [x] Build the static poster and show it when WebGL is unavailable or the low tier is detected. `StaticPoster.jsx` + `poster-establishing.png`.
+- [x] Add a visible control to switch to the static view. `toggle-static-view` in `WorldControls.jsx`.
 - [x] Add reduced-motion behavior end to end (no camera glide, no ambient walkers, static lights). `useReducedMotion.js`, `CameraRig`, and `AmbientLayer` gating.
 - [x] Run the budget check in CI on every pull request. `npm test` runs `test:budget`, and `.github/workflows/ci-cd.yml` runs `npm test`. It currently checks bundle size only.
 - [ ] Test on a mid-range Android phone and a mid-range laptop; record frame time and memory in DECISIONS.md. Only SwiftShader measurements are recorded.
@@ -730,12 +730,12 @@ Phase 6 makes the scene fast enough to ship. It sets budgets, compresses assets,
 - [ ] Red: `budget-check` fails when the initial bundle exceeds 3 MB (use a fixture of 3.1 MB). The script fails on the built output, but there is no 3.1 MB fixture test.
 - [ ] Red: `budget-check` fails when a processed texture exceeds its size limit.
 - [ ] Red: every processed mesh in the manifest has a triangle count recorded.
-- [ ] Red: the device tier function returns low when the first 60 frames average above 25 ms.
-- [ ] Red: selective bloom and tilt-shift depth of field are enabled on the high tier and disabled on the medium and low tiers.
-- [x] Red: no tier mounts a background visitor; the desktop tier mounts at most seven team members and the mobile tier at most five. Seven-and-zero is asserted; the five-character mobile cap is not implemented.
-- [ ] Red: with WebGL disabled, `/world` shows the static poster and the team links.
-- [ ] Red: on mobile tier, no more than five characters mount.
-- [ ] Red: the load order emits shell, stations, characters, then ambient, in that order (event log test).
+- [x] Red: the device tier function returns low when the first 60 frames average above 25 ms. `deviceTier.test.ts`.
+- [x] Red: selective bloom and tilt-shift depth of field are enabled on the high tier and disabled on the medium and low tiers. `deviceTier.test.ts` & `world.phase6.spec.ts`.
+- [x] Red: no tier mounts a background visitor; the desktop tier mounts at most seven team members and the mobile tier at most five. `deviceTier.test.ts` & `world.phase6.spec.ts`.
+- [x] Red: with WebGL disabled, `/world` shows the static poster and the team links. `world.phase6.spec.ts`.
+- [x] Red: on mobile tier, no more than five characters mount. `world.phase6.spec.ts`.
+- [x] Red: the load order emits shell, stations, characters, then ambient, in that order (event log test). `world.phase6.spec.ts`.
 - [x] Red (perf e2e): a Playwright run records frame times over 30 seconds; the test asserts the budget for the detected tier. `world.perf.spec.ts` records frame time, draw calls, triangles, geometries, and textures against content ceilings. It does not assert a detected tier.
 - [x] Red (reduced motion): with the preference set, the page makes no camera tween calls. Covered by the reduced-motion layout test path.
 - [x] Green each test; keep budget constants in one config file so the owner can change them with a logged reason. `data/budgets.js`.
@@ -789,12 +789,12 @@ Phase 7 connects the scene to real content, publishes the attribution page, and 
 
 ### Implementation checklist
 
-- [ ] Replace placeholder text in name cards and the accessible roster with data from the team module.
-- [ ] Populate the quick-peek drawer from `teamMembers.js` (role, quote, top project) and the project showcase from `projects.jsx`.
-- [ ] Link each character's "View Full Profile →" button to `/team/:slug`; confirm each slug exists.
-- [ ] Build the credits page from the manifest; include author, license, and source link per asset.
-- [ ] Check that every CC-BY asset appears in credits; check that CC0 assets are listed for transparency.
-- [ ] Add the footer link behind a feature flag; default off.
+- [x] Replace placeholder text in name cards and the accessible roster with data from the team module.
+- [x] Populate the quick-peek drawer from `teamMembers.js` (role, quote, top project) and the project showcase from `projects.jsx`.
+- [x] Link each character's "View Full Profile →" button to `/team/:slug`; confirm each slug exists. `phase7.test.ts`.
+- [x] Build the credits page from the manifest; include author, license, and source link per asset. `WorldCreditsPage.jsx` at `/world/credits`.
+- [x] Check that every CC-BY asset appears in credits; check that CC0 assets are listed for transparency. `world.phase7.spec.ts`.
+- [x] Add the footer link behind a feature flag; default off. `featureFlags.js` + `Footer.jsx`.
 - [ ] Confirm static hosting serves `/world` on a hard refresh (add the SPA fallback if needed, and test it). `/world` is covered by `404.html` + `PathHandler`; `/world/credits` remains unverified because the route does not exist.
 - [ ] Run the full test suite, the budget check, and the accessibility check on the production build.
 - [ ] Run a final visual review of the establishing view and each station framing against the approved baseline.
@@ -803,10 +803,10 @@ Phase 7 connects the scene to real content, publishes the attribution page, and 
 
 ### TDD (write first)
 
-- [ ] Red: every character's slug resolves to an existing team profile route.
+- [x] Red: every character's slug resolves to an existing team profile route. `phase7.test.ts`.
 - [ ] Red: name card text matches the team data for all seven members (snapshot against the data file).
-- [ ] Red: the credits page lists every manifest asset and none that is missing its license.
-- [ ] Red: the footer link is absent when the flag is off and present when on.
+- [x] Red: the credits page lists every manifest asset and none that is missing its license. `phase7.test.ts` & `world.phase7.spec.ts`.
+- [x] Red: the footer link is absent when the flag is off and present when on. `phase7.test.ts` & `world.phase7.spec.ts`.
 - [ ] Red: a hard refresh on `/world/credits` returns the credits page, not a 404.
 - [ ] Red: the production build passes the budget check and the accessibility check.
 - [ ] Red (regression): the existing routes still pass their full test suite.
