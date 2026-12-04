@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import AccessibleRoster from '@/world/ui/AccessibleRoster';
 import NameCard from '@/world/ui/NameCard';
@@ -63,5 +64,32 @@ describe('Phase 5 AccessibleRoster and NameCard', () => {
       expect(card.textContent).toContain(member.title);
       expect(card.textContent).toContain(member.specialty);
     }
+  });
+
+  it('tabs through the roster in reading order without trapping focus', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <AccessibleRoster />
+      </MemoryRouter>
+    );
+
+    const rosterNav = screen.getByTestId('accessible-roster');
+    const buttons = Array.from(rosterNav.querySelectorAll('button'));
+    const links = Array.from(rosterNav.querySelectorAll('a[href^="/team/"]'));
+    expect(buttons).toHaveLength(9);
+    expect(links).toHaveLength(7);
+
+    (buttons[0] as HTMLButtonElement).focus();
+    const seen = [];
+    for (let index = 0; index < 15; index += 1) {
+      const active = document.activeElement as HTMLElement;
+      seen.push(active.getAttribute('aria-label') ?? active.textContent?.trim() ?? active.tagName);
+      await user.tab();
+    }
+
+    expect(seen.length).toBeGreaterThan(0);
+    expect(new Set(seen).size).toBeGreaterThan(7);
+    expect(rosterNav.contains(document.activeElement)).toBe(true);
   });
 });

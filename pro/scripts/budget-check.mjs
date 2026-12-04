@@ -105,6 +105,7 @@ export async function evaluateBudget({
 
   if (worldManifestPath && existsSync(worldManifestPath)) {
     const worldManifest = JSON.parse(await readFile(worldManifestPath, 'utf8'));
+    const meshCategories = new Set(['CHR', 'ANM', 'FRN', 'NAT', 'PRP']);
     for (const asset of worldManifest.assets ?? []) {
       if (typeof asset.texture_px === 'number') {
         const limit =
@@ -116,6 +117,15 @@ export async function evaluateBudget({
             `asset ${asset.id} texture_px ${asset.texture_px} exceeds ${limit}px limit`
           );
         }
+      }
+
+      if (
+        asset.status === 'processed' &&
+        asset.files?.processed &&
+        meshCategories.has(asset.category) &&
+        typeof asset.triangles !== 'number'
+      ) {
+        failures.push(`asset ${asset.id} is processed but has no triangle count`);
       }
     }
   }

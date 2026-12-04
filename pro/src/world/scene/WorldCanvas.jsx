@@ -37,13 +37,21 @@ import { setLabelMode } from '../ui/labelStore';
 import { getSceneState, updateScene, useSceneState } from '../ui/sceneStore';
 
 function SceneHandle() {
-  const { scene } = useThree();
+  const { scene, camera, gl } = useThree();
 
   useEffect(() => {
     if (window.__world) {
       window.__world.scene = scene;
+      window.__world.cameraObject = camera;
+      window.__world.renderer = gl;
     }
-  }, [scene]);
+    return () => {
+      if (window.__world) {
+        delete window.__world.cameraObject;
+        delete window.__world.renderer;
+      }
+    };
+  }, [scene, camera, gl]);
 
   return null;
 }

@@ -29,6 +29,14 @@ export const DECOR_ITEMS = [
     size: [2.4, 1.1, 0.16],
     color: NEUTRAL_COLORS.wall,
   }),
+  item('entrance_radio', 'entrance', 'radio', [-6.15, 1.15, 4.9], {
+    size: [0.34, 0.22, 0.18],
+    color: '#39424e',
+  }),
+  item('entrance_projector', 'entrance', 'projector', [-4.2, 2.55, 5.15], {
+    size: [0.42, 0.22, 0.34],
+    color: '#4b5058',
+  }),
   item('entrance_sign', 'entrance', 'sign', [-5.55, 1.48, 4.54], {
     size: [2.2, 0.75, 0.1],
     color: '#39424e',

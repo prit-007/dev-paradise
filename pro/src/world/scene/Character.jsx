@@ -13,7 +13,7 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { WorldGLTFLoader } from './gltfLoader';
 import { clone as cloneWithSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import characters from '../assets/characters.json';
 import { rosterByStation } from '../characters/roster';
@@ -369,11 +369,11 @@ export default function Character({ station }) {
   const character = rosterByStation.get(station.id);
   const asset = characters[character?.body ?? 'male'];
   const hairAsset = characters.hairstyles?.[character?.hair ?? 'simple_parted'];
-  const gltf = useLoader(GLTFLoader, asset.url);
-  const hairGltf = useLoader(GLTFLoader, hairAsset?.url ?? '/assets/characters/hair/Hair_SimpleParted.gltf');
+  const gltf = useLoader(WorldGLTFLoader, asset.url);
+  const hairGltf = useLoader(WorldGLTFLoader, hairAsset?.url ?? '/assets/characters/hair/Hair_SimpleParted.gltf');
   const animGltf = useLoader(
-    GLTFLoader,
-    characters.animations ?? '/assets/characters/animations/clips.gltf'
+    WorldGLTFLoader,
+    characters.animations ?? '/assets/characters/animations/clips.glb'
   );
   const meetupFlag = useQueryFlag('meetup');
   const { paused, fastCycle } = useSceneState();

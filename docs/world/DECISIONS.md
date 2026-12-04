@@ -609,3 +609,14 @@ Each break walk (`buildCorridorBreakPath`) travels from the character's home pos
 
 - **Decision:** Begin v1.1 audio integration as an opt-in, muted-by-default toggle (`audioEnabled: false` in `sceneStore.js`, `toggle-audio` in `WorldControls.jsx`) using `AmbientAudioEngine` (`src/world/audio/audioEngine.js`) and `audioTracks.js`.
 - **Catalog:** Added `AUD-004` through `AUD-010` (`Carefree`, `lofi Compilation`, `Gymnopédie No. 1`, `Clair de Lune`, `Clean Soul`, `Sunset Plains`, `Ambient Meditation Guitar`) to `manifest.json` and `ATTRIBUTION.md`, with procedural Web Audio fallback pads until the approved `.mp3`/`.ogg` files are added to `public/assets/audio/`.
+
+---
+
+### 2026-12-04 — Phase 6 Asset Measurement and Meshopt Compression
+
+- **Decision:** Add `scripts/process-assets.mjs` to measure every sourced manifest asset and record `triangles` and `texture_px`; add `scripts/compress-assets.mjs` for gltfpack/Meshopt furniture compression. Character body/hair and animation compression remain opt-in (`--characters`, `--animations`) because the default output did not preserve approved visual/pose baselines.
+- **Runtime:** `WorldGLTFLoader` configures `MeshoptDecoder`, so any future compressed GLBs load through the existing R3F `useLoader` path.
+- **Result:** Processed assets 39 of 105; the remaining 28 are unsourced planned entries and 38 are sourced-but-unintegrated. Full scene is **11.74 MB** against the 12 MB limit; initial download remains **0.82 MB** against 3 MB.
+- **Rejected path:** Compressing character bodies/hair/clips reduced the full scene to 6.21 MB, but the seated Vivek pelvis measured **0.521** against the `<= 0.48` test bound, and `engineering_row` exceeded the 5% screenshot diff. Restoring lossless characters while keeping furniture compressed fixes both.
+- **Limits:** The Node gltfpack build cannot compress the nine Kenney nature GLBs (unsupported input) and does not include WebP or BasisU support, so KTX2 remains blocked in this environment. Blender AO/shadow bake remains open.
+- **Verification:** Full Vitest suite 218/218, targeted character plus `engineering_row` visual tests 2/2, `npm run lint`, production build, and `test:budget` all pass after the rollback.

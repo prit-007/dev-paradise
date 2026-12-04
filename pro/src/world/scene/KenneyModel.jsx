@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { useMemo } from 'react';
 import { useLoader } from '@react-three/fiber';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { WorldGLTFLoader } from './gltfLoader';
 import kenney from '../assets/kenney.json';
 
 export const kenneyAsset = (key, group = 'furniture') => {
@@ -19,7 +19,7 @@ export function useKenneyScene(key, group = 'furniture') {
   if (!entry) {
     throw new Error(`missing kenney asset ${key} in ${group}`);
   }
-  const gltf = useLoader(GLTFLoader, entry.url);
+  const gltf = useLoader(WorldGLTFLoader, entry.url);
 
   return { entry, gltf };
 }

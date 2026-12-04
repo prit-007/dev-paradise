@@ -156,22 +156,28 @@ function BoxProp({ item, band = 'day' }) {
     material.current.emissiveIntensity = accent.intensity;
   });
 
-  const handleItemClick =
+  const opensContact =
     item.id === 'entrance_counter' ||
     item.id === 'entrance_sign' ||
-    item.id === 'entrance_counter_top'
-      ? (event) => {
-          event.stopPropagation();
-          updateScene({ activeModal: 'contact', selectedCharacter: null, hoveredCharacter: null });
-        }
-      : item.id === 'communications_board' ||
-        item.id === 'communications_screen' ||
-        item.id === 'cofounder_monitor_wall'
-      ? (event) => {
-          event.stopPropagation();
-          updateScene({ activeModal: 'projects', selectedCharacter: null, hoveredCharacter: null });
-        }
-      : undefined;
+    item.id === 'entrance_counter_top' ||
+    item.id === 'entrance_radio';
+  const opensProjects =
+    item.id === 'communications_board' ||
+    item.id === 'communications_screen' ||
+    item.id === 'cofounder_monitor_wall' ||
+    item.id === 'entrance_projector';
+
+  const handleItemClick = opensContact
+    ? (event) => {
+        event.stopPropagation();
+        updateScene({ activeModal: 'contact', selectedCharacter: null, hoveredCharacter: null });
+      }
+    : opensProjects
+    ? (event) => {
+        event.stopPropagation();
+        updateScene({ activeModal: 'projects', selectedCharacter: null, hoveredCharacter: null });
+      }
+    : undefined;
 
   const isDisplayScreen =
     item.type === 'stage_screen' || item.type === 'monitor_wall' || item.type === 'laptop';
