@@ -45,7 +45,10 @@
     "assets:compress": "node scripts/compress-assets.mjs",
     "assets:characters": "node scripts/build-character-assets.mjs",
     "assets:scene": "node scripts/build-scene-assets.mjs",
-    "assets:build": "npm run assets:characters && npm run assets:scene && npm run assets:compress && npm run assets:process"
+    "assets:build": "npm run assets:characters && npm run assets:scene && npm run assets:compress && npm run assets:process",
+    "build:pages": "vite build --base=/dev-paradise/",
+    "test:production": "npm run build:pages && npm run test:budget && playwright test --config=playwright.production.config.ts",
+    "preview:pages": "node scripts/preview-pages.mjs"
   },
   "eslintConfig": {
     "extends": [

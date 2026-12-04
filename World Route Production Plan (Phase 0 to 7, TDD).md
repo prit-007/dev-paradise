@@ -5,9 +5,9 @@ Nov 30, 2026 · @Developer's Paradise Team
 > **Implementation audit, Dec 4, 2026.** This plan was re-checked against the
 > codebase in `pro/src/world/`, `pro/tests/`, `pro/scripts/`, and
 > `docs/world/DECISIONS.md`. Phases 0 to 2 are complete. Phases 3 to 5 are
-> implemented and covered by tests; Phase 5 test gaps are closed, Phase 4 still
-> needs its no-sync long-run assertion, and all three need owner walkthroughs.
-> Phase 6 is now the largest real gap: tiers, fallbacks,
+> implemented and covered by tests; the Phase 4 no-sync simulation and Phase 5
+> test gaps are closed, and all three still need owner walkthroughs. Phase 6 is
+> now the largest real gap: tiers, fallbacks,
 > and load order shipped. The asset pipeline now measures every sourced asset,
 > records triangles/textures, and compresses furniture geometry with Meshopt.
 > Character and animation compression was evaluated and rejected because it
@@ -28,25 +28,26 @@ Nov 30, 2026 · @Developer's Paradise Team
 > | 1 Assets and manifest | Complete (signed off) | 98 committed entries, `ATTRIBUTION.md`, `ANIMATION_AUDIT.md`, `DECISIONS.md` Phase 1 sign-off; commits `6e15600`/`f21f723` add `AUD-004`–`AUD-010` (105 in manifest) as v1.1 |
 > | 2 Scene shell, zones, camera | Complete through R2 | 11 zones, 7 stations, camera path, 13 visual baselines, R2 revision tests |
 > | 3 Characters | Implemented; owner review pending | `Character.jsx`, `roster.js`, state machine, procedural fallbacks, activity registry, bubbles, character scene test |
-> | 4 Liveliness and time | Implemented; owner review pending | `AmbientLayer.jsx`, `scheduler.js` 10,000-tick simulation, `walkways.js`, `timeOfDay.js`, `useDayCycle.js`; no-sync long-run test and 5-minute owner recording pending |
+> | 4 Liveliness and time | Implemented; owner review pending | `AmbientLayer.jsx`, `scheduler.js` 10,000-tick simulation and no-sync assertion, `walkways.js`, `timeOfDay.js`, `useDayCycle.js`; 5-minute owner recording pending |
 > | 5 Interaction, UI, a11y | Implemented; owner review pending | `NameCard`, `ProfilePrompt`, `AccessibleRoster`, `ProjectShowcase`, `ContactModal`, `ScrollHint`, reset/mood/pause/static controls, and axe test exist. Scene-prop contact/project clicks, character hover/drawer, seven direct roster links, tab order, and reduced-motion tests pass. Only the owner mouse/keyboard/screen-reader walkthrough remains |
 > | 6 Performance and fallbacks | **Partly done** | Budget constants, bundle/texture/triangle-metadata checks, Meshopt-compressed furniture, perf test, device tiers, tiered postprocessing, static poster, and load-order gating exist. Character/animation compression was rejected after visual/pose regressions; KTX2, Blender bake, unsupported nature compression, and device/memory measurements remain |
-> | 7 Content and launch | Implemented; launch verification pending | `/world/credits`, footer feature flag, team/project data wiring, and credits tests exist. Hard-refresh production check, full production suite, final visual review, and owner launch sign-off pending |
+> | 7 Content and launch | Implemented; local production check passing | `/world/credits`, footer feature flag, team/project data wiring, and credits tests exist. `test:production` passes budget, Pages-style hard refresh, and a11y locally; deployed hard refresh, full production suite, final visual review, and owner launch sign-off pending |
 >
 > **Completed on this branch:** Phase 0-2 governance, assets, scene, camera, and
 > visual baselines; Phase 3-5 interaction/a11y implementation and agent-side
 > tests, including scene-prop contact/project overlays, character hover/drawer,
 > direct roster links, tab order, and reduced-motion e2e; Phase 6 manifest
 > measurement, triangle/texture budget enforcement, Meshopt furniture loading,
-> and performance checks; Phase 7 credits/footer/data wiring and test coverage.
+> and performance checks; Phase 7 credits/footer/data wiring, test coverage, and
+> a repeatable Pages-style production build check.
 >
 > **Unimplemented or blocked:** owner-only Phase 3 character/palette review,
 > 60-second motion clip, and fallback-motion acceptance; Phase 4 five-minute
-> liveliness recording and the no-sync 10,000-tick assertion; Phase 5
-> mouse/keyboard/screen-reader walkthrough; Phase 6 KTX2, Blender AO bake,
-> device/memory measurements, and owner performance sign-off; Phase 7 deployed
-> hard-refresh verification, production accessibility/visual review, final
-> known-issues review, footer flag, and launch sign-off. Asset gaps: 28 planned
+> liveliness recording; Phase 5 mouse/keyboard/screen-reader walkthrough;
+> Phase 6 KTX2, Blender AO bake, device/memory measurements, and owner
+> performance sign-off; Phase 7 deployed hard-refresh verification, full
+> production-suite and final visual review, footer flag, and launch sign-off.
+> Asset gaps: 28 planned
 > entries are unsourced, 38 sourced entries are not integrated, nine Kenney
 > nature GLBs are unsupported by Node gltfpack, and character/animation Meshopt
 > compression is rejected pending a visual-safe alternative.
@@ -594,7 +595,7 @@ Phase 4 makes the office feel alive at all times. Ambient loops run continuously
 - [x] Red: a Saturday or Sunday in IST returns the weekend rule even at 14:00. Asserted in `timeOfDay.test.ts`.
 - [x] Red: the date rule uses IST when the machine clock is set to UTC (test both). `timeOfDay.test.ts`.
 - [x] Red: the scheduler never allows more than three simultaneous walkers. `scheduler.test.ts`.
-- [ ] Red: no two identical loops share a start frame in a 10,000-tick simulation. Not yet simulated; per-character phase offsets exist but are not asserted over a long run.
+- [x] Red: no two identical loops share a start frame in a 10,000-tick simulation. `scheduler.test.ts` runs 10,000 ticks across multi-clip characters and rejects duplicate clips in the same tick.
 - [x] Red: a seeded run produces the same break sequence every time. `scheduler.test.ts`.
 - [x] Red: every waypoint path starts and ends on a valid anchor from `stations.ts` or `zones.ts`. `scheduler.test.ts`.
 - [x] Red: a break always returns the character to their home station (no stranded characters after 1,000 simulated ticks). Asserted in the `10,000-tick` simulation in `scheduler.test.ts`.
@@ -832,8 +833,8 @@ Phase 7 connects the scene to real content, publishes the attribution page, and 
 - [x] Build the credits page from the manifest; include author, license, and source link per asset. `WorldCreditsPage.jsx` at `/world/credits`.
 - [x] Check that every CC-BY asset appears in credits; check that CC0 assets are listed for transparency. `world.phase7.spec.ts`.
 - [x] Add the footer link behind a feature flag; default off. `featureFlags.js` + `Footer.jsx`.
-- [ ] Confirm static hosting serves `/world` on a hard refresh (add the SPA fallback if needed, and test it). `/world` is covered by `404.html` + `PathHandler`; `/world/credits` exists but remains unverified on the deployed site.
-- [ ] Run the full test suite, the budget check, and the accessibility check on the production build.
+- [x] Confirm static hosting serves `/world` on a hard refresh. `test:production` serves the Pages-base build through `preview-pages.mjs`, which returns `404.html` and exercises the `404.html` + `PathHandler` fallback. The deployed-site check remains a release step.
+- [ ] Run the full test suite on the production build. The budget check and `/world` accessibility check now run in `test:production`; the full cross-browser suite still runs against the dev server.
 - [ ] Run a final visual review of the establishing view and each station framing against the approved baseline.
 - [ ] Owner performs a full walkthrough on desktop and mobile and signs off the launch in DECISIONS.md.
 - [ ] Turn on the footer flag only after sign-off.
@@ -841,11 +842,11 @@ Phase 7 connects the scene to real content, publishes the attribution page, and 
 ### TDD (write first)
 
 - [x] Red: every character's slug resolves to an existing team profile route. `phase7.test.ts`.
-- [ ] Red: name card text matches the team data for all seven members (snapshot against the data file).
+- [x] Red: name card text matches the team data for all seven members. `WorldInteractions.test.tsx` renders the card for every `teamMembers` entry and asserts name, title, and specialty.
 - [x] Red: the credits page lists every manifest asset and none that is missing its license. `phase7.test.ts` & `world.phase7.spec.ts`.
 - [x] Red: the footer link is absent when the flag is off and present when on. `phase7.test.ts` & `world.phase7.spec.ts`.
-- [ ] Red: a hard refresh on `/world/credits` returns the credits page, not a 404.
-- [ ] Red: the production build passes the budget check and the accessibility check.
+- [x] Red: a hard refresh on `/world/credits` returns the credits page, not a 404. `tests/production/world.production.spec.ts` covers direct load and reload on the Pages-base build.
+- [x] Red: the production build passes the budget check and the accessibility check. `npm run test:production` runs both.
 - [ ] Red (regression): the existing routes still pass their full test suite.
 - [ ] Red (visual): the production establishing view matches the approved baseline.
 - [ ] Green each test, then refactor any duplicated data into the shared module. Implementation complete; the open checks above remain.
@@ -856,7 +857,7 @@ Phase 7 connects the scene to real content, publishes the attribution page, and 
 - [ ] `/world` and `/world/credits` work on a hard refresh on the deployed site.
 - [x] Existing site tests and pages unchanged; no regressions in the router. The Phase 0 harness repairs and the current suite keep the existing routes green.
 - [ ] Owner sign-off recorded; footer flag turned on only after sign-off.
-- [ ] Known issues list reviewed; each has an owner and a next step.
+- [x] Known issues list reviewed; each has an owner and a next step. Recorded in `docs/world/DECISIONS.md` under the Dec 4 Phase 7 verification entry.
 
 ### Skills to load
 
