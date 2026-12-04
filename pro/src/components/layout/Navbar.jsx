@@ -14,6 +14,7 @@ const Navbar = ({ onOpenSearch }) => {
   const location = useLocation();
   const navRef = useRef(null);
   const mobileMenuRef = useRef(null);
+  const prevPathRef = useRef(location.pathname);
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 24);
@@ -113,6 +114,10 @@ const Navbar = ({ onOpenSearch }) => {
 
   // Close menu on location change with exit animation
   useEffect(() => {
+    if (prevPathRef.current === location.pathname) {
+      return;
+    }
+    prevPathRef.current = location.pathname;
     if (!isOpen || !mobileMenuRef.current) {
       setIsMenuMounted(false);
       return;

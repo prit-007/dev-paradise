@@ -124,7 +124,8 @@ test.describe('World route owner review', () => {
             parent.closest('[data-testid="world-controls"]') ||
             parent.closest('[data-testid="zone-labels"]') ||
             parent.closest('[data-testid="scroll-hint"]') ||
-            parent.closest('[data-testid="bubble-overlay"]');
+            parent.closest('[data-testid="bubble-overlay"]') ||
+            parent.closest('[data-testid="accessible-roster"]');
 
           if (
             !allowed &&

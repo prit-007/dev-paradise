@@ -211,11 +211,14 @@ export default function WorldCanvas() {
 
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={capabilities.dpr}
       orthographic
-      shadows
+      shadows={capabilities.shadows}
       camera={{ position: [18, 24, 18], zoom: 0.72, near: 0.1, far: 900 }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      gl={{
+        antialias: deviceTier !== 'low',
+        powerPreference: deviceTier === 'low' ? 'low-power' : 'high-performance',
+      }}
     >
       <SceneHandle />
       <DayFog params={params} />

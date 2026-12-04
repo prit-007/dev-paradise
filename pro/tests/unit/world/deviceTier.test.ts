@@ -43,6 +43,10 @@ describe('Phase 6 device tiers and budgets', () => {
     expect(tierCapabilities('high', false).characterLimit).toBe(
       PERFORMANCE_BUDGETS.desktopCharacterLimit
     );
+    expect(tierCapabilities('high', false).dpr).toEqual([1, 2]);
+    expect(tierCapabilities('high', false).shadows).toBe(true);
+    expect(tierCapabilities('low', false).dpr).toEqual([1, 1]);
+    expect(tierCapabilities('low', false).shadows).toBe(false);
     expect(tierCapabilities('medium', true).characterLimit).toBe(
       PERFORMANCE_BUDGETS.mobileCharacterLimit
     );

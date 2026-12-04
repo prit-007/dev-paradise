@@ -773,12 +773,13 @@ export default function Character({ station }) {
     const carryingCup = coffeeCarryRef.current > 0;
     const baseWalkClip = character.body === 'female' ? 'Walk_Formal_Loop' : 'Walk_Loop';
     const walkClip = carryingCup && actions.Walk_Carry_Loop ? 'Walk_Carry_Loop' : baseWalkClip;
-    const baseStateClip =
-      currentState === 'work_sit'
-        ? 'Sitting_Idle_Loop'
-        : pickedClip && actions[pickedClip] && !pickedClip.startsWith('Walk_')
-        ? pickedClip
-        : character.loops[currentState] ?? Object.values(character.loops)[0];
+    const baseStateClip = currentState.endsWith('_sit')
+      ? currentState === 'idle_sit' && actions.Sitting_Talking_Loop
+        ? 'Sitting_Talking_Loop'
+        : 'Sitting_Idle_Loop'
+      : pickedClip && actions[pickedClip] && !pickedClip.startsWith('Walk_')
+      ? pickedClip
+      : character.loops[currentState] ?? Object.values(character.loops)[0];
 
     let dwellClip = 'Idle_Talking_Loop';
     if (dwelling) {

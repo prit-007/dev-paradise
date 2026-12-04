@@ -20,4 +20,16 @@ test.describe('Phase 7 credits page and footer feature flag', () => {
     await page.goto('/?path=%2Fworld%2Fcredits');
     await expect(page.getByTestId('world-credits-page')).toBeVisible();
   });
+
+  test('keeps mobile hamburger menu open after toggling', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const menuBtn = page.getByRole('button', { name: 'Open main menu' });
+    await menuBtn.click();
+    const mobileNav = page.getByRole('navigation', { name: 'Mobile Navigation' });
+    await expect(mobileNav).toBeVisible();
+    await page.waitForTimeout(450);
+    await expect(mobileNav).toBeVisible();
+    await expect(mobileNav.getByRole('link', { name: '3D Office' })).toBeVisible();
+  });
 });

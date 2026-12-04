@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { isTierId, selectDeviceTier } from '../data/deviceTier';
+import { detectInitialTier, isTierId, selectDeviceTier } from '../data/deviceTier';
 import { updateScene } from '../ui/sceneStore';
 
 const SAMPLE_LIMIT = 240;
@@ -11,11 +11,10 @@ export function useFrameTimeProbe(tierOverride = null) {
     }
 
     const isMobile = window.innerWidth < 768;
-    updateScene({ isMobile });
-
-    if (isTierId(tierOverride)) {
-      updateScene({ deviceTier: tierOverride });
-    }
+    updateScene({
+      isMobile,
+      deviceTier: isTierId(tierOverride) ? tierOverride : detectInitialTier({ isMobile }),
+    });
 
     const samples = [];
     let previous = performance.now();
