@@ -12,14 +12,15 @@ Nov 30, 2026 · @Developer's Paradise Team
 > production-build and launch verification. Checkbox state below now reflects
 > what is on disk, not what was true when the plan was written.
 >
-> The working tree also contains uncommitted v1.1 opt-in audio work
-> (`src/world/audio/`, `AUD-004` to `AUD-010`, and a mute toggle). It is not
-> counted as v1 completion, and the v1 plan still ships without audio.
+> The branch also carries v1.1 opt-in audio work (`src/world/audio/`,
+> `AUD-004` to `AUD-010`, and a mute toggle) in commits `6e15600` and
+> `f21f723`. It is kept separate from v1 completion, and the v1 plan still
+> ships without audio.
 >
 > | Phase | Status | Evidence |
 > | --- | --- | --- |
 > | 0 Governance and harness | Complete | `npm test` layers wired, CI runs them, `/world` lazy route, component route test |
-> | 1 Assets and manifest | Complete (signed off) | 98 committed entries, `ATTRIBUTION.md`, `ANIMATION_AUDIT.md`, `DECISIONS.md` Phase 1 sign-off; uncommitted v1.1 audio raises the working tree to 105 |
+> | 1 Assets and manifest | Complete (signed off) | 98 committed entries, `ATTRIBUTION.md`, `ANIMATION_AUDIT.md`, `DECISIONS.md` Phase 1 sign-off; commits `6e15600`/`f21f723` add `AUD-004`–`AUD-010` (105 in manifest) as v1.1 |
 > | 2 Scene shell, zones, camera | Complete through R2 | 11 zones, 7 stations, camera path, 13 visual baselines, R2 revision tests |
 > | 3 Characters | Implemented; owner review pending | `Character.jsx`, `roster.js`, state machine, procedural fallbacks, activity registry, bubbles, character scene test |
 > | 4 Liveliness and time | Implemented; owner review pending | `AmbientLayer.jsx`, `scheduler.js` 10,000-tick simulation, `walkways.js`, `timeOfDay.js`, `useDayCycle.js`; no-sync long-run test and 5-minute owner recording pending |
@@ -617,12 +618,12 @@ Phase 5 lets visitors explore. Hover shows who someone is, click opens a quick-p
 > and the communications screen / cofounder monitor wall (projects); the coffee
 > machine and campfire embers have no click handler. The accessible roster uses
 > buttons that open the drawer, not seven direct `/team/:slug` links. Audio and
-> mute stay out of v1; the working tree has an uncommitted v1.1 opt-in toggle.
+> mute stay out of v1; commits `6e15600`/`f21f723` add a v1.1 opt-in audio toggle.
 > The owner walkthrough and seven TDD checks remain open.
 
 - `src/world/ui/NameCard.tsx` — **implemented** as `NameCard.jsx` (hover card showing name, role, and one-line specialty, UI-001).
 - `src/world/ui/ProfilePrompt.tsx` — **implemented** (glassmorphic quick-peek drawer showing role, quote, and top project, with an explicit "View Full Profile →" button to `/team/:slug`, UI-002).
-- `src/world/ui/SceneControls.tsx` — **implemented** as `WorldControls.jsx`: pause, reset camera, mood/time (Live IST, Day, Night), fast-cycle, and static view. Mute is absent from v1 because audio is out of scope; the uncommitted v1.1 work adds an opt-in audio toggle (UI-003).
+- `src/world/ui/SceneControls.tsx` — **implemented** as `WorldControls.jsx`: pause, reset camera, mood/time (Live IST, Day, Night), fast-cycle, and static view. Mute is absent from v1 because audio is out of scope; commits `6e15600`/`f21f723` add a v1.1 opt-in audio toggle (UI-003).
 - `src/world/ui/StationLabels.tsx` — **partial** as `ZoneLabels.jsx`: hover-only zone labels, not per-station labels (UI-004). The character name card covers the character case.
 - `src/world/ui/ScrollHint.tsx` — **implemented** (intro hint that fades after first scroll, UI-005).
 - `src/world/ui/AccessibleRoster.tsx` — **implemented** as a visually hidden, keyboard-visible list of the seven members plus project and contact buttons. It opens the profile drawer rather than exposing seven direct profile links.
