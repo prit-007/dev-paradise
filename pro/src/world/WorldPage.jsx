@@ -106,6 +106,12 @@ export default function WorldPage() {
               </span>
             </div>
             <Link
+              to="/world/credits"
+              className="pointer-events-auto hidden rounded-full border border-white/10 bg-slate-950/65 px-3.5 py-2 text-xs font-medium text-slate-300 shadow-lg backdrop-blur-md transition-colors duration-200 hover:border-[#3fb8ad]/60 hover:text-[#3fb8ad] sm:inline-flex"
+            >
+              Credits
+            </Link>
+            <Link
               to="/"
               className="pointer-events-auto rounded-full border border-white/10 bg-slate-950/65 px-4 py-2 text-sm font-medium text-slate-200 shadow-lg backdrop-blur-md transition-colors duration-200 hover:border-[#3fb8ad]/60 hover:text-[#3fb8ad]"
             >

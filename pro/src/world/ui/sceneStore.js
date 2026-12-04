@@ -6,6 +6,7 @@ let state = {
   fastCycle: false,
   paused: false,
   audioEnabled: false,
+  cameraZone: 'entrance',
   reducedMotion: false,
   bandOverride: null,
   hoveredCharacter: null,

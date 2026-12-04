@@ -6,28 +6,35 @@ import { AmbientAudioEngine } from './audioEngine';
 import { selectTrackForZoneAndBand } from './audioTracks';
 
 export function useWorldAudio() {
-  const { audioEnabled, paused, bandOverride, virtualNow } = useSceneState();
-  const [activeZone, setActiveZone] = useState('entrance');
+  const { audioEnabled, paused, bandOverride, virtualNow, cameraZone } = useSceneState();
+  const [hoveredZone, setHoveredZone] = useState(null);
+  const [debouncedZone, setDebouncedZone] = useState('entrance');
   const engineRef = useRef(null);
 
   useEffect(
     () =>
       subscribeLabels(({ hovered }) => {
-        if (hovered) {
-          setActiveZone(hovered);
-        }
+        setHoveredZone(hovered || null);
       }),
     []
   );
+
+  useEffect(() => {
+    const targetZone = hoveredZone ?? cameraZone ?? 'entrance';
+    const timer = setTimeout(() => {
+      setDebouncedZone(targetZone);
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [hoveredZone, cameraZone]);
 
   useEffect(() => {
     if (!engineRef.current) {
       engineRef.current = new AmbientAudioEngine();
     }
     const band = bandOverride ?? bandFor(new Date(virtualNow));
-    const track = selectTrackForZoneAndBand(activeZone, band);
+    const track = selectTrackForZoneAndBand(debouncedZone, band);
     engineRef.current.applyTrack(track, { enabled: audioEnabled, paused });
-  }, [audioEnabled, paused, bandOverride, virtualNow, activeZone]);
+  }, [audioEnabled, paused, bandOverride, virtualNow, debouncedZone]);
 
   useEffect(
     () => () => {

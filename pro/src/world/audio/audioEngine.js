@@ -16,6 +16,8 @@ export class AmbientAudioEngine {
     this.oscillators = [];
     this.htmlAudio = null;
     this.currentSrc = null;
+    this.currentTrackId = null;
+    this.currentPreset = null;
     this.enabled = false;
   }
 
@@ -34,6 +36,13 @@ export class AmbientAudioEngine {
     return this.ctx;
   }
 
+  stopAllChannels() {
+    this.stopOscillators();
+    if (this.htmlAudio) {
+      this.htmlAudio.pause();
+    }
+  }
+
   stopOscillators() {
     for (const osc of this.oscillators) {
       try {
@@ -44,6 +53,7 @@ export class AmbientAudioEngine {
       }
     }
     this.oscillators = [];
+    this.currentPreset = null;
   }
 
   startProcedural(preset = 'office_pad') {
@@ -65,6 +75,7 @@ export class AmbientAudioEngine {
       osc.start();
       this.oscillators.push(osc);
     }
+    this.currentPreset = preset;
   }
 
   applyTrack(track, { enabled, paused }) {
@@ -72,13 +83,15 @@ export class AmbientAudioEngine {
 
     if (!this.enabled) {
       if (this.masterGain && this.ctx) {
-        this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.15);
+        this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
       }
-      if (this.htmlAudio) {
-        this.htmlAudio.pause();
-      }
+      this.stopAllChannels();
+      this.currentTrackId = null;
       return;
     }
+
+    const nextId = track?.id ?? 'AUD-001';
+    const nextPreset = track?.proceduralPreset ?? 'office_pad';
 
     if (track?.src && track?.approved) {
       this.stopOscillators();
@@ -92,6 +105,7 @@ export class AmbientAudioEngine {
       }
       this.htmlAudio.volume = track.effectiveVolume ?? 0.15;
       this.htmlAudio.play().catch(() => {});
+      this.currentTrackId = nextId;
       return;
     }
 
@@ -101,23 +115,27 @@ export class AmbientAudioEngine {
 
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) {
+      this.currentTrackId = nextId;
+      this.currentPreset = nextPreset;
       return;
     }
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
-    if (this.oscillators.length === 0) {
-      this.startProcedural(track?.proceduralPreset);
+
+    if (this.currentTrackId !== nextId || this.currentPreset !== nextPreset || this.oscillators.length === 0) {
+      this.startProcedural(nextPreset);
     }
+
+    this.currentTrackId = nextId;
     this.masterGain.gain.setTargetAtTime(track?.effectiveVolume ?? 0.12, ctx.currentTime, 0.25);
   }
 
   dispose() {
-    this.stopOscillators();
-    if (this.htmlAudio) {
-      this.htmlAudio.pause();
-      this.htmlAudio = null;
-    }
+    this.stopAllChannels();
+    this.htmlAudio = null;
+    this.currentSrc = null;
+    this.currentTrackId = null;
     if (this.ctx) {
       this.ctx.close().catch(() => {});
       this.ctx = null;

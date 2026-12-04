@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { sampleCameraPath } from './cameraPath';
 import { stations } from '../data/stations';
-import { useSceneState } from '../ui/sceneStore';
+import { updateScene, useSceneState } from '../ui/sceneStore';
 
 export const DRIFT_AMPLITUDE = (2 * Math.PI) / 180;
 export const DRIFT_PERIOD = 60;
@@ -12,6 +12,7 @@ export default function CameraRig({ progressRef, driftEnabled = true }) {
   const { camera, size, gl } = useThree();
   const { selectedCharacter, reducedMotion } = useSceneState();
   const focusAlphaRef = useRef(0);
+  const lastZoneRef = useRef(null);
 
   useFrame((state, delta) => {
     const sample = sampleCameraPath(progressRef.current);
@@ -62,6 +63,11 @@ export default function CameraRig({ progressRef, driftEnabled = true }) {
     camera.zoom = zoom;
     camera.updateProjectionMatrix();
     camera.lookAt(lookX, lookY, lookZ);
+
+    if (sample.zoneId && sample.zoneId !== lastZoneRef.current) {
+      lastZoneRef.current = sample.zoneId;
+      updateScene({ cameraZone: sample.zoneId === 'establishing' ? 'entrance' : sample.zoneId });
+    }
 
     if (typeof window !== 'undefined' && window.__world) {
       window.__world.render = {

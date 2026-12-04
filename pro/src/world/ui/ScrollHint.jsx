@@ -29,7 +29,7 @@ export default function ScrollHint() {
   return (
     <div
       data-testid="scroll-hint"
-      className="pointer-events-none fixed bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-full border border-white/15 bg-slate-950/75 px-4 py-1.5 text-[11px] font-medium tracking-wide text-slate-200 shadow-lg backdrop-blur-md transition-opacity duration-500"
+      className="pointer-events-none fixed bottom-20 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/15 bg-slate-950/75 px-4 py-1.5 text-[11px] font-medium tracking-wide text-slate-200 shadow-lg backdrop-blur-md transition-opacity duration-500 sm:bottom-6"
     >
       Scroll to tour the office · Click anyone for details
     </div>

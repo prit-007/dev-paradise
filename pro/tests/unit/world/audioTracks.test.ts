@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AUDIO_TRACKS, selectTrackForZoneAndBand } from '../../../src/world/audio/audioTracks';
+import { AmbientAudioEngine } from '../../../src/world/audio/audioEngine';
 import { getSceneState } from '../../../src/world/ui/sceneStore';
 import { ZONE_IDS } from '../../../src/world/data/zones';
 import { TIME_BANDS } from '../../../src/world/data/timeOfDay';
@@ -27,5 +28,24 @@ describe('v1.1 opt-in world audio catalog', () => {
         expect(track.attribution).toBeTruthy();
       }
     }
+  });
+
+  it('switches zone tracks cleanly on a single channel without mixups or collisions', () => {
+    const engine = new AmbientAudioEngine();
+    const entranceTrack = selectTrackForZoneAndBand('entrance', 'day');
+    const campfireTrack = selectTrackForZoneAndBand('campfire_lounge', 'evening');
+
+    engine.applyTrack(entranceTrack, { enabled: true, paused: false });
+    expect(engine.currentTrackId).toBe(entranceTrack.id);
+    expect(engine.currentPreset).toBe(entranceTrack.proceduralPreset);
+
+    engine.applyTrack(campfireTrack, { enabled: true, paused: false });
+    expect(engine.currentTrackId).toBe(campfireTrack.id);
+    expect(engine.currentPreset).toBe(campfireTrack.proceduralPreset);
+
+    engine.applyTrack(campfireTrack, { enabled: true, paused: true });
+    expect(engine.currentTrackId).toBeNull();
+    expect(engine.enabled).toBe(false);
+    engine.dispose();
   });
 });

@@ -29,7 +29,7 @@ export default function WorldControls() {
   };
 
   const resetCamera = () => {
-    updateScene({ selectedCharacter: null, activeModal: null });
+    updateScene({ selectedCharacter: null, hoveredCharacter: null, activeModal: null });
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
   };
 
@@ -41,6 +41,7 @@ export default function WorldControls() {
       {webglAvailable ? (
         <button
           type="button"
+          title={staticView ? 'Switch to 3D scene' : 'Switch to static view'}
           aria-label={staticView ? 'Switch to 3D scene' : 'Switch to static view'}
           aria-pressed={staticView}
           data-testid="toggle-static-view"
@@ -54,6 +55,7 @@ export default function WorldControls() {
       ) : null}
       <button
         type="button"
+        title={`Mood and time: ${MOOD_LABELS[String(bandOverride)]}`}
         aria-label={`Mood and time: ${MOOD_LABELS[String(bandOverride)]}`}
         data-testid="toggle-mood"
         onClick={cycleMood}
@@ -65,6 +67,7 @@ export default function WorldControls() {
       </button>
       <button
         type="button"
+        title="Reset camera view"
         aria-label="Reset camera view"
         data-testid="reset-camera"
         onClick={resetCamera}
@@ -77,6 +80,7 @@ export default function WorldControls() {
       </button>
       <button
         type="button"
+        title={audioEnabled ? 'Mute ambient audio' : 'Enable ambient audio'}
         aria-label={audioEnabled ? 'Mute ambient audio' : 'Enable ambient audio'}
         aria-pressed={audioEnabled}
         data-testid="toggle-audio"
@@ -96,6 +100,7 @@ export default function WorldControls() {
       </button>
       <button
         type="button"
+        title="Speed up the day cycle"
         aria-label="Speed up the day cycle"
         aria-pressed={fastCycle}
         data-testid="toggle-fast-cycle"
@@ -111,6 +116,7 @@ export default function WorldControls() {
       </button>
       <button
         type="button"
+        title={paused ? 'Resume the scene' : 'Pause the scene'}
         aria-label={paused ? 'Resume the scene' : 'Pause the scene'}
         aria-pressed={paused}
         data-testid="toggle-pause"

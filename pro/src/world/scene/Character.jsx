@@ -1061,9 +1061,11 @@ export default function Character({ station }) {
       rotation={[0, baseAngle, 0]}
       onPointerOver={(event) => {
         event.stopPropagation();
+        document.body.style.cursor = 'pointer';
         updateScene({ hoveredCharacter: character.id });
       }}
       onPointerOut={() => {
+        document.body.style.cursor = '';
         updateScene({ hoveredCharacter: null });
       }}
       onClick={handleTap}

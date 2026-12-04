@@ -160,12 +160,12 @@ function BoxProp({ item, band = 'day' }) {
     item.id === 'entrance_counter' || item.id === 'entrance_sign'
       ? (event) => {
           event.stopPropagation();
-          updateScene({ activeModal: 'contact', selectedCharacter: null });
+          updateScene({ activeModal: 'contact', selectedCharacter: null, hoveredCharacter: null });
         }
       : item.id === 'communications_screen' || item.id === 'cofounder_monitor_wall'
       ? (event) => {
           event.stopPropagation();
-          updateScene({ activeModal: 'projects', selectedCharacter: null });
+          updateScene({ activeModal: 'projects', selectedCharacter: null, hoveredCharacter: null });
         }
       : undefined;
 
@@ -182,6 +182,21 @@ function BoxProp({ item, band = 'day' }) {
       castShadow
       receiveShadow
       onClick={handleItemClick}
+      onPointerOver={
+        handleItemClick
+          ? (event) => {
+              event.stopPropagation();
+              document.body.style.cursor = 'pointer';
+            }
+          : undefined
+      }
+      onPointerOut={
+        handleItemClick
+          ? () => {
+              document.body.style.cursor = '';
+            }
+          : undefined
+      }
       name={`prop_${item.id}`}
     >
       <boxGeometry args={item.size} />
