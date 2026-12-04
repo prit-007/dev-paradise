@@ -720,7 +720,7 @@ Phase 6 makes the scene fast enough to ship. It sets budgets, compresses assets,
 
 ### Implementation checklist
 
-- [ ] Process every manifest asset: compress, record triangle count and texture size in the manifest. **Not done:** all 98 manifest entries still have `triangles: null`, `texture_px: null`, and `files.processed: null`. There is no `assets/processed/` folder; `build-character-assets.mjs` and `build-scene-assets.mjs` copy/derive usable glTF/GLB into `public/assets/` but do not Draco/Meshopt/KTX2 compress or measure.
+- [ ] Process every manifest asset: compress, record triangle count and texture size in the manifest. **Not done:** all 105 manifest entries have `triangles: null` and `files.processed: null`, and 101 are still missing `texture_px`. There is no `assets/processed/` folder; `build-character-assets.mjs` and `build-scene-assets.mjs` copy/derive usable glTF/GLB into `public/assets/` but do not Draco/Meshopt/KTX2 compress or measure.
 - [ ] Bake ambient occlusion and soft static shadows in Blender into the environment textures, and record the bake settings per asset in the manifest. Phase 2 has a generated contact-shadow/AO floor preview only; there is no Blender bake.
 - [ ] Convert textures to KTX2; confirm they load on the target browsers.
 - [x] Use instancing for chairs, monitors, plants, and repeated rail pieces.
