@@ -1,21 +1,21 @@
 export const AUDIO_TRACKS = {
   'AUD-001': {
     id: 'AUD-001',
-    title: 'Ambient room tone',
+    title: 'Sunny Studio Breeze',
     author: 'Prit V Vasani',
     license: 'MIT',
     src: null,
-    proceduralPreset: 'office_pad',
-    volume: 0.14,
+    proceduralPreset: 'cheerful_studio',
+    volume: 0.16,
     approved: true,
   },
   'AUD-002': {
     id: 'AUD-002',
-    title: 'Campfire crackle',
+    title: 'Campfire Acoustic Jam',
     author: 'Prit V Vasani',
     license: 'MIT',
     src: null,
-    proceduralPreset: 'campfire_warm',
+    proceduralPreset: 'campfire_jam',
     volume: 0.2,
     approved: true,
   },
@@ -26,7 +26,7 @@ export const AUDIO_TRACKS = {
     license: 'CC-BY-4.0',
     attribution: '"Carefree" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0.',
     src: null,
-    proceduralPreset: 'morning_breeze',
+    proceduralPreset: 'morning_cheer',
     volume: 0.18,
     approved: true,
   },
@@ -36,8 +36,8 @@ export const AUDIO_TRACKS = {
     author: 'TAD',
     license: 'CC0-1.0',
     src: null,
-    proceduralPreset: 'focus_lofi',
-    volume: 0.12,
+    proceduralPreset: 'coding_groove',
+    volume: 0.14,
     approved: true,
   },
   'AUD-006': {
@@ -46,7 +46,7 @@ export const AUDIO_TRACKS = {
     author: 'Erik Satie (Musopen PD)',
     license: 'CC0-1.0',
     src: null,
-    proceduralPreset: 'creative_piano',
+    proceduralPreset: 'creative_bounce',
     volume: 0.16,
     approved: true,
   },
@@ -56,7 +56,7 @@ export const AUDIO_TRACKS = {
     author: 'Claude Debussy (Musopen PD)',
     license: 'CC0-1.0',
     src: null,
-    proceduralPreset: 'research_calm',
+    proceduralPreset: 'research_bright',
     volume: 0.15,
     approved: true,
   },
@@ -67,7 +67,7 @@ export const AUDIO_TRACKS = {
     license: 'CC-BY-4.0',
     attribution: '"Clean Soul" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0.',
     src: null,
-    proceduralPreset: 'pantry_warm',
+    proceduralPreset: 'coffee_bossa',
     volume: 0.18,
     approved: true,
   },
@@ -77,8 +77,8 @@ export const AUDIO_TRACKS = {
     author: 'OpenGameArt CC0',
     license: 'CC0-1.0',
     src: null,
-    proceduralPreset: 'campfire_warm',
-    volume: 0.22,
+    proceduralPreset: 'campfire_jam',
+    volume: 0.21,
     approved: true,
   },
   'AUD-010': {
@@ -88,10 +88,31 @@ export const AUDIO_TRACKS = {
     license: 'CC-BY-4.0',
     attribution: '"Ambient Meditation Guitar" by Geoff-Bremner (Freesound), licensed under CC BY.',
     src: null,
-    proceduralPreset: 'night_quiet',
+    proceduralPreset: 'night_chill',
     volume: 0.16,
     approved: true,
   },
+};
+
+const ACTIVITY_TO_TRACK = {
+  type_keyboard: 'AUD-005',
+  check_server: 'AUD-005',
+  sketch_tablet: 'AUD-006',
+  read_research: 'AUD-007',
+  inspect_flask: 'AUD-007',
+  pour_coffee: 'AUD-008',
+  drink_coffee: 'AUD-008',
+  walk_carry_mug: 'AUD-004',
+  present_stage: 'AUD-004',
+  point_board: 'AUD-001',
+  phone_talk: 'AUD-001',
+  think_idle: 'AUD-001',
+  guitar_strum: 'AUD-009',
+  flute_play: 'AUD-009',
+  hand_drum: 'AUD-009',
+  phone_photo: 'AUD-009',
+  campfire_clap: 'AUD-002',
+  campfire_celebrate: 'AUD-002',
 };
 
 const ZONE_TO_TRACK = {
@@ -104,32 +125,34 @@ const ZONE_TO_TRACK = {
   communications_desk: 'AUD-001',
   cofounder_station: 'AUD-001',
   pantry: 'AUD-008',
-  circulation: 'AUD-001',
+  circulation: 'AUD-004',
   campfire_lounge: 'AUD-009',
 };
 
 const BAND_GAIN_MULTIPLIER = {
-  morning: 0.9,
-  day: 0.85,
+  morning: 0.95,
+  day: 0.9,
   evening: 1.0,
-  night: 0.65,
+  night: 0.7,
   weekend: 0.95,
 };
 
-export function selectTrackForZoneAndBand(zone = 'entrance', band = 'day') {
-  let trackId = ZONE_TO_TRACK[zone] ?? 'AUD-001';
+export function selectTrackForActivity(activityId = null, zone = 'entrance', band = 'day') {
+  let trackId = (activityId && ACTIVITY_TO_TRACK[activityId]) ?? ZONE_TO_TRACK[zone] ?? 'AUD-001';
 
-  if (band === 'night' && zone === 'campfire_lounge') {
+  if (band === 'night' && (zone === 'campfire_lounge' || activityId?.startsWith('campfire_'))) {
     trackId = 'AUD-010';
-  } else if ((band === 'evening' || band === 'weekend') && zone === 'circulation') {
-    trackId = 'AUD-009';
   }
 
   const track = AUDIO_TRACKS[trackId] ?? AUDIO_TRACKS['AUD-001'];
-  const gainScale = BAND_GAIN_MULTIPLIER[band] ?? 0.85;
+  const gainScale = BAND_GAIN_MULTIPLIER[band] ?? 0.9;
 
   return {
     ...track,
     effectiveVolume: Number((track.volume * gainScale).toFixed(3)),
   };
+}
+
+export function selectTrackForZoneAndBand(zone = 'entrance', band = 'day') {
+  return selectTrackForActivity(null, zone, band);
 }

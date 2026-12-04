@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { AUDIO_TRACKS, selectTrackForZoneAndBand } from '../../../src/world/audio/audioTracks';
+import {
+  AUDIO_TRACKS,
+  selectTrackForActivity,
+  selectTrackForZoneAndBand,
+} from '../../../src/world/audio/audioTracks';
 import { AmbientAudioEngine } from '../../../src/world/audio/audioEngine';
 import { getSceneState } from '../../../src/world/ui/sceneStore';
 import { ZONE_IDS } from '../../../src/world/data/zones';
@@ -47,5 +51,15 @@ describe('v1.1 opt-in world audio catalog', () => {
     expect(engine.currentTrackId).toBeNull();
     expect(engine.enabled).toBe(false);
     engine.dispose();
+  });
+
+  it('changes cheerful music according to active character activity', () => {
+    const coding = selectTrackForActivity('type_keyboard', 'engineering_row', 'day');
+    const coffee = selectTrackForActivity('pour_coffee', 'pantry', 'morning');
+    const campfire = selectTrackForActivity('guitar_strum', 'campfire_lounge', 'evening');
+
+    expect(coding.proceduralPreset).toBe('coding_groove');
+    expect(coffee.proceduralPreset).toBe('coffee_bossa');
+    expect(campfire.proceduralPreset).toBe('campfire_jam');
   });
 });

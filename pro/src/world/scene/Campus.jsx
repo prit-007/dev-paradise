@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BackSide, BufferAttribute, BufferGeometry, Color, DoubleSide, Object3D, Vector3 } from 'three';
 import KenneyModel from './KenneyModel';
+import CampusLife from './CampusLife';
 import {
   BRIDGE,
   CAMPFIRE,
@@ -214,6 +215,7 @@ function Pond() {
 }
 
 function PondEdge() {
+  const stonesRef = useRef(null);
   const stones = useMemo(() => {
     const ring = [];
     for (let index = 0; index < POND_EDGE.stones; index += 1) {
@@ -232,23 +234,30 @@ function PondEdge() {
     return ring;
   }, []);
 
+  useLayoutEffect(() => {
+    if (!stonesRef.current) return;
+    const dummy = new Object3D();
+    stones.forEach((stone, idx) => {
+      dummy.position.set(stone.position[0], stone.position[1], stone.position[2]);
+      dummy.rotation.set(0, stone.rotation, 0);
+      dummy.scale.setScalar(stone.scale);
+      dummy.updateMatrix();
+      stonesRef.current.setMatrixAt(idx, dummy.matrix);
+    });
+    stonesRef.current.instanceMatrix.needsUpdate = true;
+  }, [stones]);
+
   return (
-    <group name="pond_edge">
-      {stones.map((stone) => (
-        <mesh
-          key={stone.id}
-          position={stone.position}
-          rotation={[0, stone.rotation, 0]}
-          scale={stone.scale}
-          castShadow
-          receiveShadow
-          name={stone.id}
-        >
-          <dodecahedronGeometry args={[0.42, 0]} />
-          <meshStandardMaterial color={NEUTRAL_COLORS.stone} roughness={0.96} />
-        </mesh>
-      ))}
-    </group>
+    <instancedMesh
+      ref={stonesRef}
+      args={[null, null, stones.length]}
+      castShadow
+      receiveShadow
+      name="pond_edge"
+    >
+      <dodecahedronGeometry args={[0.42, 0]} />
+      <meshStandardMaterial color={NEUTRAL_COLORS.stone} roughness={0.96} />
+    </instancedMesh>
   );
 }
 
@@ -1107,6 +1116,7 @@ export default function Campus({ day = null }) {
       <Deck textures={textures} day={day} />
       <DeckRailing />
       <PondEdge />
+      <CampusLife />
     </group>
   );
 }

@@ -761,12 +761,22 @@ export default function Character({ station }) {
     const activeZone = dwelling ? machine.path?.targetZone ?? station.zone : station.zone;
     const activityKey = `${currentState}:${dwelling ? activeZone : station.zone}`;
     if (activityRef.current.key !== activityKey) {
+      const picked = sharedActivityAssigner.pick(character.id, activeZone, {
+        frameId: Math.floor(state.clock.elapsedTime * 60),
+      });
       activityRef.current = {
         key: activityKey,
-        activity: sharedActivityAssigner.pick(character.id, activeZone, {
-          frameId: Math.floor(state.clock.elapsedTime * 60),
-        }),
+        activity: picked,
       };
+      const sceneNow = getSceneState();
+      if (
+        picked?.id &&
+        (sceneNow.selectedCharacter === character.id ||
+          sceneNow.hoveredCharacter === character.id ||
+          sceneNow.cameraZone === activeZone)
+      ) {
+        updateScene({ activeActivity: picked.id });
+      }
     }
     const pickedClip = activityRef.current.activity?.clip;
 

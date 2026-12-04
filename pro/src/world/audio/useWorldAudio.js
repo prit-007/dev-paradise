@@ -3,12 +3,13 @@ import { bandFor } from '../data/timeOfDay';
 import { subscribeLabels } from '../ui/labelStore';
 import { useSceneState } from '../ui/sceneStore';
 import { AmbientAudioEngine } from './audioEngine';
-import { selectTrackForZoneAndBand } from './audioTracks';
+import { selectTrackForActivity } from './audioTracks';
 
 export function useWorldAudio() {
-  const { audioEnabled, paused, bandOverride, virtualNow, cameraZone } = useSceneState();
+  const { audioEnabled, paused, bandOverride, virtualNow, cameraZone, activeActivity } =
+    useSceneState();
   const [hoveredZone, setHoveredZone] = useState(null);
-  const [debouncedZone, setDebouncedZone] = useState('entrance');
+  const [debouncedKey, setDebouncedKey] = useState({ zone: 'entrance', activity: null });
   const engineRef = useRef(null);
 
   useEffect(
@@ -22,19 +23,19 @@ export function useWorldAudio() {
   useEffect(() => {
     const targetZone = hoveredZone ?? cameraZone ?? 'entrance';
     const timer = setTimeout(() => {
-      setDebouncedZone(targetZone);
+      setDebouncedKey({ zone: targetZone, activity: activeActivity });
     }, 180);
     return () => clearTimeout(timer);
-  }, [hoveredZone, cameraZone]);
+  }, [hoveredZone, cameraZone, activeActivity]);
 
   useEffect(() => {
     if (!engineRef.current) {
       engineRef.current = new AmbientAudioEngine();
     }
     const band = bandOverride ?? bandFor(new Date(virtualNow));
-    const track = selectTrackForZoneAndBand(debouncedZone, band);
+    const track = selectTrackForActivity(debouncedKey.activity, debouncedKey.zone, band);
     engineRef.current.applyTrack(track, { enabled: audioEnabled, paused });
-  }, [audioEnabled, paused, bandOverride, virtualNow, debouncedZone]);
+  }, [audioEnabled, paused, bandOverride, virtualNow, debouncedKey]);
 
   useEffect(
     () => () => {
