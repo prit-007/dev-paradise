@@ -556,7 +556,11 @@ export default function Character({ station }) {
     const nextMachine = createStateMachine({
       initial,
       pathProvider: (from) => {
-        const virtualDate = new Date(getSceneState().virtualNow);
+        const sceneState = getSceneState();
+        if (sceneState.reducedMotion) {
+          return null;
+        }
+        const virtualDate = new Date(sceneState.virtualNow);
         if (meetupFlag || isMeetupActive(virtualDate)) {
           const event = meetupPathFor(character?.id, station, basePos, virtualDate);
           if (event.targetZone === 'campfire_lounge') {
@@ -665,6 +669,7 @@ export default function Character({ station }) {
 
     if (
       meetupId &&
+      !getSceneState().reducedMotion &&
       meetupDoneIdRef.current !== meetupId &&
       prevState !== 'walk' &&
       (meetupFlag || !activeEvent?.who || activeEvent.who.includes(character.id))

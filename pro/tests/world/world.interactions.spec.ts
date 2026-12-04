@@ -8,6 +8,15 @@ test.describe('World route Phase 5 interactions and controls', () => {
     test.setTimeout(180_000);
     await page.goto('/world');
     await waitForScene(page);
+    await page.waitForFunction(
+      () =>
+        Boolean(window.__world?.loadOrder?.includes('ambient')) &&
+        Boolean(
+          (window as never as { __world?: { scene?: { getObjectByName: (n: string) => unknown } } })
+            .__world?.scene?.getObjectByName('prop_communications_board')
+        ),
+      { timeout: 60_000 }
+    );
     await page.getByTestId('world-loading-screen').waitFor({ state: 'detached', timeout: 60_000 }).catch(() => {});
 
     const moodButton = page.getByTestId('toggle-mood');
@@ -85,5 +94,51 @@ test.describe('World route Phase 5 interactions and controls', () => {
     await expect(page).toHaveURL(/\/team\/rajvi-adesara/);
     await page.goBack();
     await expect(page).toHaveURL(/\/world/);
+  });
+
+  test('verifies interactive decor targets, reduced-motion gating, and mobile controls', async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/world');
+    await waitForScene(page);
+    await page.waitForFunction(
+      () =>
+        Boolean(window.__world?.loadOrder?.includes('ambient')) &&
+        Boolean(
+          (window as never as { __world?: { scene?: { getObjectByName: (n: string) => unknown } } })
+            .__world?.scene?.getObjectByName('prop_communications_board')
+        ),
+      { timeout: 60_000 }
+    );
+
+    const check = await page.evaluate(() => {
+      const w = window.__world as {
+        scene?: { getObjectByName: (name: string) => unknown };
+        camera?: { drift?: number };
+      };
+      return {
+        drift: w?.camera?.drift ?? 0,
+        hasBoard: Boolean(w?.scene?.getObjectByName('prop_communications_board')),
+        hasScreen: Boolean(w?.scene?.getObjectByName('prop_communications_screen')),
+        hasCounter: Boolean(w?.scene?.getObjectByName('prop_entrance_counter')),
+        hasCounterTop: Boolean(w?.scene?.getObjectByName('prop_entrance_counter_top')),
+      };
+    });
+
+    expect(check.drift).toBe(0);
+    expect(check.hasBoard).toBe(true);
+    expect(check.hasScreen).toBe(true);
+    expect(check.hasCounter).toBe(true);
+    expect(check.hasCounterTop).toBe(true);
+
+    // Mobile controls: pause and reset work cleanly on 390x844
+    const pauseBtn = page.getByTestId('toggle-pause');
+    await pauseBtn.click();
+    await expect(pauseBtn).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('reset-camera').click();
+    await expect(page.getByTestId('world-controls')).toBeVisible();
   });
 });

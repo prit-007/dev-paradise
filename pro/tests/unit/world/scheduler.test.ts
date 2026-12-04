@@ -16,6 +16,7 @@ import {
   seededRandom,
 } from '@/world/ambient/scheduler';
 import { createStateMachine } from '@/world/characters/stateMachine';
+import { createActivityAssigner } from '@/world/characters/activities';
 import { ACCENT_COLORS } from '@/world/data/palette';
 import { stationById, stations } from '@/world/data/stations';
 import { CAMPFIRE_DECK } from '@/world/data/campus';
@@ -158,6 +159,22 @@ describe('ambient corridor scheduler and team quirks', () => {
       for (const point of path.points) {
         const insideTable = Math.abs(point.x) < 1.85 && Math.abs(point.z) < 0.85;
         expect(insideTable, `${station.id} meetup crosses central table`).toBe(false);
+      }
+    }
+  });
+
+  it('never starts two identical loops on the same frame across a 10,000-tick simulation', () => {
+    let seq = 1;
+    const assigner = createActivityAssigner({ random: () => seededRandom(seq++) });
+    const membersWithMultiClipPools = ['bhargav-bhagiya', 'samarth-mehta', 'rajvi-adesara'];
+
+    for (let tick = 0; tick < 10_000; tick += 1) {
+      const startedClips = new Set<string>();
+      for (const id of membersWithMultiClipPools) {
+        const activity = assigner.pick(id, 'campfire_lounge', { frameId: tick, band: 'evening' });
+        expect(activity).not.toBeNull();
+        expect(startedClips.has(activity!.clip)).toBe(false);
+        startedClips.add(activity!.clip);
       }
     }
   });

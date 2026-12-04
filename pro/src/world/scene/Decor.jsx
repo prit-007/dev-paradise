@@ -157,12 +157,16 @@ function BoxProp({ item, band = 'day' }) {
   });
 
   const handleItemClick =
-    item.id === 'entrance_counter' || item.id === 'entrance_sign'
+    item.id === 'entrance_counter' ||
+    item.id === 'entrance_sign' ||
+    item.id === 'entrance_counter_top'
       ? (event) => {
           event.stopPropagation();
           updateScene({ activeModal: 'contact', selectedCharacter: null, hoveredCharacter: null });
         }
-      : item.id === 'communications_screen' || item.id === 'cofounder_monitor_wall'
+      : item.id === 'communications_board' ||
+        item.id === 'communications_screen' ||
+        item.id === 'cofounder_monitor_wall'
       ? (event) => {
           event.stopPropagation();
           updateScene({ activeModal: 'projects', selectedCharacter: null, hoveredCharacter: null });

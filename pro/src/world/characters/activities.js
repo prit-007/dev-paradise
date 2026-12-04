@@ -199,7 +199,7 @@ export const CHARACTER_ACTIVITY_POOLS = {
   'rajvi-adesara': {
     leadership: ['point_board', 'think_idle', 'phone_talk'],
     pantry: ['pour_coffee', 'drink_coffee'],
-    campfire_lounge: ['campfire_clap', 'campfire_celebrate'],
+    campfire_lounge: ['campfire_clap', 'campfire_celebrate', 'phone_photo'],
   },
   'vivek-khunt': {
     engineering_a: ['type_keyboard'],
@@ -209,7 +209,7 @@ export const CHARACTER_ACTIVITY_POOLS = {
   'bhargav-bhagiya': {
     server: ['type_keyboard', 'check_server'],
     pantry: ['pour_coffee', 'drink_coffee'],
-    campfire_lounge: ['phone_photo', 'campfire_clap'],
+    campfire_lounge: ['phone_photo', 'campfire_clap', 'campfire_celebrate'],
   },
   'meet-parekh': {
     creative: ['sketch_tablet'],
@@ -219,7 +219,7 @@ export const CHARACTER_ACTIVITY_POOLS = {
   'samarth-mehta': {
     communications: ['present_stage', 'phone_talk'],
     pantry: ['pour_coffee', 'drink_coffee'],
-    campfire_lounge: ['guitar_strum', 'campfire_clap'],
+    campfire_lounge: ['guitar_strum', 'campfire_clap', 'campfire_celebrate'],
   },
   'nilay-dhandhukiya': {
     research: ['read_research', 'inspect_flask'],
@@ -262,9 +262,12 @@ export function createActivityAssigner({ random = Math.random } = {}) {
       let candidates = pool.filter((id) => id !== prevId);
       if (candidates.length === 0) candidates = [...pool];
 
-      const nonColliding = candidates.filter(
+      let nonColliding = candidates.filter(
         (id) => !clipsStartedThisFrame.has(ACTIVITIES[id].clip)
       );
+      if (nonColliding.length === 0) {
+        nonColliding = pool.filter((id) => !clipsStartedThisFrame.has(ACTIVITIES[id].clip));
+      }
       if (nonColliding.length > 0) candidates = nonColliding;
 
       const scored = candidates.map((id) => {

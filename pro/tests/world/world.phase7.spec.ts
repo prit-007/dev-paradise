@@ -13,5 +13,11 @@ test.describe('Phase 7 credits page and footer feature flag', () => {
     const credits = page.getByTestId('world-credits-page');
     await expect(credits).toBeVisible();
     await expect(credits.locator('tbody tr')).toHaveCount(manifest.assets.length);
+
+    // Hard refresh and SPA ?path= fallback both resolve /world/credits cleanly
+    await page.reload();
+    await expect(page.getByTestId('world-credits-page')).toBeVisible();
+    await page.goto('/?path=%2Fworld%2Fcredits');
+    await expect(page.getByTestId('world-credits-page')).toBeVisible();
   });
 });
