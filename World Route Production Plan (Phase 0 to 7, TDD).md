@@ -2,30 +2,34 @@
 
 Nov 30, 2026 · @Developer's Paradise Team
 
-> **Implementation audit, Dec 2, 2026.** This plan was re-checked against the
+> **Implementation audit, Dec 4, 2026.** This plan was re-checked against the
 > codebase in `pro/src/world/`, `pro/tests/`, `pro/scripts/`, and
-> `docs/world/DECISIONS.md`. The codebase is well ahead of the original
-> checkboxes for Phases 0 to 4, and it has shipped several things the plan did
-> not spell out (R2/R3 building, eleven zones, Kenney furniture, campus, IST
-> schedules, postures, campfire gear, office clock/calendar). Phases 5 to 7 are
-> the real remaining work. Checkbox state below now reflects what is on disk,
-> not what was true when the plan was written.
+> `docs/world/DECISIONS.md`. Phases 0 to 2 are complete. Phases 3 to 5 are
+> implemented and covered by tests, but still need owner walkthroughs and a few
+> missing test checks. Phase 6 is now the largest real gap: tiers, fallbacks,
+> and load order shipped, but the production asset pipeline (compression, KTX2,
+> bake, triangle/texture measurement) did not. Phase 7 is implemented and needs
+> production-build and launch verification. Checkbox state below now reflects
+> what is on disk, not what was true when the plan was written.
+>
+> The working tree also contains uncommitted v1.1 opt-in audio work
+> (`src/world/audio/`, `AUD-004` to `AUD-010`, and a mute toggle). It is not
+> counted as v1 completion, and the v1 plan still ships without audio.
 >
 > | Phase | Status | Evidence |
 > | --- | --- | --- |
-> | 0 Governance and harness | Complete | `npm test` layers wired, CI runs them, `/world` lazy route, 129 world unit tests passing in 14 files |
-> | 1 Assets and manifest | Complete (signed off) | 98 entries, `ATTRIBUTION.md`, `ANIMATION_AUDIT.md`, `DECISIONS.md` Phase 1 sign-off |
+> | 0 Governance and harness | Complete | `npm test` layers wired, CI runs them, `/world` lazy route, component route test |
+> | 1 Assets and manifest | Complete (signed off) | 98 committed entries, `ATTRIBUTION.md`, `ANIMATION_AUDIT.md`, `DECISIONS.md` Phase 1 sign-off; uncommitted v1.1 audio raises the working tree to 105 |
 > | 2 Scene shell, zones, camera | Complete through R2 | 11 zones, 7 stations, camera path, 13 visual baselines, R2 revision tests |
-> | 3 Characters | Implemented; owner review pending | `Character.jsx`, `roster.js`, state machine, procedural fallbacks, quirks, character scene test |
-> | 4 Liveliness and time | Implemented; long-run/owner checks pending | `AmbientLayer.jsx`, `scheduler.js`, `walkways.js`, `timeOfDay.js`, `useDayCycle.js` |
-> | 5 Interaction, UI, a11y | **Mostly not started** | Only pause/fast-cycle controls, hover zone labels, reduced motion, and an axe test exist. No name card, drawer, roster, showcase, contact modal, reset, mood toggle, or keyboard focus model |
-> | 6 Performance and fallbacks | **Partly done** | Budget constants, bundle budget script, perf probe/test, asset build scripts. No compressed/KTX2 processed assets, device tiers, postprocessing, static poster, or load-order gating |
-> | 7 Content and launch | **Not started** | No `/world/credits`, no team/project data wiring in overlays, no footer flag, no launch sign-off |
+> | 3 Characters | Implemented; owner review pending | `Character.jsx`, `roster.js`, state machine, procedural fallbacks, activity registry, bubbles, character scene test |
+> | 4 Liveliness and time | Implemented; owner review pending | `AmbientLayer.jsx`, `scheduler.js` 10,000-tick simulation, `walkways.js`, `timeOfDay.js`, `useDayCycle.js`; no-sync long-run test and 5-minute owner recording pending |
+> | 5 Interaction, UI, a11y | Implemented; owner + test gaps | `NameCard`, `ProfilePrompt`, `AccessibleRoster`, `ProjectShowcase`, `ContactModal`, `ScrollHint`, reset/mood/pause/static controls, and axe test exist. Scene decor clicks are partial; hover-card, direct roster-link, and tab-order tests plus owner walkthrough are pending |
+> | 6 Performance and fallbacks | **Partly done** | Budget constants, bundle budget script, perf test, device tiers, tiered postprocessing, static poster, and load-order gating exist. No processed/KTX2 assets, Blender bake, texture/triangle budget, or device/memory measurements |
+> | 7 Content and launch | Implemented; launch verification pending | `/world/credits`, footer feature flag, team/project data wiring, and credits tests exist. Hard-refresh production check, full production suite, final visual review, and owner launch sign-off pending |
 >
-> **Remaining work, in order of impact:** Phase 5 UI and accessibility (the
-> largest gap), then Phase 6 asset processing/device tiers/static fallback,
-> then Phase 7 credits and launch. Phase 3 and 4 only need the owner review
-> sign-offs and the few TDD long-run tests listed below.
+> **Remaining work, in order of impact:** Phase 6 asset processing, bake, and
+> measurement; then the Phase 3, 4, and 5 owner reviews and missing tests; then
+> Phase 7 production verification and launch sign-off.
 
 ## Phase 0: Governance, setup, and TDD foundation
 
@@ -604,24 +608,27 @@ Phase 5 lets visitors explore. Hover shows who someone is, click opens a quick-p
 
 ### Deliverables
 
-> **Status, Dec 2, 2026:** this phase is largely unbuilt. What exists is a
-> partial `WorldControls.jsx` (pause and fast-cycle only, not the planned
-> `SceneControls.tsx`), hover-only zone labels in `ZoneLabels.jsx` (not
-> per-station labels), `useReducedMotion.js`, and one axe Playwright test.
-> There is no name card, quick-peek drawer, station label, scroll hint,
-> accessible roster, project showcase, contact modal, reset control, mood/time
-> toggle, keyboard focus model, or aria live region. None of the interaction
-> events are clickable yet.
+> **Status, Dec 4, 2026:** implemented. `WorldControls.jsx` has pause, reset,
+> mood/time, fast-cycle, and static-view controls. `NameCard`,
+> `ProfilePrompt`, `ScrollHint`, `AccessibleRoster`, `ProjectShowcase`, and
+> `ContactModal` are mounted in `WorldPage.jsx`. `ZoneLabels.jsx` remains
+> hover-only zone labels; there are no separate per-station labels. Character
+> hover/click is wired. Decor clicks cover the entrance counter/sign (contact)
+> and the communications screen / cofounder monitor wall (projects); the coffee
+> machine and campfire embers have no click handler. The accessible roster uses
+> buttons that open the drawer, not seven direct `/team/:slug` links. Audio and
+> mute stay out of v1; the working tree has an uncommitted v1.1 opt-in toggle.
+> The owner walkthrough and seven TDD checks remain open.
 
-- `src/world/ui/NameCard.tsx` — **missing** (hover card showing name, role, and one-line specialty, UI-001).
-- `src/world/ui/ProfilePrompt.tsx` — **missing** (glassmorphic quick-peek drawer showing the role, quote, and top project for the clicked character, with an explicit "View Full Profile →" button to `/team/:slug`, UI-002).
-- `src/world/ui/SceneControls.tsx` — **partial** as `WorldControls.jsx`: pause and fast-cycle only. Missing mute, reset camera, and the mood/time toggle (Live IST, Day, Night Campfire) (UI-003).
-- `src/world/ui/StationLabels.tsx` — **partial** as `ZoneLabels.jsx`, hover-only zone labels, not the planned station labels (UI-004).
-- `src/world/ui/ScrollHint.tsx` — **missing** (intro hint that fades after first scroll, UI-005).
-- `src/world/ui/AccessibleRoster.tsx` — **missing** (a visually hidden and keyboard-visible list of the seven members with links, so the scene is never the only path in).
-- `src/world/ui/ProjectShowcase.tsx` — **missing** (noticeboard and projector drawer that lists a rotating selection of projects from `projects.jsx`, UI-006).
-- `src/world/ui/ContactModal.tsx` — **missing** (entrance reception and radio modal with the team's contact details and HQ address, UI-007).
-- Interaction events — **missing**: monitor hover, coffee machine click, TV click at Prit's station, campfire ember burst, noticeboard and projector click, entrance reception and radio click. Only zone hover is wired (`HoverCatcher.jsx`).
+- `src/world/ui/NameCard.tsx` — **implemented** as `NameCard.jsx` (hover card showing name, role, and one-line specialty, UI-001).
+- `src/world/ui/ProfilePrompt.tsx` — **implemented** (glassmorphic quick-peek drawer showing role, quote, and top project, with an explicit "View Full Profile →" button to `/team/:slug`, UI-002).
+- `src/world/ui/SceneControls.tsx` — **implemented** as `WorldControls.jsx`: pause, reset camera, mood/time (Live IST, Day, Night), fast-cycle, and static view. Mute is absent from v1 because audio is out of scope; the uncommitted v1.1 work adds an opt-in audio toggle (UI-003).
+- `src/world/ui/StationLabels.tsx` — **partial** as `ZoneLabels.jsx`: hover-only zone labels, not per-station labels (UI-004). The character name card covers the character case.
+- `src/world/ui/ScrollHint.tsx` — **implemented** (intro hint that fades after first scroll, UI-005).
+- `src/world/ui/AccessibleRoster.tsx` — **implemented** as a visually hidden, keyboard-visible list of the seven members plus project and contact buttons. It opens the profile drawer rather than exposing seven direct profile links.
+- `src/world/ui/ProjectShowcase.tsx` — **implemented** (drawer listing projects from `projects.jsx`, UI-006). It opens from `AccessibleRoster` and from the communications screen / cofounder monitor wall.
+- `src/world/ui/ContactModal.tsx` — **implemented** (contact details and HQ link, UI-007). It opens from `AccessibleRoster` and the entrance counter/sign.
+- Interaction events — **partial**: character hover/click, entrance contact, and stage-screen/monitor-wall projects are wired. Coffee machine click, campfire ember burst, and any explicit noticeboard/projector props are not wired.
 
 ### Implementation checklist
 
@@ -632,25 +639,26 @@ Phase 5 lets visitors explore. Hover shows who someone is, click opens a quick-p
 - [x] Add the pause control: it stops ambient timers and walking, leaving the render loop running. Implemented in `WorldControls.jsx` via `sceneStore.paused`.
 - [x] Add the reset control: returns the camera to the establishing view with a 0.8 second ease. `reset-camera` in `WorldControls.jsx` + `CameraRig.jsx`.
 - [x] Add the mood and time toggle to `SceneControls.tsx` (Live IST, Day, Night Campfire) so daytime visitors can preview the night campfire; Live IST stays the default. `toggle-mood` in `WorldControls.jsx`.
-- [x] Wire the noticeboard and projector to the project showcase drawer, and the entrance reception and radio to the contact modal. `ProjectShowcase.jsx` and `ContactModal.jsx` wired in `Decor.jsx` & `AccessibleRoster.jsx`.
+- [ ] Wire the noticeboard and projector to the project showcase drawer. `ProjectShowcase.jsx` opens from `AccessibleRoster` and from `communications_screen` / `cofounder_monitor_wall`; no explicit noticeboard or projector prop is wired.
+- [ ] Wire the entrance reception and radio to the contact modal. `ContactModal.jsx` opens from `AccessibleRoster` and the entrance counter/sign; no radio prop is wired.
 - [x] Mirror both environment links inside `AccessibleRoster.tsx` so keyboard and screen-reader users reach exactly the same content.
 - [x] Add the reduced-motion check: if the user prefers reduced motion, disable camera glides and ambient walking. `useReducedMotion.js` and `CameraRig` drift gating.
-- [x] Add an aria live region that announces the current zone when the camera moves. `AccessibleRoster.jsx`.
+- [ ] Add an aria live region that announces the current zone when the camera moves. `AccessibleRoster.jsx` announces the hovered zone, not the camera zone.
 - [x] Run axe-core on the `/world` page with the overlays visible and fix all serious and critical issues. `world.a11y.spec.ts` asserts zero serious or critical violations.
 - [ ] Owner tests the full flow with a mouse, with a keyboard only, and with a screen reader (NVDA or VoiceOver).
 
 ### TDD (write first)
 
-- [ ] Red: hovering each character shows exactly one name card with the correct name.
-- [x] Red: clicking a character opens the quick-peek drawer and does not navigate; activating "View Full Profile →" calls navigation with the correct `/team/:slug`. `world.interactions.spec.ts`.
+- [ ] Red: hovering each character shows exactly one name card with the correct name. `NameCard.jsx` exists; no test covers canvas hover.
+- [ ] Red: clicking a character opens the quick-peek drawer and does not navigate; activating "View Full Profile →" calls navigation with the correct `/team/:slug`. The drawer/link is tested through `AccessibleRoster`, not a canvas character click.
 - [x] Red: the mood and time toggle switches the scene to Day and Night Campfire, and "Live IST" restores the real clock. `world.interactions.spec.ts`.
-- [x] Red: the noticeboard and projector open the project showcase with projects drawn from `projects.jsx`. `world.interactions.spec.ts`.
-- [x] Red: the entrance reception and radio open the contact modal with the team's contact details. `world.interactions.spec.ts`.
+- [ ] Red: the noticeboard and projector open the project showcase with projects drawn from `projects.jsx`. The showcase is tested through `AccessibleRoster`, not decor clicks.
+- [ ] Red: the entrance reception and radio open the contact modal with the team's contact details. The modal is tested through `AccessibleRoster`, not decor clicks.
 - [x] Red: the accessible roster exposes the same two environment links as the scene. `world.interactions.spec.ts`.
 - [x] Red: the pause control stops all scheduler timers and resumes them without drift. `world.interactions.spec.ts`.
 - [x] Red: the reset control returns the camera to the establishing position within 0.9 seconds. `world.interactions.spec.ts`.
-- [x] Red: with reduced motion enabled, the camera jumps and no ambient walkers spawn.
-- [ ] Red: the accessible roster contains seven links, each with a correct href.
+- [ ] Red: with reduced motion enabled, the camera jumps and no ambient walkers spawn. Reduced-motion code exists; no test asserts the no-walker/no-tween behaviour.
+- [ ] Red: the accessible roster contains seven links, each with a correct href. It uses buttons plus a drawer link instead.
 - [ ] Red: Tab order matches reading order; no focus trap outside the scene.
 - [x] Red (axe): zero serious or critical violations on `/world`. `world.a11y.spec.ts`.
 - [x] Red (e2e): a keyboard-only Playwright test reaches a profile page and returns to `/world`. `world.interactions.spec.ts`.
@@ -658,12 +666,12 @@ Phase 5 lets visitors explore. Hover shows who someone is, click opens a quick-p
 
 ### Exit gate
 
-- [x] All interaction, accessibility, and reduced-motion tests pass.
+- [ ] All interaction, accessibility, and reduced-motion tests pass. Seven Phase 5 TDD checks remain open.
 - [x] axe reports zero serious or critical issues on `/world` for the current overlays.
 - [ ] Keyboard-only and screen reader walkthroughs completed and logged in DECISIONS.md with issues fixed.
 - [x] Profile links verified against the current `/team/:slug` routes.
 - [x] The quick-peek drawer, project showcase, and contact modal are reachable by mouse, keyboard, and screen reader, and the mood and time toggle previews the night campfire.
-- [x] Pause and reset controls verified on desktop and mobile.
+- [ ] Pause and reset controls verified on desktop and mobile. Desktop e2e coverage exists; no mobile control test.
 
 ### Skills to load
 
@@ -737,17 +745,17 @@ Phase 6 makes the scene fast enough to ship. It sets budgets, compresses assets,
 - [x] Red: on mobile tier, no more than five characters mount. `world.phase6.spec.ts`.
 - [x] Red: the load order emits shell, stations, characters, then ambient, in that order (event log test). `world.phase6.spec.ts`.
 - [x] Red (perf e2e): a Playwright run records frame times over 30 seconds; the test asserts the budget for the detected tier. `world.perf.spec.ts` records frame time, draw calls, triangles, geometries, and textures against content ceilings. It does not assert a detected tier.
-- [x] Red (reduced motion): with the preference set, the page makes no camera tween calls. Covered by the reduced-motion layout test path.
+- [ ] Red (reduced motion): with the preference set, the page makes no camera tween calls. Reduced-motion code exists in `CameraRig`, `AmbientLayer`, and `PostProcessing`; no test asserts the tween/walker behaviour.
 - [x] Green each test; keep budget constants in one config file so the owner can change them with a logged reason. `data/budgets.js`.
 
 ### Exit gate
 
 - [ ] Budget check passes for every category. Bundle budgets pass; texture and triangle budgets are not measured.
 - [ ] The baked environment textures carry ambient occlusion and soft static shadows, and the scene still hits its frame budget on the low tier.
-- [ ] Post-processing is confirmed present on the high tier and absent on medium and low.
+- [x] Post-processing is confirmed present on the high tier and absent on medium and low. `deviceTier.test.ts` + `world.phase6.spec.ts`.
 - [ ] Frame-time test passes on the desktop and mobile targets in CI, or on the recorded devices.
-- [ ] Static fallback verified with WebGL disabled in a browser flag.
-- [x] Reduced-motion behavior verified end to end.
+- [x] Static fallback verified with WebGL disabled in a browser flag. `world.phase6.spec.ts` (`?webgl=off`).
+- [ ] Reduced-motion behavior verified end to end. Code exists; no end-to-end assertion.
 - [ ] Memory measured and recorded; no growth over a 10-minute session beyond an agreed limit.
 - [ ] Owner signs off performance results in DECISIONS.md.
 
@@ -775,16 +783,20 @@ Phase 7 connects the scene to real content, publishes the attribution page, and 
 
 ### Deliverables
 
-> **Status, Dec 2, 2026:** not started. `/world/credits` does not exist, the
-> footer has no `/world` flag, and the scene overlays that would consume
-> `teamMembers.js` and `projects.jsx` are still Phase 5 work. GitHub Pages
-> deployment already exists and `/world` hard-refresh is handled by
-> `pro/public/404.html` plus `PathHandler` in `src/App.jsx` (see DECISIONS).
+> **Status, Dec 4, 2026:** implemented. `/world/credits` exists and lists the
+> manifest; the footer `/world` link is behind `WORLD_FOOTER_ENABLED` (default
+> off); `NameCard`, `ProfilePrompt`, `AccessibleRoster`, and `ProjectShowcase`
+> consume `teamMembers.js` and `projects.jsx`. Credits and footer-flag tests
+> exist. GitHub Pages deployment already exists and `/world` hard-refresh is
+> handled by `pro/public/404.html` plus `PathHandler` in `src/App.jsx` (see
+> DECISIONS). Remaining: verify `/world/credits` on a hard refresh, run the full
+> production suite and final visual review, record the owner walkthrough and
+> launch note, then turn the footer flag on.
 
-- Character hover cards, the quick-peek drawer, and the project showcase use the same data as the existing team and project files (`teamMembers.js`, `projects.jsx`). No copied text. **Blocked on Phase 5.**
-- `/world/credits` page built from `ATTRIBUTION.md`. **Missing.**
-- Footer link to `/world` on the main site, behind a feature flag until launch approval. **Missing.**
-- Deployment on GitHub Pages with the `/world` route working on a hard refresh. **Already deployed by CI; hard-refresh path exists, but `/world/credits` cannot be tested until it exists.**
+- Character hover cards, the quick-peek drawer, and the project showcase use the same data as the existing team and project files (`teamMembers.js`, `projects.jsx`). No copied text. **Implemented.**
+- `/world/credits` page built from `ATTRIBUTION.md`. **Implemented** as `WorldCreditsPage.jsx`, rendered from the manifest.
+- Footer link to `/world` on the main site, behind a feature flag until launch approval. **Implemented** via `WORLD_FOOTER_ENABLED`, default off.
+- Deployment on GitHub Pages with the `/world` route working on a hard refresh. **Already deployed by CI; `/world` hard-refresh path exists. `/world/credits` is still unverified on the deployed site.**
 - Launch note in DECISIONS.md with date, version, and the list of known issues. **Missing.**
 
 ### Implementation checklist
@@ -795,7 +807,7 @@ Phase 7 connects the scene to real content, publishes the attribution page, and 
 - [x] Build the credits page from the manifest; include author, license, and source link per asset. `WorldCreditsPage.jsx` at `/world/credits`.
 - [x] Check that every CC-BY asset appears in credits; check that CC0 assets are listed for transparency. `world.phase7.spec.ts`.
 - [x] Add the footer link behind a feature flag; default off. `featureFlags.js` + `Footer.jsx`.
-- [ ] Confirm static hosting serves `/world` on a hard refresh (add the SPA fallback if needed, and test it). `/world` is covered by `404.html` + `PathHandler`; `/world/credits` remains unverified because the route does not exist.
+- [ ] Confirm static hosting serves `/world` on a hard refresh (add the SPA fallback if needed, and test it). `/world` is covered by `404.html` + `PathHandler`; `/world/credits` exists but remains unverified on the deployed site.
 - [ ] Run the full test suite, the budget check, and the accessibility check on the production build.
 - [ ] Run a final visual review of the establishing view and each station framing against the approved baseline.
 - [ ] Owner performs a full walkthrough on desktop and mobile and signs off the launch in DECISIONS.md.
@@ -811,7 +823,7 @@ Phase 7 connects the scene to real content, publishes the attribution page, and 
 - [ ] Red: the production build passes the budget check and the accessibility check.
 - [ ] Red (regression): the existing routes still pass their full test suite.
 - [ ] Red (visual): the production establishing view matches the approved baseline.
-- [ ] Green each test, then refactor any duplicated data into the shared module.
+- [ ] Green each test, then refactor any duplicated data into the shared module. Implementation complete; the open checks above remain.
 
 ### Exit gate
 

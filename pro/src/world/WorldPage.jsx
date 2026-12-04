@@ -13,6 +13,7 @@ import AccessibleRoster from './ui/AccessibleRoster';
 import ScrollHint from './ui/ScrollHint';
 import StaticPoster from './ui/StaticPoster';
 import { detectWebGLSupport } from './data/deviceTier';
+import { useWorldAudio } from './audio/useWorldAudio';
 import { toIst } from './data/timeOfDay';
 import { updateScene, useSceneState } from './ui/sceneStore';
 
@@ -29,6 +30,8 @@ const formatIstClock = (date) => {
 export default function WorldPage() {
   const { virtualNow, fastCycle, paused, staticView, webglAvailable } = useSceneState();
   const [now, setNow] = useState(() => new Date());
+
+  useWorldAudio();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

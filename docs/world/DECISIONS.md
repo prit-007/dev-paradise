@@ -604,3 +604,8 @@ Each break walk (`buildCorridorBreakPath`) travels from the character's home pos
   - `STATION_EXIT_WAYPOINTS` route every character cleanly around their own desk/chair before entering `NAV_NODES`, `corridor_south_west (-2.8, 2.05)` / `corridor_south_east (2.8, 2.05)` keep corridor walkers clear of the central table and chairs, `campfireDetourFor` routes south-side campfire walkers around the fire pit, and walking resets `body.current.position.z = 0`.
 - **Campfire band gear (`Campus.jsx`):**
   - Added `campfire_band_gear` at the campfire deck: `campfire_acoustic_guitar`, `campfire_flutes` (`campfire_flute_a`, `campfire_flute_b`), `campfire_mic_stand`, and `campfire_speaker` with a glowing `#3fb8ad` woofer ring.
+
+### 2026-12-04 — v1.1 Opt-In Zone Audio & Mute Control
+
+- **Decision:** Begin v1.1 audio integration as an opt-in, muted-by-default toggle (`audioEnabled: false` in `sceneStore.js`, `toggle-audio` in `WorldControls.jsx`) using `AmbientAudioEngine` (`src/world/audio/audioEngine.js`) and `audioTracks.js`.
+- **Catalog:** Added `AUD-004` through `AUD-010` (`Carefree`, `lofi Compilation`, `Gymnopédie No. 1`, `Clair de Lune`, `Clean Soul`, `Sunset Plains`, `Ambient Meditation Guitar`) to `manifest.json` and `ATTRIBUTION.md`, with procedural Web Audio fallback pads until the approved `.mp3`/`.ogg` files are added to `public/assets/audio/`.

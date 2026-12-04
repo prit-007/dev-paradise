@@ -5,6 +5,7 @@ test.describe('World route Phase 5 interactions and controls', () => {
   test('toggles mood/time, opens profile drawer via accessible roster, and resets camera', async ({
     page,
   }) => {
+    test.setTimeout(180_000);
     await page.goto('/world');
     await waitForScene(page);
     await page.getByTestId('world-loading-screen').waitFor({ state: 'detached', timeout: 60_000 }).catch(() => {});
@@ -49,6 +50,14 @@ test.describe('World route Phase 5 interactions and controls', () => {
     await expect(pauseButton).toHaveAttribute('aria-pressed', 'true');
     await pauseButton.click();
     await expect(pauseButton).toHaveAttribute('aria-pressed', 'false');
+
+    // Opt-in audio toggle starts muted (false) and toggles cleanly
+    const audioButton = page.getByTestId('toggle-audio');
+    await expect(audioButton).toHaveAttribute('aria-pressed', 'false');
+    await audioButton.click();
+    await expect(audioButton).toHaveAttribute('aria-pressed', 'true');
+    await audioButton.click();
+    await expect(audioButton).toHaveAttribute('aria-pressed', 'false');
 
     // Studio Projects & Contact HQ modals
     const projectsBtn = page

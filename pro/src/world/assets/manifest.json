@@ -2181,6 +2181,153 @@
       "texture_px": null,
       "status": "planned",
       "notes": "Deferred to v1.1. Source library is still to be chosen. No audio ships in v1."
+    },
+    {
+      "id": "AUD-004",
+      "name": "Carefree (Kevin MacLeod)",
+      "category": "AUD",
+      "zone": "entrance",
+      "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037",
+      "pack": "incompetech-cc-by",
+      "pack_version": "2026-12-04",
+      "author": "Kevin MacLeod",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "retrieved_on": "2026-12-04",
+      "files": {
+        "raw": null,
+        "processed": null
+      },
+      "triangles": null,
+      "texture_px": null,
+      "status": "planned",
+      "notes": "v1.1 opt-in audio: Entrance / Leadership morning & slow walks (96 BPM). Uses procedural Web Audio fallback until audio file is placed."
+    },
+    {
+      "id": "AUD-005",
+      "name": "lofi Compilation (TAD)",
+      "category": "AUD",
+      "zone": "engineering_row",
+      "source_url": "https://opengameart.org/content/lofi-compilation",
+      "pack": "opengameart-cc0",
+      "pack_version": "2026-12-04",
+      "author": "TAD",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved_on": "2026-12-04",
+      "files": {
+        "raw": null,
+        "processed": null
+      },
+      "triangles": null,
+      "texture_px": null,
+      "status": "planned",
+      "notes": "v1.1 opt-in audio: Engineering & server bay focus music."
+    },
+    {
+      "id": "AUD-006",
+      "name": "Gymnopédie No. 1 (Erik Satie)",
+      "category": "AUD",
+      "zone": "creative_corner",
+      "source_url": "https://musopen.org/music/4372-3-gymnopedies/",
+      "pack": "musopen-pd",
+      "pack_version": "2026-12-04",
+      "author": "Erik Satie (Musopen PD)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved_on": "2026-12-04",
+      "files": {
+        "raw": null,
+        "processed": null
+      },
+      "triangles": null,
+      "texture_px": null,
+      "status": "planned",
+      "notes": "v1.1 opt-in audio: Creative corner sketching ambience."
+    },
+    {
+      "id": "AUD-007",
+      "name": "Clair de Lune (Claude Debussy)",
+      "category": "AUD",
+      "zone": "research_lab",
+      "source_url": "https://musopen.org/music/159-suite-bergamasque-l-75/",
+      "pack": "musopen-pd",
+      "pack_version": "2026-12-04",
+      "author": "Claude Debussy (Musopen PD)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved_on": "2026-12-04",
+      "files": {
+        "raw": null,
+        "processed": null
+      },
+      "triangles": null,
+      "texture_px": null,
+      "status": "planned",
+      "notes": "v1.1 opt-in audio: Research lab calm concentration."
+    },
+    {
+      "id": "AUD-008",
+      "name": "Clean Soul (Kevin MacLeod)",
+      "category": "AUD",
+      "zone": "pantry",
+      "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300033",
+      "pack": "incompetech-cc-by",
+      "pack_version": "2026-12-04",
+      "author": "Kevin MacLeod",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "retrieved_on": "2026-12-04",
+      "files": {
+        "raw": null,
+        "processed": null
+      },
+      "triangles": null,
+      "texture_px": null,
+      "status": "planned",
+      "notes": "v1.1 opt-in audio: Pantry coffee break social zone."
+    },
+    {
+      "id": "AUD-009",
+      "name": "Sunset Plains",
+      "category": "AUD",
+      "zone": "campfire_lounge",
+      "source_url": "https://opengameart.org/content/sunset-plains",
+      "pack": "opengameart-cc0",
+      "pack_version": "2026-12-04",
+      "author": "OpenGameArt CC0",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved_on": "2026-12-04",
+      "files": {
+        "raw": null,
+        "processed": null
+      },
+      "triangles": null,
+      "texture_px": null,
+      "status": "planned",
+      "notes": "v1.1 opt-in audio: Campfire lounge evening & weekend gathering."
+    },
+    {
+      "id": "AUD-010",
+      "name": "Ambient Meditation Guitar",
+      "category": "AUD",
+      "zone": "campfire_lounge",
+      "source_url": "https://freesound.org/search/?q=Ambient+Meditation+Guitar",
+      "pack": "freesound-cc-by",
+      "pack_version": "2026-12-04",
+      "author": "Geoff-Bremner",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "retrieved_on": "2026-12-04",
+      "files": {
+        "raw": null,
+        "processed": null
+      },
+      "triangles": null,
+      "texture_px": null,
+      "status": "planned",
+      "notes": "v1.1 opt-in audio: Night campfire quiet acoustic ambience."
     }
   ]
 }

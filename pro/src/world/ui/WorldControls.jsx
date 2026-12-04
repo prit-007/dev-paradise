@@ -19,7 +19,7 @@ const MOOD_LABELS = {
 };
 
 export default function WorldControls() {
-  const { fastCycle, paused, bandOverride, reducedMotion, staticView, webglAvailable } =
+  const { fastCycle, paused, audioEnabled, bandOverride, reducedMotion, staticView, webglAvailable } =
     useSceneState();
 
   const cycleMood = () => {
@@ -73,6 +73,25 @@ export default function WorldControls() {
         <Icon>
           <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
           <path d="M3 3v5h5" />
+        </Icon>
+      </button>
+      <button
+        type="button"
+        aria-label={audioEnabled ? 'Mute ambient audio' : 'Enable ambient audio'}
+        aria-pressed={audioEnabled}
+        data-testid="toggle-audio"
+        onClick={() => updateScene({ audioEnabled: !audioEnabled })}
+        className={`rounded-full px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition ${
+          audioEnabled ? 'bg-teal-400/20 text-teal-200' : 'text-slate-300 hover:bg-white/10'
+        }`}
+      >
+        <Icon>
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          {audioEnabled ? (
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+          ) : (
+            <path d="M22 9l-6 6M16 9l6 6" />
+          )}
         </Icon>
       </button>
       <button

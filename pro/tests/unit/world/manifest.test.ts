@@ -20,7 +20,7 @@ const PLAN_COUNTS = {
   PRP: 12,
   ENV: 4,
   FX: 7,
-  AUD: 3,
+  AUD: 10,
 };
 
 const manifestPath = path.join(projectRoot, 'src', 'world', 'assets', 'manifest.json');
