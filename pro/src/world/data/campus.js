@@ -26,7 +26,7 @@ export const CAMPFIRE_DECK = {
 
 export const ENTRANCE_PATH = {
   id: 'entrance_path',
-  from: { x: -5.2, z: 22 },
+  from: { x: -5.2, z: 14.5 },
   to: { x: -5.2, z: 8 },
   width: 2.4,
 };
@@ -42,9 +42,9 @@ export const BRIDGE = {
 
 export const ROAD = {
   id: 'approach_road',
-  z: 24.5,
+  z: 17.5,
   width: 500,
-  depth: 7.6,
+  depth: 6.0,
 };
 
 export const POND = {

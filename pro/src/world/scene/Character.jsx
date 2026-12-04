@@ -924,7 +924,7 @@ export default function Character({ station }) {
       const pose = seatedNow ? SIT_POSE : STAND_POSE;
 
       if (hasMixerClip) {
-        body.current.position.set(0, (seatedNow ? 0.05 : 0) + breathing, seatedNow ? 0.14 : 0);
+        body.current.position.set(0, (seatedNow ? 0.01 : 0) + breathing, seatedNow ? 0.14 : 0);
         // Subtle additive head/nod motion on top of real baked UAL1/UAL2 clips (no raw T-pose arm overrides)
         if (bones.Head) {
           bones.Head.rotation.x += targets.head[0] * 0.4 + gait.headTilt;
