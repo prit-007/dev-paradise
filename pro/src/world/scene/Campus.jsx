@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BackSide, BufferAttribute, BufferGeometry, Color, DoubleSide, Object3D, Vector3 } from 'three';
 import KenneyModel from './KenneyModel';
+import CampusLife from './CampusLife';
 import {
   BRIDGE,
   CAMPFIRE,
@@ -116,20 +117,26 @@ function Terrain() {
 }
 
 function Hills() {
+  const hillsRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!hillsRef.current) return;
+    const dummy = new Object3D();
+    HILLS.forEach((hill, idx) => {
+      dummy.position.set(hill.position.x, -hill.height * 0.35, hill.position.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(hill.radius, hill.height, hill.radius);
+      dummy.updateMatrix();
+      hillsRef.current.setMatrixAt(idx, dummy.matrix);
+    });
+    hillsRef.current.instanceMatrix.needsUpdate = true;
+  }, []);
+
   return (
-    <group name="hills">
-      {HILLS.map((hill) => (
-        <mesh
-          key={hill.id}
-          position={[hill.position.x, -hill.height * 0.35, hill.position.z]}
-          scale={[1, hill.height / hill.radius, 1]}
-          name={`hill_${hill.id}`}
-        >
-          <sphereGeometry args={[hill.radius, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color="#6c7f74" roughness={1} flatShading />
-        </mesh>
-      ))}
-    </group>
+    <instancedMesh ref={hillsRef} args={[null, null, HILLS.length]} name="hills">
+      <sphereGeometry args={[1, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+      <meshStandardMaterial color="#6c7f74" roughness={1} flatShading />
+    </instancedMesh>
   );
 }
 
@@ -214,6 +221,7 @@ function Pond() {
 }
 
 function PondEdge() {
+  const stonesRef = useRef(null);
   const stones = useMemo(() => {
     const ring = [];
     for (let index = 0; index < POND_EDGE.stones; index += 1) {
@@ -232,28 +240,36 @@ function PondEdge() {
     return ring;
   }, []);
 
+  useLayoutEffect(() => {
+    if (!stonesRef.current) return;
+    const dummy = new Object3D();
+    stones.forEach((stone, idx) => {
+      dummy.position.set(stone.position[0], stone.position[1], stone.position[2]);
+      dummy.rotation.set(0, stone.rotation, 0);
+      dummy.scale.setScalar(stone.scale);
+      dummy.updateMatrix();
+      stonesRef.current.setMatrixAt(idx, dummy.matrix);
+    });
+    stonesRef.current.instanceMatrix.needsUpdate = true;
+  }, [stones]);
+
   return (
-    <group name="pond_edge">
-      {stones.map((stone) => (
-        <mesh
-          key={stone.id}
-          position={stone.position}
-          rotation={[0, stone.rotation, 0]}
-          scale={stone.scale}
-          castShadow
-          receiveShadow
-          name={stone.id}
-        >
-          <dodecahedronGeometry args={[0.42, 0]} />
-          <meshStandardMaterial color={NEUTRAL_COLORS.stone} roughness={0.96} />
-        </mesh>
-      ))}
-    </group>
+    <instancedMesh
+      ref={stonesRef}
+      args={[null, null, stones.length]}
+      castShadow
+      receiveShadow
+      name="pond_edge"
+    >
+      <dodecahedronGeometry args={[0.42, 0]} />
+      <meshStandardMaterial color={NEUTRAL_COLORS.stone} roughness={0.96} />
+    </instancedMesh>
   );
 }
 
 function DeckRailing() {
   const postsRef = useRef(null);
+  const railsRef = useRef(null);
   const { rails, posts } = useMemo(() => {
     const builtRails = [];
     const builtPosts = [];
@@ -288,11 +304,22 @@ function DeckRailing() {
     const dummy = new Object3D();
     posts.forEach((pos, idx) => {
       dummy.position.set(pos[0], pos[1], pos[2]);
+      dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       mesh.setMatrixAt(idx, dummy.matrix);
     });
     mesh.instanceMatrix.needsUpdate = true;
-  }, [posts]);
+    if (railsRef.current) {
+      rails.forEach((rail, idx) => {
+        dummy.position.set(rail.position[0], rail.position[1], rail.position[2]);
+        dummy.rotation.set(0, rail.rotation, 0);
+        dummy.scale.set(1, 1, rail.length);
+        dummy.updateMatrix();
+        railsRef.current.setMatrixAt(idx, dummy.matrix);
+      });
+      railsRef.current.instanceMatrix.needsUpdate = true;
+    }
+  }, [posts, rails]);
 
   return (
     <group name="deck_railing">
@@ -300,18 +327,10 @@ function DeckRailing() {
         <boxGeometry args={[0.1, DECK_RAILING.height, 0.1]} />
         <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
       </instancedMesh>
-      {rails.map((rail) => (
-        <mesh
-          key={rail.id}
-          position={rail.position}
-          rotation={[0, rail.rotation, 0]}
-          castShadow
-          name={rail.id}
-        >
-          <boxGeometry args={[0.08, 0.08, rail.length]} />
-          <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
-        </mesh>
-      ))}
+      <instancedMesh ref={railsRef} args={[null, null, rails.length]} castShadow name="deck_railing_rails">
+        <boxGeometry args={[0.08, 0.08, 1]} />
+        <meshStandardMaterial color={NEUTRAL_COLORS.timberDark} roughness={0.9} />
+      </instancedMesh>
     </group>
   );
 }
@@ -348,6 +367,7 @@ function Bridge() {
 function ApproachRoad() {
   const roadY = campusHeight(0, ROAD.z) + 0.04;
   const dashesRef = useRef(null);
+  const crosswalkRef = useRef(null);
   const dashes = useMemo(() => {
     const xs = [];
     for (let x = -240; x <= 240; x += 8) {
@@ -369,6 +389,15 @@ function ApproachRoad() {
       mesh.setMatrixAt(index, dummy.matrix);
     });
     mesh.instanceMatrix.needsUpdate = true;
+    if (crosswalkRef.current) {
+      [-1.8, -0.9, 0, 0.9, 1.8].forEach((dz, idx) => {
+        dummy.position.set(ENTRANCE_PATH.to.x, roadY + 0.014, ROAD.z + dz);
+        dummy.rotation.set(-Math.PI / 2, 0, 0);
+        dummy.updateMatrix();
+        crosswalkRef.current.setMatrixAt(idx, dummy.matrix);
+      });
+      crosswalkRef.current.instanceMatrix.needsUpdate = true;
+    }
   }, [dashes, roadY]);
 
   return (
@@ -388,6 +417,16 @@ function ApproachRoad() {
       <instancedMesh ref={dashesRef} args={[null, null, dashes.length]} name="road_dashes">
         <planeGeometry args={[3.8, 0.2]} />
         <meshStandardMaterial color="#cbd5e1" roughness={0.9} />
+      </instancedMesh>
+      {/* Perpendicular connecting avenue (east side) so road forms a complete junction */}
+      <mesh position={[28, roadY - 0.005, 17.5]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow name="cross_avenue">
+        <planeGeometry args={[6.2, 220]} />
+        <meshStandardMaterial color="#4a505a" roughness={0.95} />
+      </mesh>
+      {/* Crosswalk connecting entrance path across the road */}
+      <instancedMesh ref={crosswalkRef} args={[null, null, 5]} name="road_crosswalk">
+        <planeGeometry args={[2.2, 0.42]} />
+        <meshStandardMaterial color="#e2e8f0" roughness={0.88} />
       </instancedMesh>
     </group>
   );
@@ -1107,6 +1146,7 @@ export default function Campus({ day = null }) {
       <Deck textures={textures} day={day} />
       <DeckRailing />
       <PondEdge />
+      <CampusLife day={day} />
     </group>
   );
 }

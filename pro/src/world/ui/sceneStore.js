@@ -5,6 +5,9 @@ const listeners = new Set();
 let state = {
   fastCycle: false,
   paused: false,
+  audioEnabled: false,
+  cameraZone: 'entrance',
+  activeActivity: null,
   reducedMotion: false,
   bandOverride: null,
   hoveredCharacter: null,

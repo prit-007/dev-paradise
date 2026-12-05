@@ -1,25 +1,25 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { roster } from '../characters/roster';
 import { zones } from '../data/zones';
 import { subscribeLabels } from './labelStore';
-import { updateScene } from './sceneStore';
+import { updateScene, useSceneState } from './sceneStore';
 
 export default function AccessibleRoster() {
-  const [liveZone, setLiveZone] = useState('');
+  const { cameraZone } = useSceneState();
+  const [hoveredZone, setHoveredZone] = useState(null);
 
   useEffect(
     () =>
       subscribeLabels(({ hovered }) => {
-        if (!hovered) {
-          return;
-        }
-        const match = zones.find((zone) => zone.id === hovered);
-        if (match) {
-          setLiveZone(match.label);
-        }
+        setHoveredZone(hovered || null);
       }),
     []
   );
+
+  const activeZoneId = hoveredZone ?? cameraZone;
+  const activeZoneObj = zones.find((zone) => zone.id === activeZoneId);
+  const liveZone = activeZoneObj?.name ?? activeZoneObj?.label ?? '';
 
   return (
     <nav
@@ -32,20 +32,35 @@ export default function AccessibleRoster() {
       </p>
       <ul className="space-y-1">
         {roster.map((character) => (
-          <li key={character.id}>
+          <li key={character.id} className="flex items-center justify-between gap-2">
             <button
               type="button"
-              onClick={() => updateScene({ selectedCharacter: character.id, activeModal: null })}
-              className="w-full rounded px-2 py-1 text-left opacity-0 hover:bg-white/10 focus:bg-white/15 focus:outline-none group-focus-within:opacity-100"
+              onClick={() =>
+                updateScene({
+                  selectedCharacter: character.id,
+                  hoveredCharacter: null,
+                  activeModal: null,
+                })
+              }
+              className="flex-1 rounded px-2 py-1 text-left opacity-0 hover:bg-white/10 focus:bg-white/15 focus:outline-none group-focus-within:opacity-100"
             >
               {character.name}
             </button>
+            <Link
+              to={`/team/${character.id}`}
+              aria-label={`${character.name} profile`}
+              className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#3fb8ad] opacity-0 hover:bg-white/10 focus:bg-white/15 focus:outline-none group-focus-within:opacity-100"
+            >
+              Profile →
+            </Link>
           </li>
         ))}
         <li className="border-t border-white/10 pt-1">
           <button
             type="button"
-            onClick={() => updateScene({ activeModal: 'projects', selectedCharacter: null })}
+            onClick={() =>
+              updateScene({ activeModal: 'projects', selectedCharacter: null, hoveredCharacter: null })
+            }
             className="w-full rounded px-2 py-1 text-left text-[#3fb8ad] opacity-0 hover:bg-white/10 focus:bg-white/15 focus:outline-none group-focus-within:opacity-100"
           >
             Studio Projects
@@ -54,14 +69,16 @@ export default function AccessibleRoster() {
         <li>
           <button
             type="button"
-            onClick={() => updateScene({ activeModal: 'contact', selectedCharacter: null })}
+            onClick={() =>
+              updateScene({ activeModal: 'contact', selectedCharacter: null, hoveredCharacter: null })
+            }
             className="w-full rounded px-2 py-1 text-left text-[#f0a44a] opacity-0 hover:bg-white/10 focus:bg-white/15 focus:outline-none group-focus-within:opacity-100"
           >
             Contact HQ
           </button>
         </li>
       </ul>
-      <div aria-live="polite" className="sr-only">
+      <div aria-live="polite" data-testid="zone-live-region" className="sr-only">
         {liveZone ? `Zone: ${liveZone}` : ''}
       </div>
     </nav>

@@ -1,5 +1,6 @@
 // components/layout/Footer.jsx
 import { Link } from 'react-router-dom';
+import { teamMembers } from '@/data/teamMembers';
 import { WORLD_FOOTER_ENABLED } from '@/world/data/featureFlags';
 
 const Footer = () => {
@@ -12,16 +13,6 @@ const Footer = () => {
     { label: 'Contact Us', path: '/contact' },
     { label: 'Testimonials', path: '/testimonials' },
     ...(WORLD_FOOTER_ENABLED ? [{ label: '3D Office World', path: '/world' }] : [])
-  ];
-
-  const teamMembers = [
-    { name: 'Parekh Meet', title: 'CSS Master & Creative UI', slug: 'meet-parekh' },
-    { name: 'Vivek Khunt', title: 'Swift Express & Senior Architect', slug: 'vivek-khunt' },
-    { name: 'Rajvi Adesara', title: 'Strategic Director & Team Lead', slug: 'rajvi-adesara' },
-    { name: 'Nilay Dhandhukiya', title: 'Deep Researcher & Cloud Engineer', slug: 'nilay-dhandhukiya' },
-    { name: 'Prit Vasani', title: 'Co-founder & Full-Stack Visionary', slug: 'prit-vasani' },
-    { name: 'Samarth Mehta', title: 'Content Strategist & Lead Writer', slug: 'samarth-mehta' },
-    { name: 'Bhargav Bhagiya', title: 'Technical Architect & Vishaarat', slug: 'bhargav-bhagiya' }
   ];
 
   return (

@@ -604,3 +604,40 @@ Each break walk (`buildCorridorBreakPath`) travels from the character's home pos
   - `STATION_EXIT_WAYPOINTS` route every character cleanly around their own desk/chair before entering `NAV_NODES`, `corridor_south_west (-2.8, 2.05)` / `corridor_south_east (2.8, 2.05)` keep corridor walkers clear of the central table and chairs, `campfireDetourFor` routes south-side campfire walkers around the fire pit, and walking resets `body.current.position.z = 0`.
 - **Campfire band gear (`Campus.jsx`):**
   - Added `campfire_band_gear` at the campfire deck: `campfire_acoustic_guitar`, `campfire_flutes` (`campfire_flute_a`, `campfire_flute_b`), `campfire_mic_stand`, and `campfire_speaker` with a glowing `#3fb8ad` woofer ring.
+
+### 2026-12-04 — v1.1 Opt-In Zone Audio & Mute Control
+
+- **Decision:** Begin v1.1 audio integration as an opt-in, muted-by-default toggle (`audioEnabled: false` in `sceneStore.js`, `toggle-audio` in `WorldControls.jsx`) using `AmbientAudioEngine` (`src/world/audio/audioEngine.js`) and `audioTracks.js`.
+- **Catalog:** Added `AUD-004` through `AUD-010` (`Carefree`, `lofi Compilation`, `Gymnopédie No. 1`, `Clair de Lune`, `Clean Soul`, `Sunset Plains`, `Ambient Meditation Guitar`) to `manifest.json` and `ATTRIBUTION.md`, with procedural Web Audio fallback pads until the approved `.mp3`/`.ogg` files are added to `public/assets/audio/`.
+
+---
+
+### 2026-12-04 — Phase 6 Asset Measurement and Meshopt Compression
+
+- **Decision:** Add `scripts/process-assets.mjs` to measure every sourced manifest asset and record `triangles` and `texture_px`; add `scripts/compress-assets.mjs` for gltfpack/Meshopt furniture compression. Character body/hair and animation compression remain opt-in (`--characters`, `--animations`) because the default output did not preserve approved visual/pose baselines.
+- **Runtime:** `WorldGLTFLoader` configures `MeshoptDecoder`, so any future compressed GLBs load through the existing R3F `useLoader` path.
+- **Result:** Processed assets 39 of 105; the remaining 28 are unsourced planned entries and 38 are sourced-but-unintegrated. Full scene is **11.74 MB** against the 12 MB limit; initial download remains **0.82 MB** against 3 MB.
+- **Rejected path:** Compressing character bodies/hair/clips reduced the full scene to 6.21 MB, but the seated Vivek pelvis measured **0.521** against the `<= 0.48` test bound, and `engineering_row` exceeded the 5% screenshot diff. Restoring lossless characters while keeping furniture compressed fixes both.
+- **Limits:** The Node gltfpack build cannot compress the nine Kenney nature GLBs (unsupported input) and does not include WebP or BasisU support, so KTX2 remains blocked in this environment. Blender AO/shadow bake remains open.
+- **Verification:** Full Vitest suite 218/218, targeted character plus `engineering_row` visual tests 2/2, `npm run lint`, production build, and `test:budget` all pass after the rollback.
+
+---
+
+### 2026-12-04 — Phase 7 Production Verification and Known Issues
+
+- **Production check:** Added `build:pages`, `preview:pages`, and `test:production`. The preview server mirrors the GitHub Pages `/dev-paradise/` base and serves `404.html` for unknown paths, so the test exercises the same `?path=` fallback as deployment.
+- **Result:** `npm run test:production` builds with `--base=/dev-paradise/`, runs the budget check, and passes two Chromium production tests: `/world/credits` on a direct load plus hard refresh, and `/world` direct load with zero serious or critical axe violations.
+- **Scope:** This verifies the production bundle and Pages-style fallback locally. The feature branch is not deployed; the deployed `/world` and `/world/credits` check remains a post-merge release step.
+
+| Known issue | Owner | Next step |
+| --- | --- | --- |
+| Phase 3 character palette, props, 60-second loop, and fallback motion need visual acceptance | Owner | Review the seven stations and record sign-off in this file |
+| Phase 4 five-minute liveliness recording is missing | Owner | Record desktop session and review loop repetition |
+| Phase 5 mouse, keyboard-only, and screen-reader walkthrough is missing | Owner | Run the flow with NVDA or VoiceOver and log issues |
+| Phase 6 device frame-time and memory measurements are missing | Owner / performance | Test a mid-range Android phone and laptop; record results |
+| KTX2 textures and Blender AO bake are not shipped | Asset owner | Run the bake and KTX2 conversion with BasisU/Blender tooling |
+| Nine Kenney nature GLBs cannot be compressed by Node gltfpack | Asset owner | Keep lossless or use an approved alternate compressor |
+| Character and animation Meshopt compression regresses pose/visual baselines | Asset owner | Find a visual-safe compression setting before enabling |
+| 28 planned assets are unsourced and 38 sourced assets are not integrated | Asset owner | Decide per entry: source, integrate, or remove from the manifest |
+| Deployed `/world` and `/world/credits` hard refresh is unverified | Release owner | Deploy from `main` and repeat the production check against Pages |
+| Footer `/world` link and launch note are gated on owner sign-off | Owner | Run the launch walkthrough, then enable `WORLD_FOOTER_ENABLED` |

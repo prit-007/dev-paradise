@@ -12,9 +12,9 @@
       var existingPath = params.get('path');
       params.delete('path');
       var s = params.toString() ? '?' + params.toString() : '';
-      // Prevent redirect loop: if ?path= already points here, stop redirecting
       if (existingPath === p) return;
-      window.location.replace('/dev-paradise/?path=' + encodeURIComponent(p + s + h));
+      var base = p.startsWith('/dev-paradise/') ? '/dev-paradise/' : '/';
+      window.location.replace(base + '?path=' + encodeURIComponent(p + s + h));
     })();
   </script>
 </head>

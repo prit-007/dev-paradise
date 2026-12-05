@@ -33,7 +33,9 @@ function PathHandler({ children }) {
     const params = new URLSearchParams(location.search);
     const path = params.get('path');
     if (path) {
-      const cleanPath = path + window.location.hash;
+      const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+      const normalized = base && path.startsWith(base) ? path.slice(base.length) || '/' : path;
+      const cleanPath = normalized + window.location.hash;
       navigate(cleanPath, { replace: true });
     }
   }, [navigate, location]);
@@ -44,7 +46,7 @@ function PathHandler({ children }) {
 function App() {
   return (
     <ErrorBoundary>
-      <Router>
+      <Router basename={import.meta.env.BASE_URL}>
         <ScrollToTop />
         <PathHandler>
           <Routes>

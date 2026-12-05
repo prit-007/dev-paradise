@@ -36,7 +36,7 @@ describe('Footer Component', () => {
 
   it('renders team members', () => {
     render(<Footer />);
-    expect(screen.getByText(/Parekh Meet/i)).toBeInTheDocument();
+    expect(screen.getByText(/Meet Parekh/i)).toBeInTheDocument();
     expect(screen.getByText(/Vivek Khunt/i)).toBeInTheDocument();
     expect(screen.getByText(/Rajvi Adesara/i)).toBeInTheDocument();
     expect(screen.getByText(/Nilay Dhandhukiya/i)).toBeInTheDocument();

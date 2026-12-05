@@ -19,7 +19,7 @@ const MOOD_LABELS = {
 };
 
 export default function WorldControls() {
-  const { fastCycle, paused, bandOverride, reducedMotion, staticView, webglAvailable } =
+  const { fastCycle, paused, audioEnabled, bandOverride, reducedMotion, staticView, webglAvailable } =
     useSceneState();
 
   const cycleMood = () => {
@@ -29,7 +29,7 @@ export default function WorldControls() {
   };
 
   const resetCamera = () => {
-    updateScene({ selectedCharacter: null, activeModal: null });
+    updateScene({ selectedCharacter: null, hoveredCharacter: null, activeModal: null });
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
   };
 
@@ -41,6 +41,7 @@ export default function WorldControls() {
       {webglAvailable ? (
         <button
           type="button"
+          title={staticView ? 'Switch to 3D scene' : 'Switch to static view'}
           aria-label={staticView ? 'Switch to 3D scene' : 'Switch to static view'}
           aria-pressed={staticView}
           data-testid="toggle-static-view"
@@ -54,6 +55,7 @@ export default function WorldControls() {
       ) : null}
       <button
         type="button"
+        title={`Mood and time: ${MOOD_LABELS[String(bandOverride)]}`}
         aria-label={`Mood and time: ${MOOD_LABELS[String(bandOverride)]}`}
         data-testid="toggle-mood"
         onClick={cycleMood}
@@ -65,6 +67,7 @@ export default function WorldControls() {
       </button>
       <button
         type="button"
+        title="Reset camera view"
         aria-label="Reset camera view"
         data-testid="reset-camera"
         onClick={resetCamera}
@@ -77,6 +80,27 @@ export default function WorldControls() {
       </button>
       <button
         type="button"
+        title={audioEnabled ? 'Mute ambient audio' : 'Enable ambient audio'}
+        aria-label={audioEnabled ? 'Mute ambient audio' : 'Enable ambient audio'}
+        aria-pressed={audioEnabled}
+        data-testid="toggle-audio"
+        onClick={() => updateScene({ audioEnabled: !audioEnabled })}
+        className={`rounded-full px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition ${
+          audioEnabled ? 'bg-teal-400/20 text-teal-200' : 'text-slate-300 hover:bg-white/10'
+        }`}
+      >
+        <Icon>
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          {audioEnabled ? (
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+          ) : (
+            <path d="M22 9l-6 6M16 9l6 6" />
+          )}
+        </Icon>
+      </button>
+      <button
+        type="button"
+        title="Speed up the day cycle"
         aria-label="Speed up the day cycle"
         aria-pressed={fastCycle}
         data-testid="toggle-fast-cycle"
@@ -92,6 +116,7 @@ export default function WorldControls() {
       </button>
       <button
         type="button"
+        title={paused ? 'Resume the scene' : 'Pause the scene'}
         aria-label={paused ? 'Resume the scene' : 'Pause the scene'}
         aria-pressed={paused}
         data-testid="toggle-pause"

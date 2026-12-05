@@ -13,7 +13,7 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { WorldGLTFLoader } from './gltfLoader';
 import { clone as cloneWithSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import characters from '../assets/characters.json';
 import { rosterByStation } from '../characters/roster';
@@ -369,11 +369,11 @@ export default function Character({ station }) {
   const character = rosterByStation.get(station.id);
   const asset = characters[character?.body ?? 'male'];
   const hairAsset = characters.hairstyles?.[character?.hair ?? 'simple_parted'];
-  const gltf = useLoader(GLTFLoader, asset.url);
-  const hairGltf = useLoader(GLTFLoader, hairAsset?.url ?? '/assets/characters/hair/Hair_SimpleParted.gltf');
+  const gltf = useLoader(WorldGLTFLoader, asset.url);
+  const hairGltf = useLoader(WorldGLTFLoader, hairAsset?.url ?? '/assets/characters/hair/Hair_SimpleParted.gltf');
   const animGltf = useLoader(
-    GLTFLoader,
-    characters.animations ?? '/assets/characters/animations/clips.gltf'
+    WorldGLTFLoader,
+    characters.animations ?? '/assets/characters/animations/clips.glb'
   );
   const meetupFlag = useQueryFlag('meetup');
   const { paused, fastCycle } = useSceneState();
@@ -556,7 +556,11 @@ export default function Character({ station }) {
     const nextMachine = createStateMachine({
       initial,
       pathProvider: (from) => {
-        const virtualDate = new Date(getSceneState().virtualNow);
+        const sceneState = getSceneState();
+        if (sceneState.reducedMotion) {
+          return null;
+        }
+        const virtualDate = new Date(sceneState.virtualNow);
         if (meetupFlag || isMeetupActive(virtualDate)) {
           const event = meetupPathFor(character?.id, station, basePos, virtualDate);
           if (event.targetZone === 'campfire_lounge') {
@@ -665,6 +669,7 @@ export default function Character({ station }) {
 
     if (
       meetupId &&
+      !getSceneState().reducedMotion &&
       meetupDoneIdRef.current !== meetupId &&
       prevState !== 'walk' &&
       (meetupFlag || !activeEvent?.who || activeEvent.who.includes(character.id))
@@ -756,24 +761,35 @@ export default function Character({ station }) {
     const activeZone = dwelling ? machine.path?.targetZone ?? station.zone : station.zone;
     const activityKey = `${currentState}:${dwelling ? activeZone : station.zone}`;
     if (activityRef.current.key !== activityKey) {
+      const picked = sharedActivityAssigner.pick(character.id, activeZone, {
+        frameId: Math.floor(state.clock.elapsedTime * 60),
+      });
       activityRef.current = {
         key: activityKey,
-        activity: sharedActivityAssigner.pick(character.id, activeZone, {
-          frameId: Math.floor(state.clock.elapsedTime * 60),
-        }),
+        activity: picked,
       };
+      const sceneNow = getSceneState();
+      if (
+        picked?.id &&
+        (sceneNow.selectedCharacter === character.id ||
+          sceneNow.hoveredCharacter === character.id ||
+          sceneNow.cameraZone === activeZone)
+      ) {
+        updateScene({ activeActivity: picked.id });
+      }
     }
     const pickedClip = activityRef.current.activity?.clip;
 
     const carryingCup = coffeeCarryRef.current > 0;
     const baseWalkClip = character.body === 'female' ? 'Walk_Formal_Loop' : 'Walk_Loop';
     const walkClip = carryingCup && actions.Walk_Carry_Loop ? 'Walk_Carry_Loop' : baseWalkClip;
-    const baseStateClip =
-      currentState === 'work_sit'
-        ? 'Sitting_Idle_Loop'
-        : pickedClip && actions[pickedClip] && !pickedClip.startsWith('Walk_')
-        ? pickedClip
-        : character.loops[currentState] ?? Object.values(character.loops)[0];
+    const baseStateClip = currentState.endsWith('_sit')
+      ? currentState === 'idle_sit' && actions.Sitting_Talking_Loop
+        ? 'Sitting_Talking_Loop'
+        : 'Sitting_Idle_Loop'
+      : pickedClip && actions[pickedClip] && !pickedClip.startsWith('Walk_')
+      ? pickedClip
+      : character.loops[currentState] ?? Object.values(character.loops)[0];
 
     let dwellClip = 'Idle_Talking_Loop';
     if (dwelling) {
@@ -908,7 +924,7 @@ export default function Character({ station }) {
       const pose = seatedNow ? SIT_POSE : STAND_POSE;
 
       if (hasMixerClip) {
-        body.current.position.set(0, (seatedNow ? 0.05 : 0) + breathing, seatedNow ? 0.14 : 0);
+        body.current.position.set(0, (seatedNow ? 0.01 : 0) + breathing, seatedNow ? 0.14 : 0);
         // Subtle additive head/nod motion on top of real baked UAL1/UAL2 clips (no raw T-pose arm overrides)
         if (bones.Head) {
           bones.Head.rotation.x += targets.head[0] * 0.4 + gait.headTilt;
@@ -1061,9 +1077,11 @@ export default function Character({ station }) {
       rotation={[0, baseAngle, 0]}
       onPointerOver={(event) => {
         event.stopPropagation();
+        document.body.style.cursor = 'pointer';
         updateScene({ hoveredCharacter: character.id });
       }}
       onPointerOut={() => {
+        document.body.style.cursor = '';
         updateScene({ hoveredCharacter: null });
       }}
       onClick={handleTap}

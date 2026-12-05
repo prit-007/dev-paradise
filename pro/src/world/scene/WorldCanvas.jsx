@@ -1,5 +1,6 @@
-import { Suspense, useEffect, useState } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
+import PropTypes from 'prop-types';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { DefaultLoadingManager } from 'three';
 import CameraRig from './CameraRig';
 import Office from './Office';
@@ -36,27 +37,47 @@ import { setLabelMode } from '../ui/labelStore';
 import { getSceneState, updateScene, useSceneState } from '../ui/sceneStore';
 
 function SceneHandle() {
-  const { scene } = useThree();
+  const { scene, camera, gl } = useThree();
 
   useEffect(() => {
     if (window.__world) {
       window.__world.scene = scene;
+      window.__world.cameraObject = camera;
+      window.__world.renderer = gl;
     }
-  }, [scene]);
+    return () => {
+      if (window.__world) {
+        delete window.__world.cameraObject;
+        delete window.__world.renderer;
+      }
+    };
+  }, [scene, camera, gl]);
 
   return null;
 }
 
-function SceneReadySignal() {
-  useEffect(() => {
-    const { loadTotal, loadLoaded } = getSceneState();
-    if (loadTotal === 0 || loadLoaded >= loadTotal) {
-      updateScene({ loadProgress: 100, sceneReady: true });
+function SceneReadySignal({ allStagesMounted }) {
+  const signaledRef = useRef(false);
+
+  useFrame(({ gl, scene, camera }) => {
+    if (signaledRef.current || !allStagesMounted) {
+      return;
     }
-  }, []);
+    signaledRef.current = true;
+    try {
+      gl.compile(scene, camera);
+    } catch {
+      // Ignore compile errors on fallback renderers
+    }
+    updateScene({ loadProgress: 100, sceneReady: true });
+  });
 
   return null;
 }
+
+SceneReadySignal.propTypes = {
+  allStagesMounted: PropTypes.bool.isRequired,
+};
 
 const LOAD_SEQUENCE = ['shell', 'stations', 'characters', 'ambient'];
 
@@ -99,19 +120,39 @@ export default function WorldCanvas() {
     const prevLoad = DefaultLoadingManager.onLoad;
 
     DefaultLoadingManager.onStart = (_, loaded, total) => {
-      const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : 5;
-      queueMicrotask(() => updateScene({ loadProgress: pct, loadLoaded: loaded, loadTotal: total }));
+      const pct = total > 0 ? Math.min(90, Math.round((loaded / total) * 90)) : 5;
+      queueMicrotask(() => {
+        const prev = getSceneState();
+        updateScene({
+          loadProgress: Math.max(prev.loadProgress, pct),
+          loadLoaded: Math.max(prev.loadLoaded, loaded),
+          loadTotal: Math.max(prev.loadTotal, total),
+        });
+      });
       prevStart?.(_, loaded, total);
     };
 
     DefaultLoadingManager.onProgress = (_, loaded, total) => {
-      const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : 50;
-      queueMicrotask(() => updateScene({ loadProgress: pct, loadLoaded: loaded, loadTotal: total }));
+      const pct = total > 0 ? Math.min(92, Math.round((loaded / total) * 92)) : 50;
+      queueMicrotask(() => {
+        const prev = getSceneState();
+        updateScene({
+          loadProgress: Math.max(prev.loadProgress, pct),
+          loadLoaded: Math.max(prev.loadLoaded, loaded),
+          loadTotal: Math.max(prev.loadTotal, total),
+        });
+      });
       prevProgress?.(_, loaded, total);
     };
 
     DefaultLoadingManager.onLoad = () => {
-      queueMicrotask(() => updateScene({ loadProgress: 100, sceneReady: true }));
+      queueMicrotask(() => {
+        const prev = getSceneState();
+        updateScene({
+          loadProgress: Math.max(prev.loadProgress, 95),
+          loadLoaded: Math.max(prev.loadLoaded, prev.loadTotal),
+        });
+      });
       prevLoad?.();
     };
 
@@ -178,17 +219,20 @@ export default function WorldCanvas() {
 
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={capabilities.dpr}
       orthographic
-      shadows
+      shadows={capabilities.shadows}
       camera={{ position: [18, 24, 18], zoom: 0.72, near: 0.1, far: 900 }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      gl={{
+        antialias: deviceTier !== 'low',
+        powerPreference: deviceTier === 'low' ? 'low-power' : 'high-performance',
+      }}
     >
       <SceneHandle />
       <DayFog params={params} />
       <CameraRig progressRef={progress} driftEnabled={!reducedMotion} />
       <Suspense fallback={null}>
-        <SceneReadySignal />
+        <SceneReadySignal allStagesMounted={loadStage >= LOAD_SEQUENCE.length - 1} />
         <Office showCeiling={showDebug} lightMode={lightMode} day={params} />
         <Campus day={params} />
         {loadStage >= 1 ? <Decor band={band} /> : null}
